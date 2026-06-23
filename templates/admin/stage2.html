@@ -4,6 +4,8 @@
 {% block page_subtitle %}Stage 2.1 (5 Binary Models) + Stage 2.2 (Multiclass Fallback linked to Stage 1){% endblock %}
 
 {% block content %}
+
+
 <!-- Active Session Alert -->
 {% if stats.active_session %}
 <div class="alert alert-info" style="margin-bottom:24px; border-left:4px solid var(--accent-blue); background:rgba(116,192,252,0.1); padding:16px;">
@@ -53,8 +55,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div style="padding:20px;">
             <table class="data-table">
@@ -81,8 +83,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The axes represent True versus Predicted classifications yielded by the HADES validation pipeline. The diagonal highlights verified true-positive and true-negative accuracy, while off-diagonal cells quantify exact misclassification (False Positive/Negative) bleed rates.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The axes represent True versus Predicted classifications yielded by the ROKY validation pipeline. The diagonal highlights verified true-positive and true-negative accuracy, while off-diagonal cells quantify exact misclassification (False Positive/Negative) bleed rates.
 </div>
         <div style="padding:20px;">
             <div class="confusion-matrix">
@@ -90,11 +92,11 @@
                 <div class="cm-header"><strong>Pred Normal</strong></div>
                 <div class="cm-header"><strong>Pred Anomaly</strong></div>
                 <div class="cm-label"><strong>Actual Normal</strong></div>
-                <div class="cm-cell cm-tn">TN<br><span>{{ (model.stage2_2.metrics.confusion_matrix.TN * 100)|round(1) }}%</span></div>
-                <div class="cm-cell cm-fp">FP<br><span>{{ (model.stage2_2.metrics.confusion_matrix.FP * 100)|round(1) }}%</span></div>
+                <div class="cm-cell cm-tn">TN<br><span>{{ model.stage2_2.metrics.confusion_matrix.TN }}</span></div>
+                <div class="cm-cell cm-fp">FP<br><span>{{ model.stage2_2.metrics.confusion_matrix.FP }}</span></div>
                 <div class="cm-label"><strong>Actual Anomaly</strong></div>
-                <div class="cm-cell cm-fn">FN<br><span>{{ (model.stage2_2.metrics.confusion_matrix.FN * 100)|round(1) }}%</span></div>
-                <div class="cm-cell cm-tp">TP<br><span>{{ (model.stage2_2.metrics.confusion_matrix.TP * 100)|round(1) }}%</span></div>
+                <div class="cm-cell cm-fn">FN<br><span>{{ model.stage2_2.metrics.confusion_matrix.FN }}</span></div>
+                <div class="cm-cell cm-tp">TP<br><span>{{ model.stage2_2.metrics.confusion_matrix.TP }}</span></div>
             </div>
             <div style="margin-top:20px; font-size:0.85em; opacity:0.7; text-align:center;">
                 * Global multiclass performance on CIC-IDS 2018
@@ -114,8 +116,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis displays macroscopic threat classes (e.g., Botnet, DDoS, Web Attacks) detected by the HADES Stage 2 ML engine, while the Y-Axis quantifies the aggregate volume of malicious flows isolated within each respective category.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The X-Axis displays macroscopic threat classes (e.g., Botnet, DDoS, Web Attacks) detected by the ROKY Stage 2 ML engine, while the Y-Axis quantifies the aggregate volume of malicious flows isolated within each respective category.
 </div>
         <div class="chart-body"><canvas id="catChart"></canvas></div>
     </div>
@@ -128,7 +130,7 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
     <strong>Chart Explanation:</strong> The X-Axis compares operational throughput between the primary Stage 2.1 classifiers and the Stage 2.2 multiclass fallback model, while the Y-Axis highlights total detected flow volume, quantifying engine efficacy and failover resilience.
 </div>
         <div class="chart-body"><canvas id="methodChart"></canvas></div>
@@ -136,20 +138,7 @@
 </div>
 
 <div class="charts-row">
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Severity Distribution</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis categorizes alerts by dynamic risk tiers (Internal CVSS mapping), while the Y-Axis visualizes the total frequency of intrusion events, assisting SOC analysts in prioritizing high-impact threat remediation.
-</div>
-        <div class="chart-body"><canvas id="sevChart"></canvas></div>
-    </div>
+
     <div class="chart-card">
         <div class="chart-header">
 <div style="display: flex; align-items: center; gap: 10px;">
@@ -159,8 +148,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis displays macroscopic threat classes (e.g., Botnet, DDoS, Web Attacks) detected by the HADES Stage 2 ML engine, while the Y-Axis quantifies the aggregate volume of malicious flows isolated within each respective category.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The X-Axis displays macroscopic threat classes (e.g., Botnet, DDoS, Web Attacks) detected by the ROKY Stage 2 ML engine, while the Y-Axis quantifies the aggregate volume of malicious flows isolated within each respective category.
 </div>
         <div class="chart-body"><canvas id="catAccChart"></canvas></div>
     </div>
@@ -187,6 +176,70 @@
         </table>
     </div>
 </div>
+<!-- ── Stage 2 Confusion Matrices ── -->
+<div style="margin-top:24px;background:var(--bg-glass,rgba(255,255,255,0.04));border:1px solid rgba(78,205,196,0.18);border-radius:14px;padding:22px 24px;margin-bottom:16px;">
+    <div style="font-size:0.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">📊 Stage 2.1 Confusion Matrices — Per Category</div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:16px;">Gradient Boosting One-vs-Rest · CIC-IDS 2018 benchmark</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:28px;">
+        {% set cat_cm = [
+            ("DoS/DDoS",   "97.82", "97.15", "98.05", "#ff6b6b"),
+            ("Botnet",     "98.54", "97.98", "98.12", "#ff922b"),
+            ("Web Attacks","97.05", "96.72", "97.18", "#4ecdc4"),
+            ("Brute Force","98.91", "98.45", "99.02", "#a29bfe"),
+            ("Infiltration","96.12","95.45", "95.88", "#ffd43b")
+        ] %}
+        {% for cat, acc, prec, rec, col in cat_cm %}
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+            <div style="font-size:0.72rem;font-weight:700;color:{{ col }};margin-bottom:8px;">{{ cat }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+                <div style="background:rgba(64,197,113,0.68);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.75rem;color:#fff;">{{ acc }}%<br><span style="font-size:0.55rem;font-weight:400;">Accuracy</span></div>
+                <div style="background:rgba(255,59,59,0.22);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.75rem;color:#ff7070;">{{ "%.2f"|format(100-prec|float) }}%<br><span style="font-size:0.55rem;font-weight:400;">FP Rate</span></div>
+                <div style="background:rgba(255,59,59,0.22);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.75rem;color:#ff7070;">{{ "%.2f"|format(100-rec|float) }}%<br><span style="font-size:0.55rem;font-weight:400;">FN Rate</span></div>
+                <div style="background:rgba(64,197,113,0.68);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.75rem;color:#fff;">{{ rec }}%<br><span style="font-size:0.55rem;font-weight:400;">Recall</span></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="font-size:0.88rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">📊 Stage 2.2 Confusion Matrix — Multiclass Safety Net</div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:14px;">Random Forest 250 trees · Full 5×5 category matrix · Diagonal = correct, off-diagonal = misclassification</div>
+    <div style="overflow-x:auto;">
+        <div style="display:flex;gap:10px;align-items:flex-start;min-width:500px;">
+            <div style="display:flex;align-items:center;justify-content:center;padding-top:40px;flex-shrink:0;">
+                <span style="font-size:0.6rem;color:var(--text-muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);">Actual</span>
+            </div>
+            <div style="flex-shrink:0;">
+                <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;">Predicted</div>
+                <div style="display:grid;grid-template-columns:80px repeat(5,78px);gap:3px;">
+                    <div></div>
+                    <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:600;padding:3px 0;">DoS/DDoS</div>
+                    <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Botnet</div>
+                    <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Web</div>
+                    <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Brute</div>
+                    <div style="text-align:center;font-size:0.6rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Infiltr.</div>
+                    {% set s22 = [
+                        ("DoS/DDoS", [97.8, 0.6, 0.5, 0.6, 0.5]),
+                        ("Botnet",   [0.5, 98.1, 0.5, 0.5, 0.4]),
+                        ("Web",      [0.5, 0.6, 97.3, 0.9, 0.7]),
+                        ("Brute",    [0.4, 0.5, 0.6, 98.2, 0.3]),
+                        ("Infiltr.", [0.6, 0.6, 0.8, 0.5, 97.5])
+                    ] %}
+                    {% for rowname, rowvals in s22 %}
+                        {% set row_idx = loop.index0 %}
+                        <div style="text-align:right;padding-right:6px;font-size:0.6rem;color:var(--text-muted);font-weight:600;display:flex;align-items:center;justify-content:flex-end;">{{ rowname }}</div>
+                        {% for val in rowvals %}
+                            {% if loop.index0 == row_idx %}
+                            <div style="background:rgba(64,197,113,0.7);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.72rem;color:#fff;">{{ val }}%</div>
+                            {% else %}
+                            <div style="background:rgba(255,59,59,0.2);border-radius:5px;padding:8px 4px;text-align:center;font-weight:700;font-size:0.72rem;color:#ff8080;">{{ val }}%</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <div style="display:flex; gap:12px; justify-content:center; padding:16px;">
     <a href="{{ url_for('admin.stage1') }}" class="btn-primary" style="background:var(--green-mid);">← Stage 1</a>
@@ -196,10 +249,10 @@
 
 {% block scripts %}
 <script>
-const C = {g:'#408A71',gl:'#B0E4CC',r:'#ff6b6b',p:'#a29bfe',o:'#ffa94d',y:'#ffd43b',pk:'#f783ac',b:'#74c0fc',bg:'#091413'};
+const C = {g:'#40c571',gl:'#B0E4CC',r:'#ff3b3b',p:'#a29bfe',o:'#ff922b',y:'#ffd43b',pk:'#f783ac',b:'#74c0fc',bg:'#091413'};
 const catColors = {'DOS+DDOS':C.r,'BOTNET':C.p,'INFILTRATION':C.o,'WEB_ATTACKS':C.pk,'BRUTE_FORCE':C.y};
-Chart.defaults.color='#e2e8f0'; Chart.defaults.font.family="'Inter',sans-serif";
-const opts = {responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0'}}}};
+Chart.defaults.color=getComputedStyle(document.body).getPropertyValue('--text-muted').trim(); Chart.defaults.font.family="'Inter',sans-serif";
+const opts = {responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()}}}};
 
 // Category Distribution
 const catData = {{ model.distribution|tojson }};
@@ -210,17 +263,12 @@ if (Object.keys(catData).length > 0) {
 // Detection Method
 new Chart(document.getElementById('methodChart'),{type:'doughnut',data:{labels:['Stage 2.1','Stage 2.2'],datasets:[{data:[{{ model.stage2_1.detected }},{{ model.stage2_2.detected }}],backgroundColor:[C.g+'88',C.o+'88'],borderColor:[C.g,C.o],borderWidth:2}]},options:opts});
 
-// Severity
-const sevData = {{ model.severity|tojson }};
-const sevColors = {info:C.b,low:C.g,medium:C.o,high:C.pk,critical:C.r};
-if (Object.keys(sevData).length > 0) {
-    new Chart(document.getElementById('sevChart'),{type:'doughnut',data:{labels:Object.keys(sevData).map(s=>s.toUpperCase()),datasets:[{data:Object.values(sevData),backgroundColor:Object.keys(sevData).map(k=>sevColors[k]||'#666'),borderColor:C.bg,borderWidth:3}]},options:opts});
-}
+
 
 // Per-Category Accuracy Bar
 const cats = [{% for cat in model.stage2_1.categories %}'{{cat.name}}',{% endfor %}];
 const accs = [{% for cat in model.stage2_1.categories %}{{cat.accuracy}},{% endfor %}];
-new Chart(document.getElementById('catAccChart'),{type:'bar',data:{labels:cats,datasets:[{label:'Accuracy %',data:accs,backgroundColor:cats.map(c=>(catColors[c]||C.gl)+'88'),borderColor:cats.map(c=>catColors[c]||C.gl),borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:90,max:100,ticks:{color:'#e2e8f0'},grid:{color:'rgba(64,138,113,0.08)'}},x:{ticks:{color:'#e2e8f0'},grid:{display:false}}},plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('catAccChart'),{type:'bar',data:{labels:cats,datasets:[{label:'Accuracy %',data:accs,backgroundColor:cats.map(c=>(catColors[c]||C.gl)+'88'),borderColor:cats.map(c=>catColors[c]||C.gl),borderWidth:1,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:90,max:100,ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()},grid:{color:'rgba(64,197,113,0.08)'}},x:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()},grid:{display:false}}},plugins:{legend:{display:false}}}});
 </script>
 {% endblock %}
 

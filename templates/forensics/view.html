@@ -1,9 +1,11 @@
 {% extends "base.html" %}
-{% block title %}HADES PCAP Viewer{% endblock %}
+{% block title %}ROKY PCAP Viewer{% endblock %}
 {% block page_title %}Forensic Lab : Reconstructed Capture{% endblock %}
 {% block page_subtitle %}High-fidelity stream reconstruction for log #{{ log.id }}{% endblock %}
 
 {% block content %}
+
+
 <div class="stats-grid" style="margin-bottom: 20px;">
     <div class="stat-card">
         <div class="stat-info">
@@ -74,13 +76,13 @@
             </div>
         
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
-        <div id="hexViewer" style="padding: 15px; flex: 1; background: rgba(0,0,0,0.2); border-radius: 8px; font-family: var(--font-mono); font-size: 0.7rem; color: #88ccaa; overflow-y: auto;">
+        <div id="hexViewer" style="padding: 15px; flex: 1; background: var(--bg-secondary); border-radius: 8px; font-family: var(--font-mono); font-size: 0.7rem; color: #88ccaa; overflow-y: auto;">
             <div style="color: var(--text-muted); text-align: center; margin-top: 50px;">Select a packet to view raw payload</div>
         </div>
-        <div id="asciiViewer" style="margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); min-height: 100px; word-break: break-all;">
+        <div id="asciiViewer" style="margin-top: 10px; padding: 10px; background: var(--bg-secondary); border-radius: 8px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-secondary); min-height: 100px; word-break: break-all;">
             <span style="color: var(--text-muted);">ASCII representation...</span>
         </div>
     </div>
@@ -92,12 +94,12 @@
 </div>
 
 <style>
-.packet-row:hover { background: rgba(64, 138, 113, 0.05); }
-.packet-row.selected { background: rgba(64, 138, 113, 0.15) !important; border-left: 3px solid var(--green); }
+.packet-row:hover { background: rgba(64, 197, 113, 0.05); }
+.packet-row.selected { background: rgba(64, 197, 113, 0.15) !important; border-left: 3px solid var(--green); }
 .proto-badge { padding: 2px 4px; border-radius: 3px; font-size: 0.7rem; font-weight: bold; }
 .proto-badge.tcp { background: rgba(116, 192, 252, 0.2); color: #74c0fc; }
 .proto-badge.http { background: rgba(162, 155, 254, 0.2); color: #a29bfe; }
-.proto-badge.ssh { background: rgba(255, 169, 77, 0.2); color: #ffa94d; }
+.proto-badge.ssh { background: rgba(255, 146, 43, 0.2); color: #ff922b; }
 .packet-info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
 
 @media print {

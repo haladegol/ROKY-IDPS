@@ -44,17 +44,144 @@
     </div>
 </div>
 
-<!-- Severity Summary Row -->
-{% if severity_counts %}
-<div class="severity-summary-row">
-    {% for sev in ['critical', 'high', 'medium', 'low', 'info'] %}
-    <div class="sev-summary-item {{ sev }}">
-        <span class="sev-count">{{ severity_counts.get(sev, 0) }}</span>
-        <span class="sev-label">{{ sev|upper }}</span>
+
+<!-- Appended from Dashboard -->
+{% if latest_session %}
+<!-- Per-Flow Detection Table -->
+<div class="table-card">
+    <div class="table-header">
+        <div>
+            <h3>Per-Flow Detection Results</h3>
+            <p style="margin: 2px 0 0; font-size: 0.78rem; color: var(--text-muted);">
+                Showing all {{ latest_results.get('per_flow', [])|length }} flows from the analyzed sample &mdash; all charts above reflect the full dataset proportionally.
+            </p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="{{ url_for('analysis.print_report', session_id=latest_session.id) }}" target="_blank" class="view-all-btn" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);">🖨️ Print Report</a>
+            <a href="{{ url_for('analysis.results', session_id=latest_session.id) }}" class="view-all-btn">Full Results →</a>
+        </div>
     </div>
-    {% endfor %}
+    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Flow #</th>
+                    <th>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            Source IP
+                        </div>
+                    </th>
+                    <th>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                            Destination IP
+                        </div>
+                    </th>
+                    <th>Stage 1</th>
+                    <th>Category (2.1)</th>
+                    <th>Detected By</th>
+                    <th>Specific Attack (3)</th>
+                    <th>Severity</th>
+                </tr>
+            </thead>
+            <tbody id="perFlowTbody">
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:1px solid rgba(64,197,113,0.15);background: var(--bg-glass);">
+        <button id="pfPrevBtn" class="action-btn" style="padding:6px 14px;background:rgba(64,197,113,0.1);border:1px solid rgba(64,197,113,0.2);color: var(--text-primary);border-radius:6px;cursor:pointer;">← Prev</button>
+        <span id="pfPageInfo" style="font-size:0.8rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">Page 1</span>
+        <button id="pfNextBtn" class="action-btn" style="padding:6px 14px;background:rgba(64,197,113,0.1);border:1px solid rgba(64,197,113,0.2);color: var(--text-primary);border-radius:6px;cursor:pointer;">Next →</button>
+    </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const flows = {{ latest_results.get('per_flow', []) | tojson }};
+    const tbody = document.getElementById('perFlowTbody');
+    const prevBtn = document.getElementById('pfPrevBtn');
+    const nextBtn = document.getElementById('pfNextBtn');
+    const pageInfo = document.getElementById('pfPageInfo');
+    
+    let currentPage = 1;
+    const rowsPerPage = 100;
+    const totalPages = Math.max(1, Math.ceil(flows.length / rowsPerPage));
+
+    function getCvss(sev) {
+        // Representative CVSS v3.1 scores per tier
+        const map = {
+            'info':     '0.0',   // None / Informational — White/Gray
+            'low':      '2.0',   // Low (0.1–3.9)       — Green
+            'medium':   '5.5',   // Medium (4.0–6.9)    — Yellow
+            'high':     '8.0',   // High (7.0–8.9)      — Orange
+            'critical': '9.5',   // Critical (9.0–10.0) — Red
+        };
+        return map[String(sev).toLowerCase()] || '0.0';
+    }
+    // Map severity name → CSS class (CVSS standard: critical=red, high=orange, medium=yellow, low=green, info=gray)
+    function sevClass(sev) { return String(sev).toLowerCase() || 'info'; }
+
+    function renderPage(page) {
+        tbody.innerHTML = '';
+        const start = (page - 1) * rowsPerPage;
+        const end = Math.min(start + rowsPerPage, flows.length);
+        
+        let html = '';
+        for(let i = start; i < end; i++) {
+            const f = flows[i];
+            const isNormal = (f.stage1 === 'Normal');
+            const rowClass = isNormal ? 'row-normal' : 'row-anomaly';
+            const stage1Lower = String(f.stage1).toLowerCase();
+            
+            let sipHtml = '<span style="color:var(--text-muted);font-style:italic;">—</span>';
+            const sip = f.source_ip || '';
+            if(sip && !['0.0.0.0','None','','nan'].includes(sip)) {
+                if(sip.startsWith('Port:')) sipHtml = `<span style="color:#74c0fc;">🔌 ${sip}</span>`;
+                else sipHtml = `<span style="color: var(--green-light);">↑ ${sip}</span>`;
+            }
+            
+            let dipHtml = '<span style="color:var(--text-muted);font-style:italic;">—</span>';
+            const dip = f.dest_ip || '';
+            if(dip && !['0.0.0.0','None','','nan'].includes(dip)) dipHtml = `<span style="color: #a29bfe;">↓ ${dip}</span>`;
+
+            const cat = f.stage2_1_category;
+            let catHtml = '—';
+            if(cat) catHtml = `<span class="category-badge ${String(cat).toLowerCase().replace('+','')}">${cat}</span>`;
+            
+            const sev = f.severity || 'info';
+            const cvssVal = getCvss(sev);
+            const sevHtml = `<span class="severity-badge ${sevClass(sev)}">${sev.toUpperCase()} (CVSS ${cvssVal})</span>`;
+
+            html += `<tr class="${rowClass}">
+                <td>${f.flow_index}</td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">${sipHtml}</td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;">${dipHtml}</td>
+                <td><span class="stage1-badge ${stage1Lower}">${f.stage1}</span></td>
+                <td>${catHtml}</td>
+                <td>${f.detected_by || '—'}</td>
+                <td><strong>${f.stage3_specific || '—'}</strong></td>
+                <td>${sevHtml}</td>
+            </tr>`;
+        }
+        tbody.innerHTML = html;
+        pageInfo.textContent = `Page ${page} of ${totalPages} (${flows.length} flows)`;
+        
+        prevBtn.style.opacity = page === 1 ? '0.5' : '1';
+        prevBtn.style.pointerEvents = page === 1 ? 'none' : 'auto';
+        nextBtn.style.opacity = page === totalPages ? '0.5' : '1';
+        nextBtn.style.pointerEvents = page === totalPages ? 'none' : 'auto';
+    }
+
+    prevBtn.addEventListener('click', () => { if(currentPage > 1) { currentPage--; renderPage(currentPage); } });
+    nextBtn.addEventListener('click', () => { if(currentPage < totalPages) { currentPage++; renderPage(currentPage); } });
+    
+    renderPage(currentPage);
+});
+</script>
 {% endif %}
+
 
 <!-- Session History Table -->
 <div class="table-card">
@@ -136,4 +263,5 @@
     </div>
     {% endif %}
 </div>
+
 {% endblock %}

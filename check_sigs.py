@@ -1,7 +1,7 @@
 import sqlite3
 import json
 
-conn = sqlite3.connect('hades_secure.db')
+conn = sqlite3.connect('roky_secure.db')
 cursor = conn.cursor()
 
 # Get total

@@ -1,5 +1,5 @@
 /**
- * HADES Auth — Form validation effects
+ * ROKY Auth — Form validation effects
  */
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('signupForm');

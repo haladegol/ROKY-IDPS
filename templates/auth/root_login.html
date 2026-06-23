@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}HADES Root Authentication{% endblock %}
-{% block page_title %}🛡️ HADES Internal Security Vault{% endblock %}
+{% block title %}ROKY Root Authentication{% endblock %}
+{% block page_title %}🛡️ ROKY Internal Security Vault{% endblock %}
 {% block page_subtitle %}Elevated root privileges required to access diagnostic models and database internals.{% endblock %}
 
 {% block content %}
@@ -12,7 +12,7 @@
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
             </svg>
             <h2>ROOT ELEVATION REQUIRED</h2>
-            <p>You are attempting to access highly sensitive components of the HADES Intrusion Detection and Prevention System. Please verify your root authorization.</p>
+            <p>You are attempting to access highly sensitive components of the ROKY Intrusion Detection and Prevention System. Please verify your root authorization.</p>
         </div>
         
         <form method="POST" action="{{ url_for('auth.root_login', next=next_url) }}" class="root-login-form">
@@ -38,7 +38,7 @@
         </form>
     </div>
     <div class="root-warning">
-        <strong>WARNING:</strong> Unauthorized attempts to elevate privileges are logged and tracked by the HADES Internal Audit subsystem.
+        <strong>WARNING:</strong> Unauthorized attempts to elevate privileges are logged and tracked by the ROKY Internal Audit subsystem.
     </div>
 </div>
 
@@ -53,11 +53,11 @@
     }
     .root-login-card {
         background: var(--bg-secondary);
-        border: 1px solid rgba(255, 107, 107, 0.3);
+        border: 1px solid rgba(255, 59, 59, 0.3);
         border-radius: 12px;
         width: 100%;
         max-width: 480px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 107, 107, 0.1);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 59, 59, 0.1);
         overflow: hidden;
         animation: cardFadeIn 0.5s ease-out;
     }
@@ -66,18 +66,18 @@
         to { opacity: 1; transform: translateY(0); }
     }
     .root-login-header {
-        background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(9, 20, 19, 0.95));
+        background: linear-gradient(135deg, rgba(255, 59, 59, 0.1), var(--bg-secondary));
         padding: 32px 24px 24px;
         text-align: center;
-        border-bottom: 1px solid rgba(255, 107, 107, 0.15);
+        border-bottom: 1px solid rgba(255, 59, 59, 0.15);
     }
     .lock-icon {
-        color: #ff6b6b;
+        color: #ff3b3b;
         margin-bottom: 16px;
-        filter: drop-shadow(0 0 8px rgba(255, 107, 107, 0.4));
+        filter: drop-shadow(0 0 8px rgba(255, 59, 59, 0.4));
     }
     .root-login-header h2 {
-        color: #ff6b6b;
+        color: #ff3b3b;
         font-size: 1.5rem;
         margin-bottom: 12px;
         letter-spacing: 2px;
@@ -111,13 +111,13 @@
         left: 16px;
         top: 50%;
         transform: translateY(-50%);
-        color: #ff6b6b;
+        color: #ff3b3b;
     }
     .input-wrapper input {
         width: 100%;
         padding: 14px 16px 14px 48px;
-        background: rgba(9, 20, 19, 0.6);
-        border: 1px solid rgba(255, 107, 107, 0.3);
+        background: var(--bg-glass);
+        border: 1px solid rgba(255, 59, 59, 0.3);
         border-radius: 8px;
         color: #fff;
         font-family: monospace;
@@ -126,14 +126,14 @@
     }
     .input-wrapper input:focus {
         outline: none;
-        border-color: #ff6b6b;
-        box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.15);
-        background: rgba(9, 20, 19, 0.9);
+        border-color: #ff3b3b;
+        box-shadow: 0 0 0 3px rgba(255, 59, 59, 0.15);
+        background: var(--bg-glass);
     }
     .auth-submit {
         width: 100%;
         padding: 14px;
-        background: linear-gradient(135deg, #ff6b6b, #ee5253);
+        background: linear-gradient(135deg, #ff3b3b, #ee5253);
         color: #fff;
         border: none;
         border-radius: 8px;
@@ -149,8 +149,8 @@
         letter-spacing: 1px;
     }
     .auth-submit:hover {
-        background: linear-gradient(135deg, #ff4757, #ff6b6b);
-        box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        background: linear-gradient(135deg, #ff4757, #ff3b3b);
+        box-shadow: 0 4px 15px rgba(255, 59, 59, 0.4);
         transform: translateY(-1px);
     }
     .auth-cancel {
@@ -175,7 +175,7 @@
         line-height: 1.4;
     }
     .root-warning strong {
-        color: #ff6b6b;
+        color: #ff3b3b;
     }
 </style>
 {% endblock %}

@@ -13,16 +13,23 @@ def index():
 @login_required
 def update():
     email = request.form.get("email")
+    if email:
+        email = email.strip()
     if email and email != current_user.email:
         # Check if email exists
         existing = User.query.filter_by(email=email).first()
         if existing:
             flash("Email is already in use by another account.", "error")
         else:
-            current_user.email = email
-            db.session.commit()
-            db.session.add(SystemLog(level="INFO", event="Account Updated", details=f"User {current_user.username} updated their email."))
-            db.session.commit()
-            flash("Account settings updated successfully.", "success")
+            from sqlalchemy.exc import IntegrityError
+            try:
+                current_user.email = email
+                db.session.commit()
+                db.session.add(SystemLog(level="INFO", event="Account Updated", details=f"User {current_user.username} updated their email."))
+                db.session.commit()
+                flash("Account settings updated successfully.", "success")
+            except IntegrityError:
+                db.session.rollback()
+                flash("Email is already in use by another account.", "error")
             
     return redirect(url_for("account.index"))

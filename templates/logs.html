@@ -8,7 +8,7 @@
 <!-- Summary Stats -->
 <div class="stats-grid" style="margin-bottom: 24px;">
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(255,107,107,0.12); color: #ff6b6b;">
+        <div class="stat-icon" style="background: rgba(255,59,59,0.12); color: #ff3b3b;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
         <div class="stat-info">
@@ -17,29 +17,29 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(255,107,107,0.18); color: #ff6b6b;">
+        <div class="stat-icon" style="background: rgba(255,59,59,0.18); color: #ff3b3b;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-value" style="color:#ff6b6b;">{{ critical_count }}</div>
+            <div class="stat-value" style="color:#ff3b3b;">{{ critical_count }}</div>
             <div class="stat-label">Critical Severity</div>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(255,169,77,0.12); color: #ffa94d;">
+        <div class="stat-icon" style="background: rgba(255,146,43,0.12); color: #ff922b;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-value" style="color:#ffa94d;">{{ high_count }}</div>
+            <div class="stat-value" style="color:#ff922b;">{{ high_count }}</div>
             <div class="stat-label">High Severity</div>
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(64,138,113,0.15); color: #408A71;">
+        <div class="stat-icon" style="background: rgba(64,197,113,0.15); color: #40c571;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-value" style="color:#408A71;">{{ mitigated_count }}</div>
+            <div class="stat-value" style="color:#40c571;">{{ mitigated_count }}</div>
             <div class="stat-label">IPS Mitigated</div>
         </div>
     </div>
@@ -54,14 +54,14 @@
             <div style="position:relative;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" name="search" value="{{ search_filter }}" placeholder="Attack, category, file…"
-                    style="width:100%; padding:8px 10px 8px 32px; background:rgba(64,138,113,0.06); border:1px solid rgba(64,138,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem; box-sizing:border-box;">
+                    style="width:100%; padding:8px 10px 8px 32px; background:rgba(64,197,113,0.06); border:1px solid rgba(64,197,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem; box-sizing:border-box;">
             </div>
         </div>
 
         <!-- Severity -->
         <div style="min-width:140px;">
             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">Severity</label>
-            <select name="severity" style="width:100%; padding:8px 10px; background:rgba(64,138,113,0.06); border:1px solid rgba(64,138,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem;">
+            <select name="severity" style="width:100%; padding:8px 10px; background:rgba(64,197,113,0.06); border:1px solid rgba(64,197,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem;">
                 <option value="">All</option>
                 {% for s in severities %}
                 <option value="{{ s }}" {% if s == severity_filter %}selected{% endif %}>{{ s|upper }}</option>
@@ -72,7 +72,7 @@
         <!-- Category -->
         <div style="min-width:160px;">
             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px;">Category</label>
-            <select name="category" style="width:100%; padding:8px 10px; background:rgba(64,138,113,0.06); border:1px solid rgba(64,138,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem;">
+            <select name="category" style="width:100%; padding:8px 10px; background:rgba(64,197,113,0.06); border:1px solid rgba(64,197,113,0.2); border-radius:8px; color:var(--text-primary); font-size:0.85rem;">
                 <option value="">All Categories</option>
                 {% for c in categories %}
                 <option value="{{ c }}" {% if c == category_filter %}selected{% endif %}>{{ c }}</option>
@@ -82,11 +82,11 @@
 
         <button type="submit" class="action-btn" style="cursor:pointer; padding:8px 18px; height:36px;">Filter</button>
         {% if severity_filter or category_filter or search_filter %}
-        <a href="{{ url_for('analysis.attack_logs') }}" class="action-btn" style="padding:8px 18px; height:36px; background:rgba(255,107,107,0.1); border-color:#ff6b6b; color:#ff6b6b;">✕ Clear</a>
+        <a href="{{ url_for('analysis.attack_logs') }}" class="action-btn" style="padding:8px 18px; height:36px; background:rgba(255,59,59,0.1); border-color:#ff3b3b; color:#ff3b3b;">✕ Clear</a>
         {% endif %}
 
         <!-- Export button -->
-        <button type="button" onclick="exportCSV()" class="action-btn" style="cursor:pointer; padding:8px 18px; height:36px; margin-left:auto; background:rgba(64,138,113,0.12);">
+        <button type="button" onclick="exportCSV()" class="action-btn" style="cursor:pointer; padding:8px 18px; height:36px; margin-left:auto; background:rgba(64,197,113,0.12);">
             ⬇ Export CSV
         </button>
     </form>
@@ -137,12 +137,12 @@
                     <td>{{ results.get('count', log.total_flows or '—') }}</td>
                     <td>
                         {% if results.get('ips_drops', 0) > 0 %}
-                        <span style="color:#ff6b6b; font-weight:600;">{{ results.get('ips_drops') }}</span>
+                        <span style="color:#ff3b3b; font-weight:600;">{{ results.get('ips_drops') }}</span>
                         {% else %}<span style="color:var(--text-muted);">0</span>{% endif %}
                     </td>
                     <td>
-                        <span class="severity-badge {{ log.severity }}">
-                            {{ log.severity|upper }}
+                        <span class="severity-badge {{ log.severity }}" title="CVSS v3.1 Score: {{ log.cvss_score|default(0.0) }}">
+                            {{ log.cvss_score|default(0.0) }} | {{ log.severity|upper }}
                         </span>
                     </td>
                     <td>
@@ -156,7 +156,7 @@
                 <!-- Expandable detail row -->
                 <tr id="detail-{{ log.id }}" class="detail-row" style="display:none;">
                     <td colspan="11" style="padding:0;">
-                        <div style="padding:16px 24px; background:rgba(64,138,113,0.04); border-top:1px solid rgba(64,138,113,0.1); border-bottom:1px solid rgba(64,138,113,0.1);">
+                        <div style="padding:16px 24px; background:rgba(64,197,113,0.04); border-top:1px solid rgba(64,197,113,0.1); border-bottom:1px solid rgba(64,197,113,0.1);">
                             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
                                 <div>
                                     <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Source File</div>
@@ -172,7 +172,7 @@
                                 </div>
                                 <div>
                                     <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Detection Engine</div>
-                                    <div><code style="font-size:0.8rem; background:rgba(64,138,113,0.1); padding:2px 6px; border-radius:4px;">{{ log.detected_by or 'N/A' }}</code></div>
+                                    <div><code style="font-size:0.8rem; background:rgba(64,197,113,0.1); padding:2px 6px; border-radius:4px;">{{ log.detected_by or 'N/A' }}</code></div>
                                 </div>
 
                                 <div>
@@ -182,9 +182,9 @@
                                 <div>
                                     <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Normal / Anomaly</div>
                                     <div style="font-size:0.88rem;">
-                                        <span style="color:#408A71;">{{ log.normal_count or 0 }} normal</span>
+                                        <span style="color:#40c571;">{{ log.normal_count or 0 }} normal</span>
                                         &nbsp;/&nbsp;
-                                        <span style="color:#ff6b6b;">{{ log.anomaly_count or 0 }} anomaly</span>
+                                        <span style="color:#ff3b3b;">{{ log.anomaly_count or 0 }} anomaly</span>
                                     </div>
                                 </div>
                                 <div>
@@ -193,7 +193,7 @@
                                 </div>
                                 <div>
                                     <div style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">IPS Drops</div>
-                                    <div style="font-size:0.88rem; color:{% if results.get('ips_drops', 0) > 0 %}#ff6b6b{% else %}var(--text-muted){% endif %};">
+                                    <div style="font-size:0.88rem; color:{% if results.get('ips_drops', 0) > 0 %}#ff3b3b{% else %}var(--text-muted){% endif %};">
                                         {{ results.get('ips_drops', 0) }} dropped
                                     </div>
                                 </div>
@@ -270,7 +270,7 @@ function exportCSV() {
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'hades_attack_logs.csv';
+    a.download = 'roky_attack_logs.csv';
     a.click();
 }
 </script>

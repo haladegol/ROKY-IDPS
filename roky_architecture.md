@@ -1,6 +1,6 @@
-# HADES Core Architecture Diagram
+# ROKY Core Architecture Diagram
 
-This diagram maps out the exact flow of data through the HADES core, displaying how the **IDS Engine (The Brain)** and the **IPS Engine (The Muscle)** work seamlessly together to intercept threats.
+This diagram maps out the exact flow of data through the ROKY core, displaying how the **IDS Engine (The Brain)** and the **IPS Engine (The Muscle)** work seamlessly together to intercept threats.
 
 > [!TIP]
 > **Reading Guide**: Follow the arrows starting from the **Ingestion Phase**. The blue blocks represent the machine-learning pipeline, while the red blocks represent active defensive enforcement.
@@ -23,7 +23,7 @@ flowchart TD
     end
 
     %% IDS Engine (ML Pipeline)
-    subgraph IDS ["2. HADES IDS (The Brain)"]
+    subgraph IDS ["2. ROKY IDS (The Brain)"]
         direction TB
         S1["Stage 1: Binary Classifier (Normal vs Anomaly)"]:::ids
         S2["Stage 2: Attack Categorisers (DoS, Web, Botnet, etc)"]:::ids
@@ -36,7 +36,7 @@ flowchart TD
     end
 
     %% IPS Engine (Enforcement)
-    subgraph IPS ["3. HADES IPS (The Muscle)"]
+    subgraph IPS ["3. ROKY IPS (The Muscle)"]
         direction TB
         REP["Task 1: Reputation Engine (Kill known IPs)"]:::ips
         SIG["Task 2: Dynamic Signature Matching (Scan Raw Data)"]:::ips
@@ -66,6 +66,6 @@ flowchart TD
 ### Components Breakdown
 
 1.  **Ingestion Phase**: This is the entry point where you upload your standard CIC-IDS2018 datasets. It strips away incompatible inputs, resolves `NaN` and `infinite` fields, and URL/Hex decodes the payload parameters so malware cannot hide.
-2.  **HADES IDS**: This section uses your pre-trained models. First, it identifies if a flow is purely an anomaly. If it is, the flow gets thrown to the secondary neural nets (Stage 2 & 3) to correctly identify whether it's a brute force, an SQL injection, or lateral movement.
-3.  **HADES IPS**: This is what you just enabled! It doesn't rely solely on machine-learning guesswork. It checks the dataset rows directly against a hardcoded whitelist/blacklist (Reputation Engine) and hundreds of custom regex rules (Signature Matching). When something is identified, it drops the flow and triggers active measures like quarantining.
+2.  **ROKY IDS**: This section uses your pre-trained models. First, it identifies if a flow is purely an anomaly. If it is, the flow gets thrown to the secondary neural nets (Stage 2 & 3) to correctly identify whether it's a brute force, an SQL injection, or lateral movement.
+3.  **ROKY IPS**: This is what you just enabled! It doesn't rely solely on machine-learning guesswork. It checks the dataset rows directly against a hardcoded whitelist/blacklist (Reputation Engine) and hundreds of custom regex rules (Signature Matching). When something is identified, it drops the flow and triggers active measures like quarantining.
 4.  **Persistence**: The resulting actions from both tools are split. The IDS writes to `AttackLog` to render your Hybrid Dashboards, while the IPS writes to `SystemLog` and `BlockedIP` to actively command the firewall rules on the Response Dashboard.

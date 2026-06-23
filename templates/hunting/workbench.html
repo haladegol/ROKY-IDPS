@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Threat Hunting Workbench{% endblock %}
 {% block page_title %}Threat Hunting Workbench{% endblock %}
-{% block page_subtitle %}Execute advanced queries and search for stealthy patterns across the HADES signal feed.{% endblock %}
+{% block page_subtitle %}Execute advanced queries and search for stealthy patterns across the ROKY signal feed.{% endblock %}
 
 {% block content %}
+
+
 <div class="charts-row">
     <!-- Query Builder -->
     <div class="chart-card" style="flex: 1; min-width: 300px;">
@@ -17,18 +19,18 @@
             </div>
         
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div style="padding: 20px;">
             <div class="form-group">
                 <label>Search Keyword (IP, Category, Attack)</label>
-                <input type="text" id="huntQuery" class="response-input" placeholder="e.g. 192.168, SQL Injection, DOS" style="background: rgba(0,0,0,0.2);">
+                <input type="text" id="huntQuery" class="response-input" placeholder="e.g. 192.168, SQL Injection, DOS" style="background: var(--bg-secondary);">
             </div>
             
             <div class="form-group">
                 <label>Severity Level</label>
-                <select id="huntSeverity" class="response-input" style="background: rgba(0,0,0,0.2);">
+                <select id="huntSeverity" class="response-input" style="background: var(--bg-secondary);">
                     <option value="all">All Severities</option>
                     <option value="info">Info</option>
                     <option value="low">Low</option>
@@ -40,7 +42,7 @@
             
             <div class="form-group">
                 <label>Result Limit</label>
-                <select id="huntLimit" class="response-input" style="background: rgba(0,0,0,0.2);">
+                <select id="huntLimit" class="response-input" style="background: var(--bg-secondary);">
                     <option value="50">50 rows</option>
                     <option value="100" selected>100 rows</option>
                     <option value="500">500 rows</option>

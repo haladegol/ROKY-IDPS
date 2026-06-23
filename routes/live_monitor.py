@@ -1,22 +1,16 @@
-"""Live Monitoring routes — real data from HADES analysis sessions."""
+"""Live Monitoring routes — real data from ROKY analysis sessions."""
 import json
 import random
 from datetime import datetime
 from flask import Blueprint, render_template, jsonify, request
 from flask_login import login_required, current_user
 from sqlalchemy import func
+from utils.stats import get_category_counts
 from models.database import db, AttackLog, AnalysisSession, BlockedIP, Signature, AlertConfig
 
 live_monitor_bp = Blueprint("live_monitor", __name__)
 
-# CVSS score ranges per severity (CVSS v3.1)
-CVSS_MAP = {
-    "critical": {"label": "CVSS 9.0–10.0", "min": 9.0, "max": 10.0, "example": 9.8},
-    "high":     {"label": "CVSS 7.0–8.9",  "min": 7.0, "max": 8.9,  "example": 7.5},
-    "medium":   {"label": "CVSS 4.0–6.9",  "min": 4.0, "max": 6.9,  "example": 5.3},
-    "low":      {"label": "CVSS 0.1–3.9",  "min": 0.1, "max": 3.9,  "example": 2.1},
-    "info":     {"label": "CVSS 0.0",      "min": 0.0, "max": 0.0,  "example": 0.0},
-}
+from utils.constants import CVSS_STANDARD
 
 # MITRE ATT&CK tactic mapping per attack category
 MITRE_MAP = {
@@ -36,7 +30,7 @@ def _build_alert_dict(a, config=None):
     random.seed(a.id)
     sev = (a.severity or "low").lower()
     cat = (a.attack_category or "Unknown").upper()
-    cvss = CVSS_MAP.get(sev, CVSS_MAP["low"])
+    cvss = CVSS_STANDARD.get(sev, CVSS_STANDARD["low"])
     mitre = MITRE_MAP.get(cat, {"tactic": "Unknown", "id": "—"})
     if config is not None:
         is_ips = False
@@ -61,7 +55,7 @@ def _build_alert_dict(a, config=None):
         "mitre_id":           mitre["id"],
         "confidence":         round((a.category_confidence or 0) * 100, 1),
         "specific_confidence":round((a.specific_confidence or 0) * 100, 1),
-        "detected_by":        a.detected_by or "HADES-Stage2",
+        "detected_by":        a.detected_by or "ROKY-Stage2",
         "is_ips":             is_ips,
         "total_flows":        a.total_flows or 0,
         "anomaly_count":      a.anomaly_count or 0,
@@ -82,17 +76,17 @@ def _build_flow_dict(f, idx, filename, timestamp, config=None):
     if stage1 == "Normal":
         cat = "BENIGN"
         specific = "Normal Network Flow"
-        detected_by = "HADES-Stage1"
+        detected_by = "ROKY-Stage1"
         confidence = round((f.get("stage1_confidence") or 1.0) * 100, 1)
         specific_confidence = confidence
     else:
         cat = (f.get("stage2_1_category") or "Anomaly").upper()
         specific = f.get("stage3_specific") or cat
-        detected_by = f.get("detected_by") or "HADES-Stage2"
+        detected_by = f.get("detected_by") or "ROKY-Stage2"
         confidence = round((f.get("stage2_1_confidence") or 0.0) * 100, 1)
         specific_confidence = round((f.get("stage3_confidence") or 0.0) * 100, 1)
         
-    cvss = CVSS_MAP.get(sev, {"label": "CVSS 0.0", "min": 0.0, "max": 0.0, "example": 0.0})
+    cvss = CVSS_STANDARD.get(sev, {"label": "CVSS 0.0", "min": 0.0, "max": 0.0, "example": 0.0})
     mitre = MITRE_MAP.get(cat, {"tactic": "—", "id": "—"})
     
     is_ips = False
@@ -139,12 +133,7 @@ def index():
         .filter_by(user_id=current_user.id)
         .group_by(AttackLog.severity).all()
     )
-    category_counts = dict(
-        db.session.query(AttackLog.attack_category, func.count(AttackLog.id))
-        .filter_by(user_id=current_user.id)
-        .filter(AttackLog.attack_category.isnot(None))
-        .group_by(AttackLog.attack_category).all()
-    )
+    category_counts = get_category_counts(current_user.id)
 
     # ── Dataset numbers: from LATEST completed AnalysisSession ─
     latest = (
@@ -188,8 +177,7 @@ def index():
                 "info":     latest.normal_count,
             }
             
-            cat_dist = summary.get("category_distribution", {})
-            category_counts = {k.upper(): v for k, v in cat_dist.items()}
+            category_counts = get_category_counts(current_user.id)
             category_counts["BENIGN"] = latest.normal_count
             
             for idx, f in enumerate(per_flow):
@@ -211,12 +199,13 @@ def index():
         )
         alerts_data = [_build_alert_dict(a, config) for a in recent_alerts]
 
+    from utils.stats_cache import get_cached_signature_stats
     return render_template(
         "live_monitor.html",
         severity_counts=severity_counts,
         category_counts=category_counts,
         alerts=alerts_data,
-        cvss_map=CVSS_MAP,
+        cvss_map=CVSS_STANDARD,
         # Dataset (from actual AnalysisSession)
         dataset_total_flows=dataset_total_flows,
         dataset_anomaly_count=dataset_anomaly_count,
@@ -229,8 +218,8 @@ def index():
         auto_block_critical=config.auto_block_critical if config else False,
         bypass_mode=config.ips_bypass_mode if config else False,
         active_blocks=BlockedIP.query.filter_by(is_active=True).count(),
-        active_sigs=Signature.query.filter_by(is_active=True).count(),
-        total_sigs=Signature.query.count(),
+        active_sigs=get_cached_signature_stats()['active_sigs'],
+        total_sigs=get_cached_signature_stats()['total_sigs'],
     )
 
 
@@ -334,8 +323,7 @@ def live_feed():
                 "info":     latest.normal_count,
             }
             
-            cat_dist = summary.get("category_distribution", {})
-            cats = {k.upper(): v for k, v in cat_dist.items()}
+            cats = get_category_counts(current_user.id)
             cats["BENIGN"] = latest.normal_count
         except Exception:
             pass
@@ -355,6 +343,7 @@ def live_feed():
     else:
         ips_mitigated = AttackLog.query.filter_by(user_id=current_user.id).filter(AttackLog.severity.in_(['critical', 'high'])).count()
 
+    from utils.stats_cache import get_cached_signature_stats
     return jsonify({
         "alerts": alerts_list,
         "page": page,
@@ -381,7 +370,7 @@ def live_feed():
             "auto_block_critical": config.auto_block_critical if config else False,
             "bypass":       config.ips_bypass_mode  if config else False,
             "active_blocks":BlockedIP.query.filter_by(is_active=True).count(),
-            "active_sigs":  Signature.query.filter_by(is_active=True).count(),
+            "active_sigs":  get_cached_signature_stats()['active_sigs'],
         },
         "timestamp": datetime.now().strftime("%H:%M:%S"),
     })

@@ -1,7 +1,7 @@
-# HADES System Requirements Specification (IEEE 830 Standard)
+# ROKY System Requirements Specification (IEEE 830 Standard)
 
 ## 4.4 Functional Requirements
-The following requirements define the fundamental actions that the HADES IDPS must perform to satisfy the user's forensic and security objectives.
+The following requirements define the fundamental actions that the ROKY IDPS must perform to satisfy the user's forensic and security objectives.
 
 ### FR-01: Full-Fidelity Data Ingestion
 - **Description**: The system shall ingest and process network telemetry files (CSV/PCAP) containing up to 46 million records without sampling or data loss.
@@ -18,7 +18,7 @@ The following requirements define the fundamental actions that the HADES IDPS mu
 
 ### FR-04: L4-L7 Service Inference
 - **Description**: The system shall infer active services by auditing port usage.
-- **Requirement**: The system must cross-reference discovered ports against the HADES Service Matrix to identify roles such as "HTTP Web Server," "SSH Remote Access," or "MySQL Database."
+- **Requirement**: The system must cross-reference discovered ports against the ROKY Service Matrix to identify roles such as "HTTP Web Server," "SSH Remote Access," or "MySQL Database."
 
 ### FR-05: Signature-Based Threat Detection
 - **Description**: The system shall identify malicious patterns using a synchronized signature database.
@@ -31,7 +31,7 @@ The following requirements define the fundamental actions that the HADES IDPS mu
 ---
 
 ## 4.5 Non-Functional Requirements
-The following requirements define the quality attributes, constraints, and operational standards of the HADES platform.
+The following requirements define the quality attributes, constraints, and operational standards of the ROKY platform.
 
 ### NFR-01: Data Integrity (Accuracy)
 - **Standard**: 100% Forensic Fidelity
@@ -47,7 +47,7 @@ The following requirements define the quality attributes, constraints, and opera
 
 ### NFR-04: Usability & Accessibility
 - **Standard**: High-Contrast Forensic UI
-- **Requirement**: The interface must adhere to the HADES Dark Green design system, utilizing high-contrast white/green text (e.g., `#fff` on `#0c1a18`) to ensure 100% readability of technical matrices.
+- **Requirement**: The interface must adhere to the ROKY Dark Green design system, utilizing high-contrast white/green text (e.g., `#fff` on `#0c1a18`) to ensure 100% readability of technical matrices.
 
 ### NFR-05: Security & Privacy
 - **Standard**: Role-Based Access Control (RBAC)

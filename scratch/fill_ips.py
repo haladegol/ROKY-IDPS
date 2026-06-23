@@ -7,7 +7,7 @@ Uses the same 3-tier strategy as the pipeline:
 """
 import sqlite3, json, os, pandas as pd
 
-DB_PATH = 'hades_secure.db'
+DB_PATH = 'roky_secure.db'
 
 PROTO_NAMES = {'6': 'TCP', '17': 'UDP', '1': 'ICMP', '0': 'HOPOPT'}
 

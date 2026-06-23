@@ -4,6 +4,8 @@
 {% block page_subtitle %}Browsing {{ total }} records{% endblock %}
 
 {% block content %}
+
+
 <!-- Breadcrumb -->
 <div class="db-breadcrumb">
     <a href="{{ url_for('database.explorer') }}">Database Explorer</a>
@@ -22,7 +24,7 @@
         <input type="hidden" name="dir" value="{{ sort_dir }}">
         <button type="submit" class="action-btn">Search</button>
         {% if search %}
-        <a href="{{ url_for('database.view_table', table_name=table_name) }}" class="action-btn" style="background:rgba(255,107,107,0.1);border-color:rgba(255,107,107,0.3);color:var(--red);">Clear</a>
+        <a href="{{ url_for('database.view_table', table_name=table_name) }}" class="action-btn" style="background:rgba(255,59,59,0.1);border-color:rgba(255,59,59,0.3);color:var(--red);">Clear</a>
         {% endif %}
     </form>
     <div class="db-info-badge">
@@ -76,7 +78,7 @@
                     {% endfor %}
                     {% if session.get('db_write_mode') %}
                     <td>
-                        <button onclick="editRecord('{{ table_name }}', {{ row.id }})" class="btn-secondary" style="padding:4px 8px; font-size:0.7rem; color: var(--red); border-color: rgba(255,107,107,0.3);">Edit</button>
+                        <button onclick="editRecord('{{ table_name }}', {{ row.id }})" class="btn-secondary" style="padding:4px 8px; font-size:0.7rem; color: var(--red); border-color: rgba(255,59,59,0.3);">Edit</button>
                     </td>
                     {% endif %}
                 </tr>

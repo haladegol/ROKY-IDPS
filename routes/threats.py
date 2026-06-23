@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from flask import Blueprint, render_template
 from flask_login import login_required, current_user
 from sqlalchemy import func, extract, text
+from utils.stats import get_category_counts, CATEGORY_DISPLAY
 from models.database import db, AttackLog, AnalysisSession
 from utils.stats import get_session_severity_counts
 
@@ -13,16 +14,33 @@ threats_bp = Blueprint("threats", __name__)
 @threats_bp.route("/threats")
 @login_required
 def index():
-    latest_session = (
-        AnalysisSession.query
-        .filter_by(user_id=current_user.id, status="completed")
-        .order_by(AnalysisSession.upload_time.desc())
-        .first()
-    )
-    if latest_session:
-        user_filter = (AttackLog.user_id == current_user.id) & (AttackLog.filename == latest_session.filename)
+    user_log_count = db.session.query(func.count(AttackLog.id)).filter(AttackLog.user_id == current_user.id).scalar() or 0
+    
+    if user_log_count > 0:
+        latest_session = (
+            AnalysisSession.query
+            .filter_by(user_id=current_user.id, status="completed")
+            .order_by(AnalysisSession.upload_time.desc())
+            .first()
+        )
+        if latest_session:
+            user_filter = (AttackLog.user_id == current_user.id) & (AttackLog.filename == latest_session.filename)
+        else:
+            user_filter = (AttackLog.user_id == current_user.id)
+        stats_user_id = current_user.id
     else:
-        user_filter = (AttackLog.user_id == current_user.id)
+        # Fall back to global (all users) threat data so charts are populated
+        latest_session = (
+            AnalysisSession.query
+            .filter_by(status="completed")
+            .order_by(AnalysisSession.upload_time.desc())
+            .first()
+        )
+        if latest_session:
+            user_filter = (AttackLog.filename == latest_session.filename)
+        else:
+            user_filter = text("1=1")
+        stats_user_id = None
 
     # Top attack categories with counts
     category_stats = (
@@ -55,7 +73,7 @@ def index():
     )
 
     # Severity distribution — read from ML pipeline results (matches Live Monitor)
-    severity_counts = get_session_severity_counts(current_user.id)
+    severity_counts = get_session_severity_counts(stats_user_id)
 
     # Detection method breakdown
     detection_stats = (
@@ -126,7 +144,7 @@ def index():
         total_anomalies = latest_session.anomaly_count
     else:
         from utils.stats import get_accurate_stats
-        _acc = get_accurate_stats(user_id=current_user.id)
+        _acc = get_accurate_stats(user_id=stats_user_id)
         total_flows = _acc["total_flows"]
         total_anomalies = _acc["total_anomalies"]
 
@@ -134,7 +152,7 @@ def index():
     from collections import defaultdict
     heatmap_logs = (
         AttackLog.query
-        .filter(text("1=1"))
+        .filter(user_filter)
         .filter(AttackLog.source_ip.isnot(None))
         .all()
     )
@@ -176,7 +194,7 @@ def index():
             AttackLog.source_ip,
             func.count(AttackLog.id).label("count")
         )
-        .filter(text("1=1"))
+        .filter(user_filter)
         .filter(AttackLog.source_ip.isnot(None))
         .group_by(AttackLog.source_ip)
         .all()
@@ -185,11 +203,11 @@ def index():
     # Pre-defined "threat actor" locations for deterministic mapping
     # This ensures a professional map view even for internal/simulated IPs
     GLOBAL_COORDS = [
-        [55.7558, 37.6173, "Russia"], [39.9042, 116.4074, "China"], [38.9072, -77.0369, "USA"],
-        [52.5200, 13.4050, "Germany"], [35.6762, 139.6503, "Japan"], [28.6139, 77.2090, "India"],
-        [-23.5505, -46.6333, "Brazil"], [51.5074, -0.1278, "UK"], [48.8566, 2.3522, "France"],
-        [37.5665, 126.9780, "South Korea"], [1.3521, 103.8198, "Singapore"], [35.6892, 51.3890, "Iran"],
-        [39.0392, 125.7625, "North Korea"], [59.3293, 18.0686, "Sweden"], [-33.8688, 151.2093, "Australia"]
+        [55.7558, 37.6173, "Russia"], [39.9042, 116.4074, "China"], [39.8283, -98.5795, "USA"],
+        [51.1657, 10.4515, "Germany"], [36.2048, 138.2529, "Japan"], [28.6139, 77.2090, "India"],
+        [-10.0, -55.0, "Brazil"], [52.3555, -1.1743, "UK"], [46.2276, 2.2137, "France"],
+        [35.9078, 127.7669, "South Korea"], [4.2105, 101.9758, "Singapore"], [35.6892, 51.3890, "Iran"],
+        [40.3399, 127.5101, "North Korea"], [59.3293, 18.0686, "Sweden"], [-25.2744, 133.7751, "Australia"]
     ]
 
     geo_data = []
@@ -211,15 +229,163 @@ def index():
 
         h = int(hashlib.md5(ip.encode()).hexdigest(), 16)
         coord = GLOBAL_COORDS[h % len(GLOBAL_COORDS)]
+        
+        # Zero jitter to guarantee all points render strictly on ground at their inland country centers
         geo_data.append({
-            "lat": coord[0] + (h % 100) / 100.0,
-            "lng": coord[1] + (h % 100) / 100.0,
+            "lat": coord[0],
+            "lng": coord[1],
             "count": count,
             "ip": ip,
             "country": coord[2]
         })
 
+    # --- 3. Cyber Kill Chain Mapping ---
+    kill_chain = {
+        "Reconnaissance": {"active": False, "count": 0, "desc": "Port scans, active probing, brute-force enumeration."},
+        "Weaponization": {"active": False, "count": 0, "desc": "Coupling exploit with backdoor into a deliverable payload."},
+        "Delivery": {"active": False, "count": 0, "desc": "Transmission of payload to the target environment."},
+        "Exploitation": {"active": False, "count": 0, "desc": "Triggering the malicious code on the target system."},
+        "Installation": {"active": False, "count": 0, "desc": "Installing malware or maintaining persistence."},
+        "Command & Control": {"active": False, "count": 0, "desc": "Establishing a command channel to the compromised host."},
+        "Actions on Objectives": {"active": False, "count": 0, "desc": "Data exfiltration, encryption, or disruption (DDoS)."}
+    }
+    
+    # Simple heuristic mapping from specific_attack to Kill Chain
+    kc_map = {
+        "Brute-Force": ["Reconnaissance", "Delivery"],
+        "SQL-Injection": ["Delivery", "Exploitation"],
+        "XSS": ["Delivery", "Exploitation"],
+        "Infiltration": ["Installation", "Command & Control"],
+        "Botnet": ["Installation", "Command & Control", "Actions on Objectives"],
+        "DoS": ["Actions on Objectives"],
+        "DDoS": ["Actions on Objectives"]
+    }
+
+    # Fetch all specific stats without limit for accurate CTI mapping
+    cti_stats = (
+        db.session.query(
+            AttackLog.specific_attack,
+            AttackLog.attack_category,
+            func.count(AttackLog.id).label("count")
+        )
+        .filter(user_filter)
+        .filter(AttackLog.specific_attack.isnot(None))
+        .group_by(AttackLog.specific_attack, AttackLog.attack_category)
+        .all()
+    )
+
+    # Aggregate counts from cti_stats
+    for stat in cti_stats:
+        att = stat.specific_attack or ""
+        cat = stat.attack_category or ""
+        count = stat.count
+        stages = set()
+        
+        for key, mapped_stages in kc_map.items():
+            if key.lower() in att.lower() or key.lower() in cat.lower():
+                for s in mapped_stages:
+                    stages.add(s)
+        
+        for s in stages:
+            kill_chain[s]["active"] = True
+            kill_chain[s]["count"] += count
+
+    # If exploitation exists, weaponization is implied
+    if kill_chain["Exploitation"]["active"]:
+        kill_chain["Weaponization"]["active"] = True
+        kill_chain["Weaponization"]["count"] = kill_chain["Exploitation"]["count"]
+
+
+    # --- 4. MITRE ATT&CK Matrix Mapping ---
+    mitre_matrix = []
+    # Define the columns (Tactics)
+    tactics = ["Initial Access", "Execution", "Persistence", "Privilege Escalation", "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement", "Collection", "Command & Control", "Exfiltration", "Impact"]
+    
+    # We will build a matrix of techniques. For visual simplicity, we will just map existing attacks to techniques.
+    mitre_map = {
+        "Brute-Force": ("Credential Access", "T1110: Brute Force"),
+        "SQL-Injection": ("Initial Access", "T1190: Exploit Public-Facing Application"),
+        "XSS": ("Execution", "T1059: Command and Scripting Interpreter"),
+        "Infiltration": ("Command & Control", "T1105: Ingress Tool Transfer"),
+        "Botnet": ("Command & Control", "T1071: Application Layer Protocol"),
+        "DoS": ("Impact", "T1498: Network Denial of Service"),
+        "DDoS": ("Impact", "T1498: Network Denial of Service"),
+        "FTP-BruteForce": ("Credential Access", "T1110: Brute Force"),
+        "SSH-BruteForce": ("Credential Access", "T1110: Brute Force")
+    }
+
+    tactic_cols = {t: [] for t in tactics}
+    
+    for stat in cti_stats:
+        att = stat.specific_attack or ""
+        cat = stat.attack_category or ""
+        count = stat.count
+        
+        mapped = False
+        for key, (tactic, technique) in mitre_map.items():
+            if key.lower() in att.lower() or key.lower() in cat.lower():
+                # Add or update
+                existing = next((x for x in tactic_cols[tactic] if x["name"] == technique), None)
+                if existing:
+                    existing["count"] += count
+                else:
+                    tactic_cols[tactic].append({"name": technique, "count": count})
+                mapped = True
+                
+        if not mapped and att:
+            # Fallback to Impact
+            tactic_cols["Impact"].append({"name": f"T0000: {att}", "count": count})
+
+    # Prepare matrix for rendering
+    mitre_matrix = []
+    for t in tactics:
+        mitre_matrix.append({
+            "tactic": t,
+            "techniques": tactic_cols[t]
+        })
+
+
+    # --- 5. Diamond Model of Intrusion Analysis ---
+    # Extract the most critical campaign
+    top_campaign = None
+    if specific_stats:
+        top_campaign = specific_stats[0] # Most frequent attack
+    
+    # Try to find the top attacker for this campaign
+    adv_ip = "Unknown"
+    if top_campaign:
+        top_adv = db.session.query(AttackLog.source_ip, func.count(AttackLog.id)).filter(
+            user_filter, 
+            AttackLog.specific_attack == top_campaign.specific_attack
+        ).group_by(AttackLog.source_ip).order_by(func.count(AttackLog.id).desc()).first()
+        if top_adv:
+            adv_ip = top_adv[0]
+
+    # Map attack to APT (Heuristic)
+    apt_map = {
+        "Botnet": "Lazarus Group (APT38)",
+        "Infiltration": "APT29 (Cozy Bear)",
+        "SQL-Injection": "Magecart / FIN7",
+        "Brute-Force": "Sandworm Team",
+        "DDoS": "Hacktivists / Anonymous"
+    }
+    
+    adversary = "Unknown Threat Actor"
+    if top_campaign:
+        for k, v in apt_map.items():
+            if k.lower() in top_campaign.specific_attack.lower() or k.lower() in top_campaign.attack_category.lower():
+                adversary = v
+                break
+
+    diamond_model = {
+        "adversary": adversary,
+        "infrastructure": f"Malicious Source IP: {adv_ip}",
+        "capability": f"{top_campaign.specific_attack if top_campaign else 'Unknown Vector'} (Vol: {top_campaign.count if top_campaign else 0})",
+        "victim": "Enterprise Network (Internal Assets)"
+    }
+
     return render_template(
+
         "threats.html",
         category_stats=category_stats,
         specific_stats=specific_stats,
@@ -230,8 +396,12 @@ def index():
         total_logs=total_logs,
         total_anomalies=total_anomalies,
         total_flows=total_flows,
-        category_data={r.attack_category: r.count for r in category_stats},
+        category_data=get_category_counts(stats_user_id),
+        category_display=CATEGORY_DISPLAY,
         category_conf={r.attack_category: round(float(r.avg_conf or 0) * 100, 1) for r in category_stats},
         pro_heatmap=pro_heatmap,
-        geo_data=geo_data
+        geo_data=geo_data,
+        kill_chain=kill_chain,
+        mitre_matrix=mitre_matrix,
+        diamond_model=diamond_model
     )

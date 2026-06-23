@@ -1,5 +1,5 @@
 import os, re
-base_dir = r"c:\Users\asus\Downloads\hades2\templates"
+base_dir = r"c:\Users\asus\Downloads\roky2\templates"
 titles = set()
 for root, dirs, files in os.walk(base_dir):
     for f in files:

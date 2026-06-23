@@ -1,14 +1,140 @@
 {% extends "base.html" %}
 {% block title %}Hybrid Console{% endblock %}
 {% block page_title %}Hybrid IPS Console{% endblock %}
-{% block page_subtitle %}HADES signature engine status, top triggered rules, and operational controls{% endblock %}
+{% block page_subtitle %}ROKY signature engine status, top triggered rules, and operational controls{% endblock %}
 
 {% block content %}
+
+<!-- ═══ ROKY IPS Architecture — How It Works ═══ -->
+
+<div style="margin-bottom:16px; position:relative;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h2 style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin:0;">
+            🛡️ ROKY IPS Architecture — How It Works
+        </h2>
+        <button onclick="document.getElementById('ips-explanation').style.display = document.getElementById('ips-explanation').style.display === 'none' ? 'block' : 'none'" style="background:rgba(162,155,254,0.15); border:1px solid rgba(162,155,254,0.4); color:#a29bfe; padding:4px 10px; border-radius:6px; cursor:pointer; font-size:0.75rem; font-weight:600; display:flex; align-items:center; gap:5px; transition:all 0.2s;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Explanation
+        </button>
+    </div>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">
+        Network traffic passes through <strong style="color:#a0b4e8;">SPI</strong> → <strong style="color:#a29bfe;">DPI</strong> → <strong style="color:#40c571;">AI Model</strong> → <strong style="color:#ff922b;">Signature Engine</strong> → <strong style="color:#ff6b6b;">Enforcement</strong>. The IPS integrates deep packet inspection, AI analysis, and signature rules to make a final block or allow decision.
+    </p>
+    
+    <div id="ips-explanation" style="display:none; margin-top:12px; background:rgba(20,25,30,0.6); border:1px solid rgba(162,155,254,0.3); border-radius:8px; padding:12px 16px; font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
+        <ul style="margin:0; padding-left:16px; list-style-type:disc; display:flex; flex-direction:column; gap:6px;">
+            <li><strong style="color:#4ecdc4;">SPI &amp; DPI:</strong> Packets are inspected and 76 behavioral features are extracted.</li>
+            <li><strong style="color:#40c571;">AI Model (IDS):</strong> The AI evaluates those features to detect anomalies and generates a Threat Verdict (e.g., "This looks like a DoS attack").</li>
+            <li><strong style="color:#ff922b;">Signature Engine (IPS):</strong> The IPS receives that AI verdict and checks its active rules (Snort, Talos, GeoIP, etc.) to see if there is a policy match for that specific threat.</li>
+            <li><strong style="color:#ff6b6b;">Enforcement:</strong> If the signature rules dictate a block, the physical action (like TCP Reset or IP Shun) is executed.</li>
+        </ul>
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.05); color:#d0cbff; font-weight:500;">
+            So the AI acts as the "brain" (detecting the threat first), and the Signature Engine acts as the "muscle" (enforcing the rules based on what the AI found). The diagram below reflects this exact left-to-right flow: <strong style="color:#40c571;">AI Model</strong> → <strong style="color:#ff922b;">Signature Engine</strong> → <strong style="color:#ff6b6b;">Enforcement</strong>.
+        </div>
+    </div>
+</div>
+
+<div style="background:var(--bg-glass);border:1px solid rgba(100,120,200,0.18);border-radius:16px;padding:24px 18px 20px;margin-bottom:28px;overflow-x:auto;">
+<div style="min-width:1150px;font-family:'Inter',sans-serif;display:flex;align-items:stretch;gap:0;">
+
+    <!-- 1. SPI -->
+    <div style="flex-shrink:0;min-width:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div style="background:rgba(78,205,196,0.08);border:1.5px solid rgba(78,205,196,0.4);border-radius:10px;padding:12px 10px;text-align:center;width:100%;height:100%;box-sizing:border-box;">
+            <div style="font-size:1.3rem;">🔗</div>
+            <div style="font-size:0.68rem;font-weight:700;color:#4ecdc4;margin-top:3px;">SPI</div>
+            <div style="font-size:0.55rem;color:var(--text-muted);margin-top:3px;">Stateful Packet Inspection</div>
+            <div style="margin-top:5px;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-size:0.55rem;background:rgba(78,205,196,0.1);border-radius:3px;padding:2px 4px;color:#4ecdc4;">TCP State</div>
+                <div style="font-size:0.55rem;background:rgba(78,205,196,0.1);border-radius:3px;padding:2px 4px;color:#4ecdc4;">Session Tracking</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(78,205,196,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
+
+    <!-- 2. DPI -->
+    <div style="flex-shrink:0;min-width:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div style="background:rgba(162,155,254,0.08);border:1.5px solid rgba(162,155,254,0.4);border-radius:10px;padding:12px 10px;text-align:center;width:100%;height:100%;box-sizing:border-box;">
+            <div style="font-size:1.3rem;">📦</div>
+            <div style="font-size:0.68rem;font-weight:700;color:#a29bfe;margin-top:3px;">DPI</div>
+            <div style="font-size:0.55rem;color:var(--text-muted);margin-top:3px;">Deep Packet Inspection</div>
+            <div style="margin-top:5px;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-size:0.55rem;background:rgba(162,155,254,0.1);border-radius:3px;padding:2px 4px;color:#a29bfe;">Payload Analysis</div>
+                <div style="font-size:0.55rem;background:rgba(162,155,254,0.1);border-radius:3px;padding:2px 4px;color:#a29bfe;">Feature Extraction</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(162,155,254,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
+
+    <!-- 3. AI Model -->
+    <div style="flex-shrink:0;min-width:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <div style="background:rgba(64,197,113,0.08);border:1.5px solid rgba(64,197,113,0.4);border-radius:10px;padding:12px 10px;text-align:center;width:100%;height:100%;box-sizing:border-box;">
+            <div style="font-size:1.3rem;">🧠</div>
+            <div style="font-size:0.68rem;font-weight:700;color:#40c571;margin-top:3px;">AI Model</div>
+            <div style="font-size:0.55rem;color:var(--text-muted);margin-top:3px;">Threat Detection</div>
+            <div style="margin-top:5px;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-size:0.55rem;background:rgba(64,197,113,0.1);border-radius:3px;padding:2px 4px;color:#40c571;">Anomaly Scoring</div>
+                <div style="font-size:0.55rem;background:rgba(64,197,113,0.1);border-radius:3px;padding:2px 4px;color:#40c571;">Threat Verdict</div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(64,197,113,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
+
+    <!-- 4. Signature Engine -->
+    <div style="flex:1.2;background:rgba(255,200,60,0.05);border:1.5px solid rgba(255,200,60,0.3);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;">
+        <div style="font-size:0.65rem;font-weight:800;color:#ffd43b;letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:6px;">📋 Signature Engine</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">📋 Snort</div>
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">📋 ET Open</div>
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">📋 Talos</div>
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">🌍 GeoIP</div>
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">⏱ Rate Limit</div>
+            <div style="background:rgba(255,200,60,0.08);border-radius:5px;padding:5px 6px;text-align:center;font-size:0.6rem;color:#ffd43b;font-weight:600;">🔗 Reputation</div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(255,146,43,0.6);font-size:1.3rem;flex-shrink:0;">→</div>
+
+    <!-- 5. Enforcement Actions -->
+    <div style="flex:1;background:rgba(255,59,59,0.08);border:2px solid rgba(255,59,59,0.4);border-radius:10px;padding:12px 10px;display:flex;flex-direction:column;">
+        <div style="font-size:0.65rem;font-weight:800;color:#ff6b6b;letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:6px;">🚫 Enforcement Actions</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">🔌 TCP Reset</div>
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">🔒 IP Shun</div>
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">🏠 VLAN Quar.</div>
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">🗑️ Inline Drop</div>
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">🧹 Payload Scrub</div>
+            <div style="background:rgba(255,59,59,0.13);border-radius:5px;padding:5px 4px;font-size:0.55rem;color:#ff7070;font-weight:600;text-align:center;">⏳ Dynamic Shun</div>
+        </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(80,200,120,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
+
+    <!-- 6. Outcomes -->
+    <div style="flex-shrink:0;min-width:85px;display:flex;flex-direction:column;gap:8px;">
+        <div style="background:rgba(255,59,59,0.12);border:1.5px solid rgba(255,59,59,0.4);border-radius:8px;padding:10px 4px;text-align:center;">
+            <div style="font-size:1rem;">🚫</div>
+            <div style="font-size:0.6rem;font-weight:700;color:#ff6b6b;margin-top:2px;">BLOCKED</div>
+        </div>
+        <div style="background:rgba(64,197,113,0.1);border:1.5px solid rgba(64,197,113,0.3);border-radius:8px;padding:10px 4px;text-align:center;">
+            <div style="font-size:1rem;">✅</div>
+            <div style="font-size:0.6rem;font-weight:700;color:#40c571;margin-top:2px;">ALLOWED</div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+
+
+<!-- ─── ENGINE STATS ──────────────────────────────────────────────── -->
 
 <!-- Engine Stats -->
 <div class="stats-grid" style="margin-bottom:24px;">
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(64,138,113,0.15);color:#408A71;">
+        <div class="stat-icon" style="background:rgba(64,197,113,0.15);color:#40c571;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         </div>
         <div class="stat-info">
@@ -26,11 +152,11 @@
         </div>
     </div>
     <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(255,107,107,0.12);color:#ff6b6b;">
+        <div class="stat-icon" style="background:rgba(255,59,59,0.12);color:#ff3b3b;">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-value" style="color:#ff6b6b;">{{ total_mitigations }}</div>
+            <div class="stat-value" style="color:#ff3b3b;">{{ total_mitigations }}</div>
             <div class="stat-label">IPS Block Events</div>
         </div>
     </div>
@@ -71,7 +197,7 @@
                 {% for sig in top_signatures %}
                 <tr>
                     <td style="color:var(--text-muted);font-size:0.8rem;">{{ loop.index }}</td>
-                    <td><code style="font-size:0.75rem;color:#ffa94d;font-weight:700;">{{ sig.sid }}</code></td>
+                    <td><code style="font-size:0.75rem;color:#ff922b;font-weight:700;">{{ sig.sid }}</code></td>
                     <td>
                         <div style="font-weight:600;font-size:0.88rem;">{{ sig.name }}</div>
                         {% if sig.description %}
@@ -81,7 +207,7 @@
                     <td><span class="severity-badge {{ sig.severity }}">{{ sig.severity|upper }}</span></td>
                     <td style="font-size:0.8rem;color:var(--text-muted);">{{ sig.mitre_tactic or '—' }}</td>
                     <td style="text-align:right;">
-                        <strong style="font-family:'JetBrains Mono',monospace;color:{% if sig.hit_count > 100 %}#ff6b6b{% elif sig.hit_count > 10 %}#ffa94d{% else %}var(--text-primary){% endif %};">
+                        <strong style="font-family:'JetBrains Mono',monospace;color:{% if sig.hit_count > 100 %}#ff3b3b{% elif sig.hit_count > 10 %}#ff922b{% else %}var(--text-primary){% endif %};">
                             {{ sig.hit_count }}
                         </strong>
                     </td>
@@ -107,8 +233,8 @@
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
             <h3 style="margin:0;font-size:1rem;">⚡ Engine Mode</h3>
             <span style="font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:20px;
-                {% if ips_bypass_mode %}background:rgba(255,169,77,0.15);color:#ffa94d;border:1px solid #ffa94d;
-                {% elif ips_mode_enabled and auto_block_critical %}background:rgba(255,169,77,0.15);color:#ffa94d;border:1px solid #ffa94d;
+                {% if ips_bypass_mode %}background:rgba(255,146,43,0.15);color:#ff922b;border:1px solid #ff922b;
+                {% elif ips_mode_enabled and auto_block_critical %}background:rgba(255,146,43,0.15);color:#ff922b;border:1px solid #ff922b;
                 {% elif ips_mode_enabled and not auto_block_critical %}background:rgba(64,197,113,0.15);color:#40c571;border:1px solid #40c571;
                 {% else %}background:rgba(162,155,254,0.12);color:#a29bfe;border:1px solid #a29bfe;{% endif %}">
                 {% if ips_bypass_mode %}⚠ BYPASS{% elif ips_mode_enabled and auto_block_critical %}● HYBRID IPS{% elif ips_mode_enabled and not auto_block_critical %}● STRICT IPS{% else %}○ IDS PASSIVE{% endif %}
@@ -123,7 +249,7 @@
                     ▶ Enable IPS Mode
                 </a>
                 <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Switches HADES from passive IDS monitoring to active IPS enforcement.<br>Matched threats will be blocked and logged automatically.</p></details>
+                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Switches ROKY from passive IDS monitoring to active IPS enforcement.<br>Matched threats will be blocked and logged automatically.</p></details>
             </div>
             {% else %}
             <div>
@@ -147,7 +273,7 @@
             <div>
                 <a href="{{ url_for('hybrid.run_task', task_id='bypass_on') }}"
                    onclick="return confirm('Enable fail-open bypass? IPS will NOT block any traffic.')"
-                   style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:rgba(255,169,77,0.08);border:1px solid rgba(255,169,77,0.3);border-radius:8px;text-decoration:none;color:#ffa94d;font-size:0.8rem;font-weight:600;">
+                   style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;background:rgba(255,146,43,0.08);border:1px solid rgba(255,146,43,0.3);border-radius:8px;text-decoration:none;color:#ff922b;font-size:0.8rem;font-weight:600;">
                     ⚠ Bypass On
                 </a>
                 <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
@@ -160,34 +286,11 @@
 
     <!-- Signature Registry Controls -->
     <div class="table-card">
-        <div style="padding:14px 20px;border-bottom:1px solid rgba(64,138,113,0.1);">
+        <div style="padding:14px 20px;border-bottom:1px solid rgba(64,197,113,0.1);">
             <h3 style="margin:0;font-size:1rem;">🛡️ Signature Registry</h3>
         </div>
         <div style="padding:14px 20px;display:flex;flex-direction:column;gap:10px;">
 
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='bulk_seed') }}"
-                   onclick="return confirm('Pull latest ET Open signatures? This fetches and compiles thousands of new rules.')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(64,138,113,0.08);border:1px solid rgba(64,138,113,0.2);border-radius:8px;text-decoration:none;color:var(--text-primary);font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3L15.5 7.5z"/></svg>
-                    Sync ET Open Rules
-                    <span style="margin-left:auto;font-size:0.7rem;color:var(--text-muted);">~10k sigs</span>
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Downloads the latest Emerging Threats Open ruleset and compiles it into your registry.<br>Adds real-world PCRE patterns covering malware, exploits, and C2 traffic.</p></details>
-            </div>
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='sync_talos') }}"
-                   onclick="return confirm('Sync Snort Community Rules from Cisco Talos? This downloads the free Talos-certified ruleset and the Talos IP block list.')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,174,239,0.06);border:1px solid rgba(0,174,239,0.2);border-radius:8px;text-decoration:none;color:#00aeef;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00aeef" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-                    Sync Talos / Snort Rules
-                    <span style="margin-left:auto;font-size:0.7rem;color:#00aeef;opacity:0.7;">community</span>
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Downloads the Snort Community Ruleset (Cisco Talos, GPLv2, free — no key needed) and the Talos IP block list.<br>Parsed into TALOS-SID signatures with CVSS scores and MITRE ATT&amp;CK mapping.</p></details>
-            </div>
 
             <div>
                 <a href="{{ url_for('hybrid.run_task', task_id='activate_all_sigs') }}"
@@ -202,8 +305,8 @@
             <div>
                 <a href="{{ url_for('hybrid.run_task', task_id='deactivate_all_sigs') }}"
                    onclick="return confirm('Deactivate ALL signatures? Signature engine will be silent.')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,169,77,0.06);border:1px solid rgba(255,169,77,0.2);border-radius:8px;text-decoration:none;color:#ffa94d;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffa94d" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,146,43,0.06);border:1px solid rgba(255,146,43,0.2);border-radius:8px;text-decoration:none;color:#ff922b;font-size:0.83rem;font-weight:600;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff922b" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     Deactivate All Signatures
                 </a>
                 <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
@@ -224,8 +327,8 @@
             <div>
                 <a href="{{ url_for('hybrid.run_task', task_id='delete_zero_hit_sigs') }}"
                    onclick="return confirm('Permanently delete all zero-hit signatures?')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.15);border-radius:8px;text-decoration:none;color:#ff6b6b;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,59,59,0.06);border:1px solid rgba(255,59,59,0.15);border-radius:8px;text-decoration:none;color:#ff3b3b;font-size:0.83rem;font-weight:600;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff3b3b" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
                     Purge Unused Signatures
                 </a>
                 <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
@@ -234,7 +337,7 @@
 
             <div>
                 <a href="{{ url_for('signatures.index') }}"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(64,138,113,0.06);border:1px solid rgba(64,138,113,0.12);border-radius:8px;text-decoration:none;color:var(--text-secondary);font-size:0.83rem;font-weight:600;">
+                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(64,197,113,0.06);border:1px solid rgba(64,197,113,0.12);border-radius:8px;text-decoration:none;color:var(--text-secondary);font-size:0.83rem;font-weight:600;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     Open Signature Editor
                 </a>
@@ -244,88 +347,25 @@
         </div>
     </div>
 
-    <!-- Maintenance -->
-    <div class="table-card">
-        <div style="padding:14px 20px;border-bottom:1px solid rgba(64,138,113,0.1);">
-            <h3 style="margin:0;font-size:1rem;">🔧 Maintenance</h3>
-        </div>
-        <div style="padding:14px 20px;display:flex;flex-direction:column;gap:10px;">
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='clear_blocks') }}"
-                   onclick="return confirm('Purge ALL active blocked IPs?')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.15);border-radius:8px;text-decoration:none;color:#ff6b6b;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                    Purge All Blocked IPs
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Removes every entry from the block list.<br>Use after a false-positive event or to reset the IP block state.</p></details>
-            </div>
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='clear_attack_logs') }}"
-                   onclick="return confirm('Delete all your attack log records? This cannot be undone.')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,107,107,0.06);border:1px solid rgba(255,107,107,0.15);border-radius:8px;text-decoration:none;color:#ff6b6b;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-                    Clear All Attack Logs
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Permanently deletes all attack log records tied to your account.<br>Does not affect signatures or blocked IPs — only the detection event history.</p></details>
-            </div>
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='flush_signals') }}"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,169,77,0.06);border:1px solid rgba(255,169,77,0.15);border-radius:8px;text-decoration:none;color:#ffa94d;font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffa94d" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                    Flush SIEM Signal Log
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Empties the <code style="font-size:0.7rem;">ips_signals.json</code> file that feeds the SIEM integration pipeline.<br>Resets the rolling signal buffer without affecting the database.</p></details>
-            </div>
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='health_check') }}"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(64,138,113,0.06);border:1px solid rgba(64,138,113,0.12);border-radius:8px;text-decoration:none;color:var(--text-secondary);font-size:0.83rem;font-weight:600;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                    Run Health Check
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Verifies the database connection, index integrity, and core engine components.<br>Results are written to the System Log and flashed as a status message.</p></details>
-            </div>
-
-            <div>
-                <a href="{{ url_for('hybrid.run_task', task_id='strict_ips') }}"
-                   onclick="return confirm('Enable full strict IPS profile? All protection toggles will be turned ON.')"
-                   style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(64,138,113,0.1);border:1px solid rgba(64,138,113,0.3);border-radius:8px;text-decoration:none;color:#408A71;font-size:0.83rem;font-weight:700;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#408A71" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                    Apply Strict IPS Profile
-                </a>
-                <details style="margin-top:4px;"><summary style="font-size:0.72rem;color:var(--text-muted);cursor:pointer;list-style:none;padding:2px 4px;">ⓘ What this does</summary>
-                <p style="font-size:0.72rem;color:var(--text-muted);margin:5px 4px 0;line-height:1.5;">Enables all 13 IPS protection toggles at once (inline filtering, shunning, DDoS, geo-IP, etc.).<br>Equivalent to setting every capability to ON in the Settings page.</p></details>
-            </div>
-
-        </div>
-    </div>
-
     <!-- Engine Telemetry -->
     <div class="table-card" style="padding:18px 20px;">
         <h4 style="margin:0 0 14px;font-size:0.9rem;">📡 Engine Telemetry</h4>
         <div style="display:flex;flex-direction:column;gap:9px;font-size:0.82rem;">
-            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,138,113,0.08);">
+            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,197,113,0.08);">
                 <span style="color:var(--text-muted);">State</span>
                 <span style="color:#40c571;font-weight:700;">● ONLINE</span>
             </div>
-            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,138,113,0.08);">
+            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,197,113,0.08);">
                 <span style="color:var(--text-muted);">Mode</span>
-                <span style="font-weight:600;color:{% if ips_bypass_mode %}#ffa94d{% elif ips_mode_enabled and auto_block_critical %}#ffa94d{% elif ips_mode_enabled and not auto_block_critical %}#40c571{% else %}#a29bfe{% endif %};">
+                <span style="font-weight:600;color:{% if ips_bypass_mode %}#ff922b{% elif ips_mode_enabled and auto_block_critical %}#ff922b{% elif ips_mode_enabled and not auto_block_critical %}#40c571{% else %}#a29bfe{% endif %};">
                     {% if ips_bypass_mode %}Bypass{% elif ips_mode_enabled and auto_block_critical %}Hybrid (Selective IPS){% elif ips_mode_enabled and not auto_block_critical %}Active (Strict IPS){% else %}Passive (IDS Mode){% endif %}
                 </span>
             </div>
-            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,138,113,0.08);">
+            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,197,113,0.08);">
                 <span style="color:var(--text-muted);">Rules Loaded</span>
                 <span style="font-weight:600;font-family:'JetBrains Mono',monospace;">{{ telemetry.rules }}</span>
             </div>
-            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,138,113,0.08);">
+            <div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(64,197,113,0.08);">
                 <span style="color:var(--text-muted);">Throughput</span>
                 <span style="font-weight:600;font-family:'JetBrains Mono',monospace;">{{ telemetry.throughput }}</span>
             </div>

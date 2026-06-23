@@ -1,6 +1,6 @@
 import os, re
 
-base_dir = r"c:\Users\asus\Downloads\hades2"
+base_dir = r"c:\Users\asus\Downloads\roky2"
 templates_dir = os.path.join(base_dir, "templates")
 static_dir = os.path.join(base_dir, "static")
 
@@ -13,9 +13,9 @@ for root, dirs, files in os.walk(templates_dir):
                 content = file.read()
             
             orig_content = content
-            # Rename HADES IDS / IPS to IDPS
-            content = re.sub(r'HADES IDS', 'HADES IDPS', content)
-            content = re.sub(r'HADES IPS', 'HADES IDPS', content)
+            # Rename ROKY IDS / IPS to IDPS
+            content = re.sub(r'ROKY IDS', 'ROKY IDPS', content)
+            content = re.sub(r'ROKY IPS', 'ROKY IDPS', content)
             content = re.sub(r'Intrusion Detection System', 'Intrusion Detection and Prevention System', content, flags=re.IGNORECASE)
             content = re.sub(r'Intrusion Prevention System', 'Intrusion Detection and Prevention System', content, flags=re.IGNORECASE)
             
@@ -37,7 +37,7 @@ for root, dirs, files in os.walk(templates_dir):
                 # Strip out HTML tags from title like <span>
                 title = re.sub(r'<[^>]+>', '', title)
                 
-                explanation = f"This chart visualizes {title.lower()} to monitor network security. Use this data to identify anomalous patterns and respond to threats efficiently within the HADES IDPS ecosystem."
+                explanation = f"This chart visualizes {title.lower()} to monitor network security. Use this data to identify anomalous patterns and respond to threats efficiently within the ROKY IDPS ecosystem."
                 
                 # Wrap h3 in a flex container if it's not already
                 if "<h3>" in header_content:

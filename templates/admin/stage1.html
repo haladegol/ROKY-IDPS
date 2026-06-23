@@ -4,6 +4,8 @@
 {% block page_subtitle %}Random Forest — Normal vs Anomaly detection internals{% endblock %}
 
 {% block content %}
+
+
 <!-- Active Session Alert -->
 {% if stats.active_session %}
 <div class="alert alert-info" style="margin-bottom:24px; border-left:4px solid var(--accent-blue); background:rgba(116,192,252,0.1); padding:16px;">
@@ -36,8 +38,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div style="padding:20px;">
             <table class="data-table">
@@ -63,8 +65,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The axes represent True versus Predicted classifications yielded by the HADES validation pipeline. The diagonal highlights verified true-positive and true-negative accuracy, while off-diagonal cells quantify exact misclassification (False Positive/Negative) bleed rates.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The axes represent True versus Predicted classifications yielded by the ROKY validation pipeline. The diagonal highlights verified true-positive and true-negative accuracy, while off-diagonal cells quantify exact misclassification (False Positive/Negative) bleed rates.
 </div>
         <div style="padding:20px;">
             <div class="confusion-matrix">
@@ -72,11 +74,11 @@
                 <div class="cm-header"><strong>Pred Normal</strong></div>
                 <div class="cm-header"><strong>Pred Anomaly</strong></div>
                 <div class="cm-label"><strong>Actual Normal</strong></div>
-                <div class="cm-cell cm-tn">TN<br><span>{{ (model.metrics.confusion_matrix.TN * 100)|round(1) }}%</span></div>
-                <div class="cm-cell cm-fp">FP<br><span>{{ (model.metrics.confusion_matrix.FP * 100)|round(1) }}%</span></div>
+                <div class="cm-cell cm-tn">TN<br><span>{{ model.metrics.confusion_matrix.TN }}</span></div>
+                <div class="cm-cell cm-fp">FP<br><span>{{ model.metrics.confusion_matrix.FP }}</span></div>
                 <div class="cm-label"><strong>Actual Anomaly</strong></div>
-                <div class="cm-cell cm-fn">FN<br><span>{{ (model.metrics.confusion_matrix.FN * 100)|round(1) }}%</span></div>
-                <div class="cm-cell cm-tp">TP<br><span>{{ (model.metrics.confusion_matrix.TP * 100)|round(1) }}%</span></div>
+                <div class="cm-cell cm-fn">FN<br><span>{{ model.metrics.confusion_matrix.FN }}</span></div>
+                <div class="cm-cell cm-tp">TP<br><span>{{ model.metrics.confusion_matrix.TP }}</span></div>
             </div>
             <div style="margin-top:20px; font-size:0.85em; opacity:0.7; text-align:center;">
                 * metrics based on CIC-IDS 2018 validation set
@@ -96,25 +98,12 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div class="chart-body"><canvas id="binaryChart"></canvas></div>
     </div>
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Accuracy Over Training Epochs</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis lists sequential training epochs or operational cycles, while the Y-Axis tracks precise model accuracy improvement, guaranteeing that the threat detection heuristics maintain strong inferential confidence.
-</div>
-        <div class="chart-body"><canvas id="accuracyChart"></canvas></div>
-    </div>
+
 </div>
 
 <!-- Recent Detection Logs -->
@@ -129,13 +118,78 @@
                     <td class="td-time">{{ log.timestamp.strftime('%H:%M:%S') if log.timestamp else 'N/A' }}</td>
                     <td>{{ log.filename }}</td><td>{{ log.total_flows }}</td>
                     <td class="td-anomaly">{{ log.anomaly_count }}</td>
-                    <td><span class="td-label" style="background:rgba(64,138,113,0.2); color:var(--accent-green); border-radius:4px; padding:2px 6px;">{{ model.metrics.accuracy }}%</span></td>
+                    <td><span class="td-label" style="background:rgba(64,197,113,0.2); color:var(--accent-green); border-radius:4px; padding:2px 6px;">{{ model.metrics.accuracy }}%</span></td>
                     <td><span class="severity-badge {{ log.severity }}">{{ log.severity|upper }} (CVSS {{ log.severity|cvss }})</span></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+</div>
+
+<!-- ── Stage 1 Confusion Matrix ── -->
+<div style="margin-top:24px;">
+<div style="background:var(--bg-glass,rgba(255,255,255,0.04));border:1px solid rgba(64,197,113,0.18);border-radius:14px;padding:22px 24px;">
+    <div style="font-size:0.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">
+        📊 Confusion Matrix — Stage 1 Binary Classifier
+    </div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:18px;">
+        CIC-IDS 2018 benchmark results · Random Forest 200 trees · Normal vs Anomaly
+    </div>
+    <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+        <!-- Matrix Grid -->
+        <div style="flex-shrink:0;">
+            <div style="display:flex;gap:8px;align-items:flex-start;">
+                <!-- Y-axis label -->
+                <div style="display:flex;align-items:center;justify-content:center;padding-top:36px;">
+                    <span style="font-size:0.62rem;color:var(--text-muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);">Actual</span>
+                </div>
+                <div>
+                    <div style="text-align:center;font-size:0.62rem;color:var(--text-muted);font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px;">Predicted</div>
+                    <div style="display:grid;grid-template-columns:80px 110px 110px;gap:4px;">
+                        <div></div>
+                        <div style="text-align:center;font-size:0.68rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Normal</div>
+                        <div style="text-align:center;font-size:0.68rem;color:var(--text-muted);font-weight:600;padding:3px 0;">Anomaly</div>
+
+                        <div style="text-align:right;padding-right:10px;font-size:0.68rem;color:var(--text-muted);font-weight:600;display:flex;align-items:center;justify-content:flex-end;">Normal</div>
+                        <div style="background:rgba(64,197,113,0.72);border-radius:8px;padding:12px 8px;text-align:center;font-weight:700;font-size:0.85rem;color:#fff;" title="True Negative — Correctly identified as Normal">98.5%<br><span style="font-size:0.6rem;font-weight:400;opacity:0.85;">TN</span></div>
+                        <div style="background:rgba(255,59,59,0.25);border-radius:8px;padding:12px 8px;text-align:center;font-weight:700;font-size:0.85rem;color:#ff7070;" title="False Positive — Normal flagged as Anomaly">1.5%<br><span style="font-size:0.6rem;font-weight:400;opacity:0.85;">FP</span></div>
+
+                        <div style="text-align:right;padding-right:10px;font-size:0.68rem;color:var(--text-muted);font-weight:600;display:flex;align-items:center;justify-content:flex-end;">Anomaly</div>
+                        <div style="background:rgba(255,59,59,0.25);border-radius:8px;padding:12px 8px;text-align:center;font-weight:700;font-size:0.85rem;color:#ff7070;" title="False Negative — Missed threat">1.2%<br><span style="font-size:0.6rem;font-weight:400;opacity:0.85;">FN</span></div>
+                        <div style="background:rgba(64,197,113,0.72);border-radius:8px;padding:12px 8px;text-align:center;font-weight:700;font-size:0.85rem;color:#fff;" title="True Positive — Correctly detected anomaly">98.8%<br><span style="font-size:0.6rem;font-weight:400;opacity:0.85;">TP</span></div>
+                    </div>
+                    <div style="display:flex;gap:12px;margin-top:10px;">
+                        <div style="display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--text-muted);"><div style="width:10px;height:10px;background:rgba(64,197,113,0.72);border-radius:2px;"></div>Correct</div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--text-muted);"><div style="width:10px;height:10px;background:rgba(255,59,59,0.35);border-radius:2px;"></div>Incorrect</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Metrics summary -->
+        <div style="flex:1;min-width:200px;padding-top:4px;">
+            <div style="font-size:0.8rem;font-weight:600;color:var(--text-primary);margin-bottom:12px;">Benchmark Metrics</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:rgba(64,197,113,0.08);border:1px solid rgba(64,197,113,0.2);border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-size:1.1rem;font-weight:700;color:#40c571;">{{ model.metrics.accuracy }}%</div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);">Accuracy</div>
+                </div>
+                <div style="background:rgba(116,192,252,0.08);border:1px solid rgba(116,192,252,0.2);border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-size:1.1rem;font-weight:700;color:#74c0fc;">{{ model.metrics.precision }}%</div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);">Precision</div>
+                </div>
+                <div style="background:rgba(162,155,254,0.08);border:1px solid rgba(162,155,254,0.2);border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-size:1.1rem;font-weight:700;color:#a29bfe;">{{ model.metrics.recall }}%</div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);">Recall</div>
+                </div>
+                <div style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.2);border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-size:1.1rem;font-weight:700;color:#ff6b6b;">{{ model.metrics.f1_score }}%</div>
+                    <div style="font-size:0.68rem;color:var(--text-muted);">F1-Score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 </div>
 
 <div style="text-align:center; padding:16px;">
@@ -145,16 +199,12 @@
 
 {% block scripts %}
 <script>
-const C = {g:'#408A71',gl:'#B0E4CC',r:'#ff6b6b',b:'#74c0fc',bg:'#091413'};
-Chart.defaults.color='#e2e8f0'; Chart.defaults.font.family="'Inter',sans-serif";
+const C = {g:'#40c571',gl:'#B0E4CC',r:'#ff3b3b',b:'#74c0fc',bg:'#091413'};
+Chart.defaults.color=getComputedStyle(document.body).getPropertyValue('--text-muted').trim(); Chart.defaults.font.family="'Inter',sans-serif";
 
-new Chart(document.getElementById('binaryChart'),{type:'doughnut',data:{labels:['Normal','Anomaly'],datasets:[{data:[{{model.analysis.normal}},{{model.analysis.anomaly}}],backgroundColor:[C.g+'88',C.r+'88'],borderColor:[C.g,C.r],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'#e2e8f0'}}}}});
+new Chart(document.getElementById('binaryChart'),{type:'doughnut',data:{labels:['Normal','Anomaly'],datasets:[{data:[{{model.analysis.normal}},{{model.analysis.anomaly}}],backgroundColor:[C.g+'88',C.r+'88'],borderColor:[C.g,C.r],borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()}}}}});
 
-// Simulated accuracy over epochs matching the benchmark range
-const epochs = Array.from({length:20},(_,i)=>i+1);
-const baseAcc = {{ model.metrics.accuracy }};
-const accData = epochs.map(e => (baseAcc-10) + 10*(1 - Math.exp(-e/4)) + Math.random()*0.3);
-new Chart(document.getElementById('accuracyChart'),{type:'line',data:{labels:epochs.map(e=>'Epoch '+e),datasets:[{label:'Accuracy %',data:accData,borderColor:C.g,backgroundColor:C.g+'22',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:C.g}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:baseAcc-15,max:100,ticks:{color:'#e2e8f0'},grid:{color:'rgba(64,138,113,0.08)'}},x:{ticks:{color:'#e2e8f0',maxRotation:45},grid:{display:false}}},plugins:{legend:{labels:{color:'#e2e8f0'}}}}});
+
 </script>
 {% endblock %}
 

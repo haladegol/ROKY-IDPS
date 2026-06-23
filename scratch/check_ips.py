@@ -1,5 +1,5 @@
 import sqlite3, json
-conn = sqlite3.connect('hades_secure.db')
+conn = sqlite3.connect('roky_secure.db')
 c = conn.cursor()
 c.execute("SELECT id FROM analysis_sessions WHERE status='completed' ORDER BY id DESC LIMIT 5")
 ids = [r[0] for r in c.fetchall()]

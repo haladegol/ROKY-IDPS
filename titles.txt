@@ -14,7 +14,7 @@ ROC Curve (Simulated)
 Detection Method Comparison
 🎯 Specific Attack Classification
 Category Distribution
-HADES 3-Stage Detection Pipeline
+ROKY 3-Stage Detection Pipeline
 🖥️ Vulnerable Asset Registry
 Threat Activity Timeline
 Detection Engine Usage

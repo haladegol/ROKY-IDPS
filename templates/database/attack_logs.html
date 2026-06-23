@@ -41,7 +41,7 @@
             </select>
         </div>
         {% if category_filter or severity_filter or detected_by_filter %}
-        <a href="{{ url_for('database.attack_logs') }}" class="action-btn" style="background:rgba(255,107,107,0.1);border-color:rgba(255,107,107,0.3);color:var(--red);align-self:flex-end;">Clear Filters</a>
+        <a href="{{ url_for('database.attack_logs') }}" class="action-btn" style="background:rgba(255,59,59,0.1);border-color:rgba(255,59,59,0.3);color:var(--red);align-self:flex-end;">Clear Filters</a>
         {% endif %}
     </form>
 </div>

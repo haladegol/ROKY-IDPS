@@ -26,8 +26,8 @@ def get_all_files(root_dir):
             file_map[rel_path] = abs_path
     return file_map
 
-local_dir = r"c:\Users\asus\Downloads\hades2"
-repo_dir = r"c:\Users\asus\Downloads\hades2\tmp\repo_extracted\ipds-main"
+local_dir = r"c:\Users\asus\Downloads\roky2"
+repo_dir = r"c:\Users\asus\Downloads\roky2\tmp\repo_extracted\ipds-main"
 
 local_files = get_all_files(local_dir)
 repo_files = get_all_files(repo_dir)

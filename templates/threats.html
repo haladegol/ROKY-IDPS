@@ -1,37 +1,98 @@
 {% extends "base.html" %}
 {% block title %}Threat Intelligence{% endblock %}
-{% block extra_head %}
+{% block head %}
+<!-- Leaflet Map CSS/JS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
     /* Dark Mode Map Filter */
-    #threatMap { border-radius: 12px; border: 1px solid rgba(64,138,113,0.2); }
-    .leaflet-container { background: #0b1a18 !important; }
+    #threatMap {
+        border-radius: 0 0 12px 12px;
+        height: 550px;
+        width: 100%;
+        border: 1px solid rgba(64,197,113,0.15);
+        background-color: #050d0c !important;
+        background-image: url("{{ url_for('static', filename='img/world_map.png') }}") !important;
+        background-size: 100% 100% !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+    }
+    .leaflet-container { background: transparent !important; }
+    
+    /* Leaflet Fallback absolute layout styles for offline environments */
+    .leaflet-pane, .leaflet-tile, .leaflet-tile-container, .leaflet-map-pane, .leaflet-tooltip-pane, .leaflet-image-layer {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+    }
+    .leaflet-pane { z-index: 400 !important; }
+    .leaflet-tile-pane { z-index: 200 !important; }
+    .leaflet-overlay-pane { z-index: 400 !important; }
+    .leaflet-shadow-pane { z-index: 500 !important; }
+    .leaflet-marker-pane { z-index: 600 !important; }
+    .leaflet-tooltip-pane { z-index: 650 !important; }
+    .leaflet-popup-pane { z-index: 700 !important; }
+    
+    .leaflet-container {
+        overflow: hidden !important;
+        position: relative !important;
+    }
+    .leaflet-tile {
+        visibility: hidden !important;
+    }
+    .leaflet-tile-loaded {
+        visibility: inherit !important;
+    }
+    .leaflet-tooltip {
+        position: absolute !important;
+        white-space: nowrap !important;
+        pointer-events: none !important;
+        z-index: 1000 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+    
+    .leaflet-tooltip-custom {
+        background: #091413 !important;
+        border: 1px solid #40c571 !important;
+        border-radius: 8px !important;
+        color: #e0e0e0 !important;
+        padding: 8px 12px !important;
+        font-family: 'Inter', sans-serif !important;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.6) !important;
+        font-size: 0.8rem !important;
+    }
+    .leaflet-tooltip-top.leaflet-tooltip-custom:before { border-top-color: #091413 !important; }
+    .leaflet-tooltip-bottom.leaflet-tooltip-custom:before { border-bottom-color: #091413 !important; }
+    .leaflet-tooltip-left.leaflet-tooltip-custom:before { border-left-color: #091413 !important; }
+    .leaflet-tooltip-right.leaflet-tooltip-custom:before { border-right-color: #091413 !important; }
 
     /* === Professional Heatmap === */
     .pro-heatmap-wrap { position: relative; }
     .pro-heatmap-canvas { display: block; width: 100%; cursor: crosshair; }
     .hm-tooltip {
         position: fixed; pointer-events: none; z-index: 9999;
-        background: rgba(10,22,20,0.96); border: 1px solid rgba(64,138,113,0.5);
+        background: rgba(10,22,20,0.96); border: 1px solid rgba(64,197,113,0.5);
         border-radius: 10px; padding: 12px 16px; font-size: 0.78rem;
-        color: #e2e8f0; min-width: 200px; backdrop-filter: blur(12px);
+        color: var(--text-primary); min-width: 200px; white-space: nowrap; backdrop-filter: blur(12px);
         box-shadow: 0 8px 32px rgba(0,0,0,0.5); opacity: 0;
         transition: opacity 0.15s ease; font-family: 'Inter', sans-serif;
     }
     .hm-tooltip.visible { opacity: 1; }
     .hm-tooltip .tt-ip { font-family: 'JetBrains Mono', monospace; color: #B0E4CC; font-weight: 600; font-size: 0.85rem; }
-    .hm-tooltip .tt-hour { color: #ffa94d; font-weight: 600; }
-    .hm-tooltip .tt-count { font-size: 1.3rem; font-weight: 800; color: #fff; }
+    .hm-tooltip .tt-hour { color: #ff922b; font-weight: 600; }
+    .hm-tooltip .tt-count { font-size: 1.3rem; font-weight: 800; color: var(--text-primary); }
     .hm-tooltip .tt-sev-row { display: flex; gap: 10px; margin-top: 6px; }
     .hm-tooltip .tt-sev { padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; }
-    .hm-tooltip .tt-sev.cr { background: rgba(255,107,107,0.25); color: #ff6b6b; }
+    .hm-tooltip .tt-sev.cr { background: rgba(255,59,59,0.25); color: #ff3b3b; }
     .hm-tooltip .tt-sev.hi { background: rgba(247,131,172,0.2); color: #f783ac; }
-    .hm-tooltip .tt-sev.md { background: rgba(255,169,77,0.2); color: #ffa94d; }
-    .hm-tooltip .tt-sev.lo { background: rgba(64,138,113,0.2); color: #408A71; }
+    .hm-tooltip .tt-sev.md { background: rgba(255,146,43,0.2); color: #ff922b; }
+    .hm-tooltip .tt-sev.lo { background: rgba(64,197,113,0.2); color: #40c571; }
     .hm-tooltip .tt-cats { margin-top: 6px; color: #7a9a8e; font-size: 0.72rem; }
     .hm-legend { display: flex; align-items: center; gap: 10px; margin-top: 14px; justify-content: flex-end; font-size: 0.72rem; color: var(--text-muted); }
     .hm-legend-bar { width: 180px; height: 10px; border-radius: 5px; }
-    .hm-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #408A71; display: inline-block; animation: hmPulse 2s infinite; }
-    @keyframes hmPulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(64,138,113,0.5); } 50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(64,138,113,0); } }
+    .hm-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #40c571; display: inline-block; animation: hmPulse 2s infinite; }
+    @keyframes hmPulse { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(64,197,113,0.5); } 50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(64,197,113,0); } }
 </style>
 {% endblock %}
 {% block page_title %}Threat Intelligence{% endblock %}
@@ -78,27 +139,162 @@
     </div>
 </div>
 
-<!-- Charts Row: Category + Severity -->
-<div class="charts-row">
-    <div class="chart-card">
-        <div class="chart-header">
 
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Attack Category Distribution</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-            <div class="chart-badge">All Sessions
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis displays macroscopic threat classes (e.g., Botnet, DDoS, Web Attacks) detected by the HADES Stage 2 ML engine, while the Y-Axis quantifies the aggregate volume of malicious flows isolated within each respective category.
-</div>
+<!-- --- ADVANCED CTI FRAMEWORKS --- -->
+
+<!-- 1. Cyber Kill Chain -->
+<div class="charts-row">
+    <div class="chart-card wide">
+        <div class="chart-header">
+            <h3>Cyber Kill Chain</h3>
+            <div class="chart-badge severity">Campaign Lifecycle</div>
         </div>
-        <div class="chart-body">
-            <canvas id="threatCatChart"></canvas>
+        <div class="chart-body kill-chain-body" style="padding: 40px 20px;">
+            <div class="kill-chain-container" style="display: flex; justify-content: space-between; align-items: center; position: relative;">
+                <!-- connecting line -->
+                <div style="position: absolute; top: 40px; left: 5%; right: 5%; height: 4px; background: rgba(64,197,113,0.1); z-index: 0;"></div>
+                
+                {% for stage_name, stage_data in kill_chain.items() %}
+                <div class="kc-stage {% if stage_data.active %}active{% endif %}" style="position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 120px; text-align: center;">
+                    <div class="kc-node" style="width: 80px; height: 80px; border-radius: 50%; background: {% if stage_data.active %}rgba(255,59,59,0.15){% else %}rgba(64,197,113,0.05){% endif %}; border: 2px solid {% if stage_data.active %}var(--red){% else %}rgba(64,197,113,0.2){% endif %}; display: flex; align-items: center; justify-content: center; font-size: 1.2em; font-weight: bold; color: {% if stage_data.active %}var(--red){% else %}var(--text-muted){% endif %}; box-shadow: {% if stage_data.active %}0 0 20px rgba(255,59,59,0.3){% else %}none{% endif %}; transition: all 0.3s; cursor: pointer;">
+                        {% if stage_data.active %}{{ stage_data.count }}{% else %}0{% endif %}
+                    </div>
+                    <div class="kc-label" style="margin-top: 15px; font-weight: 600; font-size: 0.9em; color: {% if stage_data.active %}var(--text-bright){% else %}var(--text-muted){% endif %};">{{ stage_name }}</div>
+                    <div class="kc-desc" style="margin-top: 8px; font-size: 0.75em; color: var(--text-muted); opacity: 0; transition: opacity 0.3s; position: absolute; top: 130px; width: 160px; pointer-events: none; background: var(--dark-surface); padding: 8px; border: 1px solid rgba(64,197,113,0.2); border-radius: 6px; z-index: 10;">{{ stage_data.desc }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <style>
+                .kc-stage:hover .kc-desc { opacity: 1 !important; }
+                .kc-stage.active .kc-node { animation: pulse-red 2.5s infinite; }
+                @keyframes pulse-red {
+                    0% { box-shadow: 0 0 0 0 rgba(255,59,59,0.4); }
+                    70% { box-shadow: 0 0 0 15px rgba(255,59,59,0); }
+                    100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); }
+                }
+            </style>
         </div>
     </div>
+</div>
+
+<!-- 2. MITRE Matrix -->
+<div class="charts-row">
+    <div class="chart-card wide">
+        <div class="chart-header">
+            <div style="display: flex; justify-content: space-between; width: 100%;">
+                <h3>MITRE ATT&CK Navigator</h3>
+                <div class="chart-badge">Observed Tactics</div>
+            </div>
+        </div>
+        <div class="chart-body" style="padding: 20px; overflow-x: auto;">
+            <div class="mitre-matrix" style="display: grid; grid-template-columns: repeat(12, minmax(120px, 1fr)); gap: 8px;">
+                {% for col in mitre_matrix %}
+                <div class="mitre-col">
+                    <div class="mitre-tactic" style="background: rgba(64,197,113,0.1); border: 1px solid var(--green); color: var(--green-bright); padding: 8px; text-align: center; font-size: 0.75em; font-weight: bold; border-radius: 4px; margin-bottom: 8px;">
+                        {{ col.tactic }}
+                    </div>
+                    {% for tech in col.techniques %}
+                    <div class="mitre-tech" style="position: relative; background: rgba(255,59,59, {% if tech.count > 100 %}0.6{% elif tech.count > 10 %}0.4{% else %}0.2{% endif %}); border: 1px solid var(--red); color: var(--text-primary); padding: 6px; text-align: center; font-size: 0.7em; border-radius: 4px; margin-bottom: 4px; cursor: pointer; transition: transform 0.2s;">
+                        {{ tech.name }}
+                        <div class="mitre-tooltip" style="position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background: var(--dark-surface); border: 1px solid var(--red); color: var(--text-bright); padding: 6px 12px; border-radius: 6px; font-size: 1.2em; font-weight: bold; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <span style="color:var(--red)">{{ tech.count }}</span> events
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Diamond Model -->
+<div class="charts-row">
+    <div class="chart-card wide">
+        <div class="chart-header">
+            <h3>Diamond Model</h3>
+            <div class="chart-badge severity">Campaign Analysis</div>
+        </div>
+        <div class="chart-body" style="padding: 30px 20px; display: flex; align-items: center; justify-content: center; min-height: 400px;">
+            <div class="diamond-container" style="position: relative; width: 280px; height: 280px; margin-top: -20px;">
+                <!-- Edges -->
+                <svg width="280" height="280" style="position: absolute; top: 0; left: 0; z-index: 0;">
+                    <line x1="140" y1="20" x2="20" y2="140" stroke="rgba(64,197,113,0.3)" stroke-width="2" />
+                    <line x1="140" y1="20" x2="260" y2="140" stroke="rgba(64,197,113,0.3)" stroke-width="2" />
+                    <line x1="20" y1="140" x2="140" y2="260" stroke="rgba(64,197,113,0.3)" stroke-width="2" />
+                    <line x1="260" y1="140" x2="140" y2="260" stroke="rgba(64,197,113,0.3)" stroke-width="2" />
+                    <line x1="20" y1="140" x2="260" y2="140" stroke="rgba(64,197,113,0.1)" stroke-width="1" stroke-dasharray="5,5" />
+                    <line x1="140" y1="20" x2="140" y2="260" stroke="rgba(64,197,113,0.1)" stroke-width="1" stroke-dasharray="5,5" />
+                </svg>
+                
+                <!-- Nodes -->
+                <!-- Adversary (Top) -->
+                <div class="diamond-node" style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 1;">
+                    <div class="d-icon" style="position: relative; background: var(--dark-surface); border: 2px solid var(--red); width: 60px; height: 60px; border-radius: 8px; transform: rotate(45deg); margin: 0 auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(255,59,59,0.2);">
+                        <svg style="transform: rotate(-45deg); color: var(--red);" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/></svg>
+                        <div class="d-tooltip" style="position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%) rotate(-45deg); background: var(--dark-surface); border: 1px solid var(--red); color: var(--text-bright); padding: 8px 16px; border-radius: 8px; font-size: 1.2em; font-weight: bold; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <span style="color:var(--text-muted); font-size: 0.75em; display:block; margin-bottom:4px; font-weight:normal;">Probable Threat Actor</span>
+                            {{ diamond_model.adversary }}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: bold; font-size: 0.85em; color: var(--text-bright);">Adversary</div>
+                    <div style="font-size: 0.7em; color: var(--text-muted); max-width: 140px; margin: 0 auto;">Hover to reveal</div>
+                </div>
+                
+                <!-- Infrastructure (Left) -->
+                <div class="diamond-node" style="position: absolute; top: 50%; left: -30px; transform: translateY(-50%); text-align: center; z-index: 1;">
+                    <div class="d-icon" style="position: relative; background: var(--dark-surface); border: 2px solid var(--orange); width: 60px; height: 60px; border-radius: 8px; transform: rotate(45deg); margin: 0 auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(255,146,43,0.2);">
+                        <svg style="transform: rotate(-45deg); color: var(--orange);" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        <div class="d-tooltip" style="position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%) rotate(-45deg); background: var(--dark-surface); border: 1px solid var(--orange); color: var(--text-bright); padding: 8px 16px; border-radius: 8px; font-size: 1.2em; font-weight: bold; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <span style="color:var(--text-muted); font-size: 0.75em; display:block; margin-bottom:4px; font-weight:normal;">Targeted Infrastructure</span>
+                            {{ diamond_model.infrastructure }}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: bold; font-size: 0.85em; color: var(--text-bright);">Infrastructure</div>
+                    <div style="font-size: 0.7em; color: var(--text-muted); max-width: 100px; margin: 0 auto; word-break: break-all;">Hover to reveal</div>
+                </div>
+
+                <!-- Capability (Right) -->
+                <div class="diamond-node" style="position: absolute; top: 50%; right: -30px; transform: translateY(-50%); text-align: center; z-index: 1;">
+                    <div class="d-icon" style="position: relative; background: var(--dark-surface); border: 2px solid var(--orange); width: 60px; height: 60px; border-radius: 8px; transform: rotate(45deg); margin: 0 auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(255,146,43,0.2);">
+                        <svg style="transform: rotate(-45deg); color: var(--orange);" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        <div class="d-tooltip" style="position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%) rotate(-45deg); background: var(--dark-surface); border: 1px solid var(--orange); color: var(--text-bright); padding: 8px 16px; border-radius: 8px; font-size: 1.2em; font-weight: bold; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <span style="color:var(--text-muted); font-size: 0.75em; display:block; margin-bottom:4px; font-weight:normal;">Top Attack Vector</span>
+                            {{ diamond_model.capability }}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: bold; font-size: 0.85em; color: var(--text-bright);">Capability</div>
+                    <div style="font-size: 0.7em; color: var(--text-muted); max-width: 100px; margin: 0 auto;">Hover to reveal</div>
+                </div>
+
+                <!-- Victim (Bottom) -->
+                <div class="diamond-node" style="position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 1;">
+                    <div class="d-icon" style="position: relative; background: var(--dark-surface); border: 2px solid var(--green); width: 60px; height: 60px; border-radius: 8px; transform: rotate(45deg); margin: 0 auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(64,197,113,0.2);">
+                        <svg style="transform: rotate(-45deg); color: var(--green);" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <div class="d-tooltip" style="position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%) rotate(-45deg); background: var(--dark-surface); border: 1px solid var(--green); color: var(--text-bright); padding: 8px 16px; border-radius: 8px; font-size: 1.2em; font-weight: bold; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+                            <span style="color:var(--text-muted); font-size: 0.75em; display:block; margin-bottom:4px; font-weight:normal;">Impacted Scope</span>
+                            {{ diamond_model.victim }}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; font-weight: bold; font-size: 0.85em; color: var(--text-bright);">Victim</div>
+                    <div style="font-size: 0.7em; color: var(--text-muted); max-width: 140px; margin: 0 auto;">Hover to reveal</div>
+                </div>
+            </div>
+            <style>
+                .mitre-tech:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255,59,59,0.3); }
+                .mitre-tech:hover .mitre-tooltip { opacity: 1 !important; }
+                .d-icon:hover { transform: rotate(45deg) scale(1.1) !important; transition: all 0.3s; }
+                .d-icon:hover .d-tooltip { opacity: 1 !important; }
+                .d-icon { transition: all 0.3s; cursor: pointer; }
+            </style>
+        </div>
+    </div>
+</div>
+
+
+<!-- Charts Row: Category + Severity -->
+<div class="charts-row">
+
     <div class="chart-card">
         <div class="chart-header">
 
@@ -110,7 +306,7 @@
             </div>
             <div class="chart-badge severity">Risk Level
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
     <strong>Chart Explanation:</strong> The X-Axis categorizes alerts by dynamic risk tiers (Internal CVSS mapping), while the Y-Axis visualizes the total frequency of intrusion events, assisting SOC analysts in prioritizing high-impact threat remediation.
 </div>
         </div>
@@ -120,51 +316,11 @@
     </div>
 </div>
 
-<!-- Charts Row: Timeline + Detection Method -->
-<div class="charts-row">
-    <div class="chart-card">
-        <div class="chart-header">
 
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Threat Activity Timeline</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-            <div class="chart-badge timeline">Daily
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis tracks temporal sequence across discrete analysis checkpoints, while the Y-Axis measures the absolute frequency of network anomalies, allowing rapid identification of coordinated attack spikes and botnet persistence.
-</div>
-        </div>
-        <div class="chart-body">
-            <canvas id="threatTimelineChart"></canvas>
-        </div>
-    </div>
-    <div class="chart-card">
-        <div class="chart-header">
-
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Detection Engine Usage</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-            <div class="chart-badge">Stage 2.1 vs 2.2
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis compares operational throughput between the primary Stage 2.1 classifiers and the Stage 2.2 multiclass fallback model, while the Y-Axis highlights total detected flow volume, quantifying engine efficacy and failover resilience.
-</div>
-        </div>
-        <div class="chart-body">
-            <canvas id="threatDetectionChart"></canvas>
-        </div>
-    </div>
-</div>
 
 <!-- Advanced Analytics Row: Heatmap + Geolocation -->
 <div class="charts-row">
-    <div class="chart-card" style="flex: 1.4;">
+    <div class="chart-card wide">
         <div class="chart-header">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <h3>Source IP Threat Density Matrix</h3>
@@ -174,11 +330,11 @@
                 </button>
             </div>
             <div class="chart-badge">Top IPs × Hour — Synced from Analysis</div>
-            <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+            <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-radius: 0 0 8px 8px; margin-bottom: 8px;">
                 <strong>Heatmap Explanation:</strong> Maps the top source IPs (Y-axis) against hourly time bins (X-axis). Cell intensity uses a log₁₀(count+1) perceptual scale. Hover for severity breakdown. Data is synchronized from uploaded file analysis results.
             </div>
         </div>
-        <div class="chart-body" style="padding: 16px 20px;">
+        <div class="chart-body" style="padding: 16px 20px; height: auto; min-height: 300px;">
             <div class="pro-heatmap-wrap" id="proHeatmapWrap">
                 <canvas class="pro-heatmap-canvas" id="proHeatmapCanvas"></canvas>
             </div>
@@ -187,11 +343,16 @@
                 <canvas class="hm-legend-bar" id="hmLegendBar" width="180" height="10"></canvas>
                 <span>More events</span>
             </div>
+            <!-- Static hover panel -->
+            <div id="hmTooltip" style="margin-top: 20px; min-height: 50px; padding: 12px 20px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid rgba(64,197,113,0.15); display: flex; align-items: center; justify-content: center; gap: 24px; font-size: 0.95em; transition: opacity 0.2s; opacity: 0.5;">
+                Hover over a cell in the matrix above to view detailed threat activity.
+            </div>
         </div>
     </div>
-    <!-- Floating tooltip (outside card for z-index) -->
-    <div class="hm-tooltip" id="hmTooltip"></div>
-    <div class="chart-card" style="flex: 1;">
+</div>
+<!-- Advanced Analytics Row: Geolocation -->
+<div class="charts-row">
+    <div class="chart-card wide">
         <div class="chart-header">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <h3>Global Threat Origins</h3>
@@ -201,60 +362,17 @@
                 </button>
             </div>
             <div class="chart-badge">{{ geo_data|length }} Origins</div>
-            <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+            <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-radius: 0 0 8px 8px; margin-bottom: 8px;">
                 <strong>Map Explanation:</strong> Projects source IP addresses onto a global map using deterministic geolocation. Marker size scales with event volume. Hover for IP and country details.
             </div>
         </div>
-        <div class="chart-body" style="padding: 0; position: relative; overflow: hidden;">
-            <canvas id="threatMapCanvas" style="width: 100%; display: block; border-radius: 0 0 12px 12px;"></canvas>
-            <div class="hm-tooltip" id="mapTooltip"></div>
+        <div class="chart-body" style="padding: 0; position: relative; overflow: hidden; height: 550px;">
+            <div id="threatMap" style="width: 100%; height: 100%; border-radius: 0 0 12px 12px;"></div>
         </div>
     </div>
 </div>
 
-<!-- Top Specific Attacks Table -->
-<div class="table-card">
-    <div class="table-header">
-        <h3>Top 10 Specific Attacks</h3>
-        <div class="chart-badge">All Time</div>
-    </div>
-    <div class="table-responsive">
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Rank</th>
-                    <th>Attack Type</th>
-                    <th>Category</th>
-                    <th>Occurrences</th>
-                    <th>Threat Level</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for atk in specific_stats %}
-                <tr>
-                    <td><span class="rank-badge">{{ loop.index }}</span></td>
-                    <td><strong>{{ atk.specific_attack }}</strong></td>
-                    <td><span class="category-badge {{ atk.attack_category|lower|replace('+','') }}">{{ atk.attack_category }}</span></td>
-                    <td class="td-anomaly">{{ atk.count }}</td>
-                    <td>
-                        {% if atk.count > 10 %}
-                        <span class="severity-badge critical">CRITICAL</span>
-                        {% elif atk.count > 5 %}
-                        <span class="severity-badge high">HIGH</span>
-                        {% elif atk.count > 2 %}
-                        <span class="severity-badge medium">MEDIUM</span>
-                        {% else %}
-                        <span class="severity-badge low">LOW</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% else %}
-                <tr><td colspan="5" class="empty-state">No attacks detected yet. Upload traffic files to start analysis.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+
 
 <!-- Critical Threats Feed -->
 <div class="table-card">
@@ -309,7 +427,7 @@
             <span class="cat-detail-count">{{ count }} events</span>
         </div>
         <div class="cat-detail-bar">
-            <div class="cat-bar-fill" style="width: {{ (count / (category_data.values()|list|max)) * 100 }}%"></div>
+            <div class="cat-bar-fill" style="width: {{ (count / (category_data.values()|list|max or 1)) * 100 }}%"></div>
         </div>
     </div>
     {% endfor %}
@@ -321,26 +439,16 @@
 <script>
 (function() {
     const COLORS = {
-        red: '#ff6b6b', purple: '#a29bfe', orange: '#ffa94d', yellow: '#ffd43b',
-        pink: '#f783ac', blue: '#74c0fc', green: '#408A71', greenLight: '#B0E4CC',
+        red: '#ff3b3b', orange: '#ff922b', yellow: '#ffd43b', green: '#40c571', gray: '#c8d6e5', purple: '#a29bfe',
+        pink: '#f783ac', blue: '#74c0fc', green: '#40c571', greenLight: '#B0E4CC',
     };
     const catColors = { 'DOS+DDOS': COLORS.red, 'BOTNET': COLORS.purple, 'INFILTRATION': COLORS.orange, 'WEB_ATTACKS': COLORS.pink, 'BRUTE_FORCE': COLORS.yellow };
-    const sevColors = { info: COLORS.blue, low: COLORS.green, medium: COLORS.orange, high: COLORS.pink, critical: COLORS.red };
-    const chartOpts = { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { family: 'Inter' } } } } };
-    Chart.defaults.color = '#e2e8f0';
+    const sevColors = {info:COLORS.gray, low:COLORS.green, medium:COLORS.yellow, high:COLORS.orange, critical:COLORS.red};
+    const chartOpts = { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: getComputedStyle(document.body).getPropertyValue('--text-muted').trim(), font: { family: 'Inter' } } } } };
+    Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--text-muted').trim();
     Chart.defaults.font.family = "'Inter', sans-serif";
 
-    // Category Doughnut
-    const catData = {{ category_data|tojson }};
-    if (Object.keys(catData).length > 0) {
-        new Chart(document.getElementById('threatCatChart'), {
-            type: 'doughnut',
-            data: { labels: Object.keys(catData), datasets: [{ data: Object.values(catData), backgroundColor: Object.keys(catData).map(k => catColors[k] || COLORS.green), borderColor: '#091413', borderWidth: 3 }] },
-            options: chartOpts
-        });
-    } else {
-        document.getElementById('threatCatChart').parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a8a78;font-style:italic;">No data yet</div>';
-    }
+
 
     // Severity Doughnut
     const sevData = {{ severity_stats|tojson }};
@@ -354,32 +462,11 @@
         document.getElementById('threatSevChart').parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a8a78;font-style:italic;">No data yet</div>';
     }
 
-    // Timeline
-    const timeData = {{ daily_threats|tojson }};
-    if (timeData.length > 0) {
-        new Chart(document.getElementById('threatTimelineChart'), {
-            type: 'line',
-            data: { labels: timeData.map(d => d.date), datasets: [{ label: 'Threats', data: timeData.map(d => d.count), borderColor: COLORS.red, backgroundColor: COLORS.red + '22', fill: true, tension: 0.4, borderWidth: 2, pointRadius: 3, pointBackgroundColor: COLORS.red }] },
-            options: { ...chartOpts, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#e2e8f0', maxTicksLimit: 10 }, grid: { color: 'rgba(64,138,113,0.05)' } }, y: { beginAtZero: true, grid: { color: 'rgba(64,138,113,0.05)' } } } }
-        });
-    } else {
-        document.getElementById('threatTimelineChart').parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a8a78;font-style:italic;">No timeline data</div>';
-    }
 
-    // Detection Method
-    const detData = {{ detection_stats|tojson }};
-    const detLabels = Object.keys(detData).map(k => k === 'stage2.1' ? 'Stage 2.1 (Primary)' : 'Stage 2.2 (Fallback)');
-    if (Object.keys(detData).length > 0) {
-        new Chart(document.getElementById('threatDetectionChart'), {
-            type: 'doughnut',
-            data: { labels: detLabels, datasets: [{ data: Object.values(detData), backgroundColor: [COLORS.green + '88', COLORS.orange + '88'], borderColor: [COLORS.green, COLORS.orange], borderWidth: 2 }] },
-            options: chartOpts
-        });
-    } else {
-        document.getElementById('threatDetectionChart').parentElement.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a8a78;font-style:italic;">No data yet</div>';
-    }
 
-    // --- 1. Connected Source IP × Hour Heatmap ---
+
+
+    // --- 1. Traditional Cell-Based Source IP × Hour Heatmap ---
     const HM = {{ pro_heatmap|tojson }};
     const hmCanvas = document.getElementById('proHeatmapCanvas');
     const hmCtx = hmCanvas.getContext('2d');
@@ -387,401 +474,397 @@
     const hmWrap = document.getElementById('proHeatmapWrap');
 
     if (HM.ips.length > 0) {
-    const LM = 148, TM = 44, RM = 6, BM = 4;
-    const DPR = window.devicePixelRatio || 1;
-    const ROWS = HM.ips.length, COLS = 24;
+        const LM = 148, TM = 44, RM = 6, BM = 4;
+        const DPR = window.devicePixelRatio || 1;
+        const ROWS = HM.ips.length, COLS = 24;
 
-    // Build cell lookup & raw value grid
-    const cellMap = {};
-    HM.cells.forEach(c => { cellMap[c.r + ',' + c.c] = c; });
-    const logMax = Math.log10(HM.max + 1);
+        // Build cell lookup & raw value grid
+        const cellMap = {};
+        HM.cells.forEach(c => { cellMap[c.r + ',' + c.c] = c; });
+        const logMax = Math.log10(HM.max + 1) || 1;
 
-    // Build a 2D value grid for blending
-    const rawGrid = [];
-    for (let r = 0; r < ROWS; r++) {
-        rawGrid[r] = [];
-        for (let c = 0; c < COLS; c++) {
-            const cell = cellMap[r + ',' + c];
-            rawGrid[r][c] = cell ? cell.v : 0;
-        }
-    }
-    // Gaussian-blur pass: bleed color into empty neighbours for connected look
-    const blurGrid = [];
-    for (let r = 0; r < ROWS; r++) {
-        blurGrid[r] = [];
-        for (let c = 0; c < COLS; c++) {
-            if (rawGrid[r][c] > 0) { blurGrid[r][c] = rawGrid[r][c]; continue; }
-            let sum = 0, wt = 0;
-            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-                const nr = r + dr, nc = c + dc;
-                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && rawGrid[nr][nc] > 0) {
-                    const d = (dr === 0 && dc === 0) ? 1.0 : (Math.abs(dr)+Math.abs(dc) === 1 ? 0.35 : 0.12);
-                    sum += rawGrid[nr][nc] * d; wt += d;
-                }
-            }
-            blurGrid[r][c] = wt > 0 ? sum / wt * 0.25 : 0; // subtle ambient bleed
-        }
-    }
-
-    // Color: returns [r,g,b,a] for smooth interpolation
-    function hmRGBA(v) {
-        if (v <= 0) return [15, 28, 25, 0.6]; // dark base
-        const t = Math.min(1, Math.log10(v + 1) / logMax);
-        if (t < 0.3) {
-            const u = t / 0.3;
-            return [30 + 34*u, 80 + 78*u, 60 + 73*u, 0.65 + u*0.15];
-        } else if (t < 0.6) {
-            const u = (t - 0.3) / 0.3;
-            return [64 + 191*u, 158 - 50*u, 133 - 56*u, 0.8 + u*0.1];
-        } else {
-            const u = (t - 0.6) / 0.4;
-            return [255, 107 - 47*u, 107 - 47*u, 0.9 + u*0.1];
-        }
-    }
-    function rgbaStr(c) { return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${c[3].toFixed(3)})`; }
-    function hmColor(v) { return rgbaStr(hmRGBA(v)); }
-
-    function hmResize() {
-        const W = hmWrap.clientWidth;
-        const cellW = (W - LM - RM) / COLS;
-        const cellH = Math.max(24, Math.min(38, cellW * 0.75));
-        const gridH = ROWS * cellH;
-        const H = TM + gridH + BM;
-        hmCanvas.width = W * DPR; hmCanvas.height = H * DPR;
-        hmCanvas.style.width = W + 'px'; hmCanvas.style.height = H + 'px';
-        hmCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
-        return { W, H, cellW, cellH, gridH };
-    }
-
-    let hovered = null;
-    let dims = hmResize();
-
-    function hmDraw() {
-        const {W, H, cellW, cellH, gridH} = dims;
-        hmCtx.clearRect(0, 0, W, H);
-
-        // ── Clip entire grid area with rounded rect ──
-        hmCtx.save();
-        const gridX = LM, gridY = TM, gridW = COLS * cellW, CR = 8;
-        hmCtx.beginPath();
-        hmCtx.moveTo(gridX+CR, gridY); hmCtx.lineTo(gridX+gridW-CR, gridY);
-        hmCtx.quadraticCurveTo(gridX+gridW, gridY, gridX+gridW, gridY+CR);
-        hmCtx.lineTo(gridX+gridW, gridY+gridH-CR);
-        hmCtx.quadraticCurveTo(gridX+gridW, gridY+gridH, gridX+gridW-CR, gridY+gridH);
-        hmCtx.lineTo(gridX+CR, gridY+gridH);
-        hmCtx.quadraticCurveTo(gridX, gridY+gridH, gridX, gridY+gridH-CR);
-        hmCtx.lineTo(gridX, gridY+CR);
-        hmCtx.quadraticCurveTo(gridX, gridY, gridX+CR, gridY);
-        hmCtx.closePath();
-        hmCtx.clip();
-
-        // ── Fill connected cells (no gaps) ──
-        for (let ri = 0; ri < ROWS; ri++) {
-            for (let ci = 0; ci < COLS; ci++) {
-                const cx = LM + ci * cellW, cy = TM + ri * cellH;
-                const dispVal = rawGrid[ri][ci] > 0 ? rawGrid[ri][ci] : blurGrid[ri][ci];
-                hmCtx.fillStyle = hmColor(dispVal);
-                hmCtx.fillRect(cx, cy, cellW + 0.5, cellH + 0.5); // +0.5 kills sub-pixel seams
-
-                // Critical glow overlay
-                const cell = cellMap[ri + ',' + ci];
-                if (cell && cell.cr > 0) {
-                    const glowR = Math.max(cellW, cellH) * 0.6;
-                    const grd = hmCtx.createRadialGradient(cx+cellW/2, cy+cellH/2, 0, cx+cellW/2, cy+cellH/2, glowR);
-                    grd.addColorStop(0, 'rgba(255,90,90,0.18)');
-                    grd.addColorStop(1, 'rgba(255,90,90,0)');
-                    hmCtx.fillStyle = grd;
-                    hmCtx.fillRect(cx - glowR/2, cy - glowR/2, cellW + glowR, cellH + glowR);
-                }
+        const rawGrid = [];
+        for (let r = 0; r < ROWS; r++) {
+            rawGrid[r] = [];
+            for (let c = 0; c < COLS; c++) {
+                const cell = cellMap[r + ',' + c];
+                rawGrid[r][c] = cell ? cell.v : 0;
             }
         }
 
-        // ── Thin grid lines (subtle, inside clip) ──
-        hmCtx.strokeStyle = 'rgba(176,228,204,0.06)';
-        hmCtx.lineWidth = 0.5;
-        for (let ri = 1; ri < ROWS; ri++) {
-            const y = TM + ri * cellH;
-            hmCtx.beginPath(); hmCtx.moveTo(LM, y); hmCtx.lineTo(LM + gridW, y); hmCtx.stroke();
-        }
-        for (let ci = 1; ci < COLS; ci++) {
-            const x = LM + ci * cellW;
-            hmCtx.beginPath(); hmCtx.moveTo(x, TM); hmCtx.lineTo(x, TM + gridH); hmCtx.stroke();
-        }
-
-        // ── Hover crosshair + cell highlight ──
-        if (hovered) {
-            const hx = LM + hovered.c * cellW, hy = TM + hovered.r * cellH;
-            // Row highlight band
-            hmCtx.fillStyle = 'rgba(176,228,204,0.06)';
-            hmCtx.fillRect(LM, hy, gridW, cellH);
-            // Column highlight band
-            hmCtx.fillRect(hx, TM, cellW, gridH);
-            // Cell border
-            hmCtx.strokeStyle = 'rgba(255,255,255,0.85)';
-            hmCtx.lineWidth = 1.5;
-            hmCtx.strokeRect(hx + 0.5, hy + 0.5, cellW - 1, cellH - 1);
-        }
-        hmCtx.restore(); // end clip
-
-        // ── Hour labels (above grid) ──
-        hmCtx.textAlign = 'center';
-        const hrLabels = ['12AM','','','3AM','','','6AM','','','9AM','','','12PM','','','3PM','','','6PM','','','9PM','',''];
-        for (let h = 0; h < 24; h++) {
-            const cx = LM + h * cellW + cellW / 2;
-            if (hrLabels[h]) {
-                // Primary label every 3 hours
-                hmCtx.font = '600 9.5px "Inter", sans-serif';
-                hmCtx.fillStyle = '#8fb8a8';
-                hmCtx.fillText(hrLabels[h], cx, TM - 14);
-                // Tick mark
-                hmCtx.strokeStyle = 'rgba(143,184,168,0.3)';
-                hmCtx.lineWidth = 1;
-                hmCtx.beginPath(); hmCtx.moveTo(cx, TM - 6); hmCtx.lineTo(cx, TM); hmCtx.stroke();
+        // Color: Yellow -> Orange -> Red -> Dark Red
+        function hmColor(v) {
+            if (v <= 0) return 'rgba(15, 28, 25, 0.6)'; // dark base
+            const t = Math.min(1, Math.log10(v + 1) / logMax);
+            if (t < 0.3) {
+                const u = t / 0.3;
+                return `rgb(255, ${Math.round(255 - 100*u)}, 0)`;
+            } else if (t < 0.7) {
+                const u = (t - 0.3) / 0.4;
+                return `rgb(255, ${Math.round(155 - 155*u)}, 0)`;
             } else {
-                // Small tick only
-                hmCtx.strokeStyle = 'rgba(143,184,168,0.12)';
-                hmCtx.lineWidth = 0.5;
-                hmCtx.beginPath(); hmCtx.moveTo(cx, TM - 3); hmCtx.lineTo(cx, TM); hmCtx.stroke();
+                const u = (t - 0.7) / 0.3;
+                return `rgb(${Math.round(255 - 150*u)}, 0, 0)`;
             }
         }
 
-        // ── IP labels (left of grid) ──
-        HM.ips.forEach((ipInfo, ri) => {
-            const rowY = TM + ri * cellH;
-            const isHovRow = hovered && hovered.r === ri;
-            // IP address
-            hmCtx.font = '600 10.5px "JetBrains Mono", monospace';
-            hmCtx.fillStyle = isHovRow ? '#B0E4CC' : '#7a9a8e';
+        function hmResize() {
+            const W = hmWrap.clientWidth;
+            const cellW = (W - LM - RM) / COLS;
+            const cellH = Math.max(45, cellW * 0.9);
+            const gridH = ROWS * cellH;
+            const H = TM + gridH + BM;
+            hmCanvas.width = W * DPR; hmCanvas.height = H * DPR;
+            hmCanvas.style.width = W + 'px'; hmCanvas.style.height = H + 'px';
+            hmCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            return { W, H, cellW, cellH, gridH };
+        }
+
+        let hovered = null;
+        let dims = hmResize();
+
+        function hmDraw() {
+            const {W, H, cellW, cellH, gridH} = dims;
+            hmCtx.clearRect(0, 0, W, H);
+
+            // ── Draw Cells ──
+            for (let ri = 0; ri < ROWS; ri++) {
+                for (let ci = 0; ci < COLS; ci++) {
+                    const cx = LM + ci * cellW, cy = TM + ri * cellH;
+                    const v = rawGrid[ri][ci];
+                    hmCtx.fillStyle = hmColor(v);
+                    
+                    // Draw cell with 1px padding for grid look
+                    hmCtx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+                    // Draw text inside cell
+                    if (v > 0) {
+                        const t = Math.log10(v + 1) / logMax;
+                        hmCtx.fillStyle = (t > 0.5) ? '#ffffff' : '#000000';
+                        // Adjust font size based on cell width
+                        const fontSize = Math.max(8, Math.min(12, cellW * 0.4));
+                        hmCtx.font = `600 ${fontSize}px "Inter", sans-serif`;
+                        hmCtx.textAlign = 'center';
+                        hmCtx.textBaseline = 'middle';
+                        hmCtx.fillText(v, cx + cellW/2, cy + cellH/2);
+                    }
+                }
+            }
+
+            // ── Hover cell highlight ──
+            if (hovered) {
+                const hx = LM + hovered.c * cellW, hy = TM + hovered.r * cellH;
+                hmCtx.strokeStyle = '#ffffff';
+                hmCtx.lineWidth = 2;
+                hmCtx.strokeRect(hx + 1, hy + 1, cellW - 2, cellH - 2);
+            }
+
+            // ── Hour labels (above grid) ──
+            hmCtx.textAlign = 'center';
+            hmCtx.textBaseline = 'bottom';
+            const hrLabels = ['12AM','','','3AM','','','6AM','','','9AM','','','12PM','','','3PM','','','6PM','','','9PM','',''];
+            for (let h = 0; h < 24; h++) {
+                const cx = LM + h * cellW + cellW / 2;
+                if (hrLabels[h]) {
+                    hmCtx.font = '600 10.5px "Inter", sans-serif';
+                    hmCtx.fillStyle = '#8fb8a8';
+                    hmCtx.fillText(hrLabels[h], cx, TM - 14);
+                    // Tick mark
+                    hmCtx.strokeStyle = 'rgba(143,184,168,0.4)';
+                    hmCtx.lineWidth = 1;
+                    hmCtx.beginPath(); hmCtx.moveTo(cx, TM - 6); hmCtx.lineTo(cx, TM); hmCtx.stroke();
+                } else {
+                    hmCtx.strokeStyle = 'rgba(143,184,168,0.15)';
+                    hmCtx.lineWidth = 0.5;
+                    hmCtx.beginPath(); hmCtx.moveTo(cx, TM - 3); hmCtx.lineTo(cx, TM); hmCtx.stroke();
+                }
+            }
+
+            // ── IP labels (left of grid) ──
             hmCtx.textAlign = 'right';
-            const ipLabel = ipInfo.ip.length > 18 ? ipInfo.ip.slice(0,17) + '…' : ipInfo.ip;
-            hmCtx.fillText(ipLabel, LM - 10, rowY + cellH / 2 + 4);
-            // Event count
-            hmCtx.font = '600 8px "Inter", sans-serif';
-            hmCtx.fillStyle = isHovRow ? '#5a8a78' : '#2d5548';
-            hmCtx.fillText(ipInfo.total + ' events', LM - 10, rowY + cellH / 2 + 15);
-        });
-    }
-
-    // ── Mouse tracking ──
-    hmCanvas.addEventListener('mousemove', (e) => {
-        const rect = hmCanvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-        const {cellW, cellH} = dims;
-        const ci = Math.floor((mx - LM) / cellW);
-        const ri = Math.floor((my - TM) / cellH);
-
-        if (ci >= 0 && ci < 24 && ri >= 0 && ri < HM.ips.length && mx >= LM) {
-            hovered = {r: ri, c: ci};
-            hmDraw();
-            const cell = cellMap[ri + ',' + ci];
-            const v = cell ? cell.v : 0;
-            const bv = blurGrid[ri][ci];
-            const ipInfo = HM.ips[ri];
-            let html = `<div class="tt-ip">${ipInfo.ip}</div>`;
-            html += `<div style="margin:4px 0"><span class="tt-hour">${ci.toString().padStart(2,'0')}:00–${ci.toString().padStart(2,'0')}:59</span></div>`;
-            html += `<div class="tt-count">${v} <span style="font-size:0.7rem;font-weight:400;color:#7a9a8e">events</span></div>`;
-            if (cell && v > 0) {
-                html += '<div class="tt-sev-row">';
-                if (cell.cr) html += `<span class="tt-sev cr">CRIT ${cell.cr}</span>`;
-                if (cell.hi) html += `<span class="tt-sev hi">HIGH ${cell.hi}</span>`;
-                if (cell.md) html += `<span class="tt-sev md">MED ${cell.md}</span>`;
-                if (cell.lo) html += `<span class="tt-sev lo">LOW ${cell.lo}</span>`;
-                html += '</div>';
-                if (cell.cats && cell.cats.length) html += `<div class="tt-cats">${cell.cats.join(' · ')}</div>`;
-            } else if (bv > 0) {
-                html += `<div class="tt-cats" style="margin-top:4px">Ambient bleed from adjacent cells</div>`;
-            }
-            hmTooltip.innerHTML = html;
-            hmTooltip.classList.add('visible');
-            let tx = e.clientX + 16, ty = e.clientY - 10;
-            if (tx + 240 > window.innerWidth) tx = e.clientX - 250;
-            if (ty + 160 > window.innerHeight) ty = e.clientY - 160;
-            hmTooltip.style.left = tx + 'px'; hmTooltip.style.top = ty + 'px';
-        } else {
-            if (hovered) { hovered = null; hmDraw(); }
-            hmTooltip.classList.remove('visible');
+            hmCtx.textBaseline = 'middle';
+            HM.ips.forEach((ipInfo, ri) => {
+                const rowY = TM + ri * cellH;
+                const isHovRow = hovered && hovered.r === ri;
+                
+                hmCtx.font = '600 11.5px "JetBrains Mono", monospace';
+                hmCtx.fillStyle = isHovRow ? '#B0E4CC' : '#7a9a8e';
+                const ipLabel = ipInfo.ip.length > 18 ? ipInfo.ip.slice(0,17) + '…' : ipInfo.ip;
+                hmCtx.fillText(ipLabel, LM - 12, rowY + cellH / 2 - 4);
+                
+                hmCtx.font = '600 9px "Inter", sans-serif';
+                hmCtx.fillStyle = isHovRow ? '#5a8a78' : '#2d5548';
+                hmCtx.fillText(ipInfo.total + ' events', LM - 12, rowY + cellH / 2 + 10);
+            });
         }
-    });
-    hmCanvas.addEventListener('mouseleave', () => {
-        hovered = null; hmDraw(); hmTooltip.classList.remove('visible');
-    });
 
-    // Legend gradient bar
-    const legCanvas = document.getElementById('hmLegendBar');
-    const legCtx = legCanvas.getContext('2d');
-    const grad = legCtx.createLinearGradient(0, 0, 180, 0);
-    for (let i = 0; i <= 20; i++) {
-        const t = i / 20;
-        grad.addColorStop(t, hmColor(Math.pow(10, t * logMax) - 1));
-    }
-    legCtx.fillStyle = grad;
-    legCtx.beginPath(); legCtx.roundRect(0, 0, 180, 10, 5); legCtx.fill();
+        // ── Mouse tracking ──
+        hmCanvas.addEventListener('mousemove', (e) => {
+            const rect = hmCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+            const {cellW, cellH} = dims;
+            const ci = Math.floor((mx - LM) / cellW);
+            const ri = Math.floor((my - TM) / cellH);
 
-    hmDraw();
-    window.addEventListener('resize', () => { dims = hmResize(); hmDraw(); });
+            if (ci >= 0 && ci < 24 && ri >= 0 && ri < HM.ips.length && mx >= LM) {
+                hovered = {r: ri, c: ci};
+                hmDraw();
+                const cell = cellMap[ri + ',' + ci];
+                const v = cell ? cell.v : 0;
+                const ipInfo = HM.ips[ri];
+                let html = `<div style="color:var(--text-bright);font-weight:600;font-family:'JetBrains Mono',monospace">${ipInfo.ip}</div>`;
+                html += `<div style="color:var(--green-bright);margin:0 10px;">${ci.toString().padStart(2,'0')}:00-${ci.toString().padStart(2,'0')}:59</div>`;
+                html += `<div><strong style="color:var(--red)">${v}</strong> events</div>`;
+                if (cell && v > 0) {
+                    let sevs = [];
+                    if (cell.cr) sevs.push(`<span class="tt-sev cr">CRIT ${cell.cr}</span>`);
+                    if (cell.hi) sevs.push(`<span class="tt-sev hi">HIGH ${cell.hi}</span>`);
+                    if (cell.md) sevs.push(`<span class="tt-sev md">MED ${cell.md}</span>`);
+                    if (cell.lo) sevs.push(`<span class="tt-sev lo">LOW ${cell.lo}</span>`);
+                    if (sevs.length) html += `<div style="display:flex;gap:8px;margin-left:15px;">${sevs.join('')}</div>`;
+                    if (cell.cats && cell.cats.length) html += `<div style="color:var(--text-muted);margin-left:15px;">${cell.cats.join(' · ')}</div>`;
+                }
+                hmTooltip.innerHTML = html;
+                hmTooltip.style.opacity = '1';
+            } else {
+                if (hovered) { hovered = null; hmDraw(); }
+                hmTooltip.innerHTML = 'Hover over a cell in the matrix above to view detailed threat activity.';
+                hmTooltip.style.opacity = '0.5';
+            }
+        });
+        hmCanvas.addEventListener('mouseleave', () => {
+            hovered = null; hmDraw(); 
+            hmTooltip.innerHTML = 'Hover over a cell in the matrix above to view detailed threat activity.';
+            hmTooltip.style.opacity = '0.5';
+        });
+
+        // Legend gradient bar
+        const legCanvas = document.getElementById('hmLegendBar');
+        const legCtx = legCanvas.getContext('2d');
+        const grad = legCtx.createLinearGradient(0, 0, 180, 0);
+        for (let i = 0; i <= 20; i++) {
+            const t = i / 20;
+            grad.addColorStop(t, hmColor(Math.pow(10, t * logMax) - 1));
+        }
+        legCtx.fillStyle = grad;
+        legCtx.beginPath(); legCtx.roundRect(0, 0, 180, 10, 5); legCtx.fill();
+        hmDraw();
+        window.addEventListener('resize', () => { dims = hmResize(); hmDraw(); });
     } else {
         document.getElementById('proHeatmapWrap').innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:180px;color:#5a8a78;font-style:italic;">No source IP data yet — upload and analyze traffic files to populate this heatmap.</div>';
     }
 
-    // --- 2. Canvas World Map ---
+
+
+
+    // --- 2. Leaflet World Map with Canvas Fallback ---
     const geoData = {{ geo_data|tojson }};
-    const mapCanvas = document.getElementById('threatMapCanvas');
-    const mapCtx = mapCanvas.getContext('2d');
-    const mapTip = document.getElementById('mapTooltip');
-    const mapDPR = window.devicePixelRatio || 1;
+    const mapContainer = document.getElementById('threatMap');
+    
+    function renderCanvasFallback(container, geoData) {
+        if (!container) return;
+        container.innerHTML = '<canvas id="threatMapCanvas" style="display: block; border-radius: 0 0 12px 12px; margin: 0 auto; width: 100%; height: 100%;"></canvas><div class="hm-tooltip" id="mapTooltip"></div>';
+        const canvas = document.getElementById('threatMapCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const tip = document.getElementById('mapTooltip');
+        const dpr = window.devicePixelRatio || 1;
+        
+        let W = container.clientWidth;
+        let H = container.clientHeight || 380;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.scale(dpr, dpr);
 
-    function mapSetup() {
-        const parent = mapCanvas.parentElement;
-        const W = parent.clientWidth;
-        const H = Math.max(300, W * 0.48);
-        mapCanvas.width = W * mapDPR; mapCanvas.height = H * mapDPR;
-        mapCanvas.style.width = W + 'px'; mapCanvas.style.height = H + 'px';
-        mapCtx.setTransform(mapDPR, 0, 0, mapDPR, 0, 0);
-        return { W, H };
-    }
+        const LAND = [
+            [-125,49],[-120,34],[-117,32],[-105,30],[-97,26],[-97,28],[-90,30],[-82,25],[-81,31],[-75,35],[-70,42],[-67,45],[-65,47],[-60,46],[-55,47],[-52,47],
+            [-80,9],[-77,4],[-75,-5],[-70,-15],[-68,-22],[-65,-28],[-58,-34],[-52,-33],[-48,-26],[-43,-23],[-38,-13],[-35,-8],[-50,5],[-60,7],[-68,11],[-75,10],
+            [-10,36],[-9,39],[-5,36],[0,38],[3,43],[5,44],[7,44],[10,44],[13,45],[15,46],[14,42],[18,40],[22,38],[26,35],[28,36],[30,37],[32,36],[36,37],[30,45],[28,46],[24,46],[20,44],[15,45],[12,46],[10,54],[7,54],[4,52],[0,51],[-5,50],[-6,53],[-3,56],[0,58],[5,60],[12,56],[13,55],[14,54],[20,55],[22,56],[24,58],[28,60],[30,62],[28,66],[25,68],[20,69],[18,70],[15,69],[10,64],[5,62],
+            [-17,15],[-16,12],[-8,5],[5,5],[10,4],[10,1],[9,-4],[12,-6],[15,-5],[20,-5],[30,-3],[35,0],[40,2],[42,5],[44,10],[44,12],[50,12],[43,12],[38,15],[33,30],[32,32],[25,30],[12,32],[10,36],[-5,36],[-10,35],[-17,22],
+            [30,32],[35,33],[37,37],[40,40],[42,42],[45,40],[50,38],[52,37],[54,25],[56,26],[60,25],[65,25],[68,24],[72,20],[73,16],[77,8],[80,7],[80,13],[85,22],[88,22],[90,22],[92,20],[95,16],[100,14],[100,3],[104,1],[106,-6],[110,-7],[115,-8],[120,0],[115,5],[110,10],[105,14],[105,20],[108,22],[110,20],[112,22],[117,25],[120,30],[121,31],[122,30],[122,38],[125,38],[127,36],[129,35],[130,34],[131,32],[131,34],[133,35],[135,35],[136,36],[138,37],[140,38],[140,40],[142,43],[145,44],[143,47],[140,48],[135,48],[130,43],[125,43],[120,50],[122,53],[128,50],[131,48],[135,54],[140,50],[142,55],[141,52],[160,60],[170,62],[175,65],[180,65],
+            [115,-34],[115,-22],[130,-12],[136,-12],[142,-10],[145,-15],[150,-23],[152,-28],[154,-27],[153,-30],[151,-34],[145,-39],[135,-35],[130,-32],[125,-34],[115,-34],
+        ];
 
-    // Mercator projection
-    function project(lat, lng, W, H) {
-        const x = (lng + 180) / 360 * W;
-        const latR = lat * Math.PI / 180;
-        const mercN = Math.log(Math.tan(Math.PI / 4 + latR / 2));
-        const y = H / 2 - (mercN / Math.PI) * (H / 2);
-        return [x, Math.max(0, Math.min(H, y))];
-    }
-
-    // Simplified world coastline dots (major landmass outlines)
-    const LAND = [
-        // North America
-        [-125,49],[-120,34],[-117,32],[-105,30],[-97,26],[-97,28],[-90,30],[-82,25],[-81,31],[-75,35],[-70,42],[-67,45],[-65,47],[-60,46],[-55,47],[-52,47],
-        // South America
-        [-80,9],[-77,4],[-75,-5],[-70,-15],[-68,-22],[-65,-28],[-58,-34],[-52,-33],[-48,-26],[-43,-23],[-38,-13],[-35,-8],[-50,5],[-60,7],[-68,11],[-75,10],
-        // Europe
-        [-10,36],[-9,39],[-5,36],[0,38],[3,43],[5,44],[7,44],[10,44],[13,45],[15,46],[14,42],[18,40],[22,38],[26,35],[28,36],[30,37],[32,36],[36,37],[30,45],[28,46],[24,46],[20,44],[15,45],[12,46],[10,54],[7,54],[4,52],[0,51],[-5,50],[-6,53],[-3,56],[0,58],[5,60],[12,56],[13,55],[14,54],[20,55],[22,56],[24,58],[28,60],[30,62],[28,66],[25,68],[20,69],[18,70],[15,69],[10,64],[5,62],
-        // Africa
-        [-17,15],[-16,12],[-8,5],[5,5],[10,4],[10,1],[9,-4],[12,-6],[15,-5],[20,-5],[30,-3],[35,0],[40,2],[42,5],[44,10],[44,12],[50,12],[43,12],[38,15],[33,30],[32,32],[25,30],[12,32],[10,36],[-5,36],[-10,35],[-17,22],
-        // Asia
-        [30,32],[35,33],[37,37],[40,40],[42,42],[45,40],[50,38],[52,37],[54,25],[56,26],[60,25],[65,25],[68,24],[72,20],[73,16],[77,8],[80,7],[80,13],[85,22],[88,22],[90,22],[92,20],[95,16],[100,14],[100,3],[104,1],[106,-6],[110,-7],[115,-8],[120,0],[115,5],[110,10],[105,14],[105,20],[108,22],[110,20],[112,22],[117,25],[120,30],[121,31],[122,30],[122,38],[125,38],[127,36],[129,35],[130,34],[131,32],[131,34],[133,35],[135,35],[136,36],[138,37],[140,38],[140,40],[142,43],[145,44],[143,47],[140,48],[135,48],[130,43],[125,43],[120,50],[122,53],[128,50],[131,48],[135,54],[140,50],[142,55],[141,52],[160,60],[170,62],[175,65],[180,65],
-        // Australia
-        [115,-34],[115,-22],[130,-12],[136,-12],[142,-10],[145,-15],[150,-23],[152,-28],[154,-27],[153,-30],[151,-34],[145,-39],[135,-35],[130,-32],[125,-34],[115,-34],
-    ];
-
-    let mapHovered = -1;
-    let mapDims = mapSetup();
-    let pulsePhase = 0;
-
-    function drawMap() {
-        const { W, H } = mapDims;
-        mapCtx.clearRect(0, 0, W, H);
-
-        // Background gradient
-        const bg = mapCtx.createLinearGradient(0, 0, 0, H);
-        bg.addColorStop(0, '#081412'); bg.addColorStop(1, '#0a1e1a');
-        mapCtx.fillStyle = bg;
-        mapCtx.fillRect(0, 0, W, H);
-
-        // Grid lines
-        mapCtx.strokeStyle = 'rgba(64,138,113,0.07)';
-        mapCtx.lineWidth = 0.5;
-        for (let lat = -60; lat <= 80; lat += 20) {
-            const [, y] = project(lat, 0, W, H);
-            mapCtx.beginPath(); mapCtx.moveTo(0, y); mapCtx.lineTo(W, y); mapCtx.stroke();
-        }
-        for (let lng = -180; lng <= 180; lng += 30) {
-            const [x] = project(0, lng, W, H);
-            mapCtx.beginPath(); mapCtx.moveTo(x, 0); mapCtx.lineTo(x, H); mapCtx.stroke();
+        function project(lat, lng) {
+            const x = (lng - (-193)) / (189 - (-193)) * W;
+            const latR = lat * Math.PI / 180;
+            const mercY = Math.log(Math.tan(Math.PI / 4 + latR / 2));
+            
+            const latRadN = 85 * Math.PI / 180;
+            const mercN = Math.log(Math.tan(Math.PI / 4 + latRadN / 2));
+            
+            const latRadS = -79 * Math.PI / 180;
+            const mercS = Math.log(Math.tan(Math.PI / 4 + latRadS / 2));
+            
+            const y = (1.0 - (mercY - mercS) / (mercN - mercS)) * H;
+            return [x, y];
         }
 
-        // Coastline dots
-        mapCtx.fillStyle = 'rgba(64,138,113,0.18)';
-        LAND.forEach(([lng, lat]) => {
-            const [x, y] = project(lat, lng, W, H);
-            mapCtx.beginPath(); mapCtx.arc(x, y, 1.5, 0, Math.PI * 2); mapCtx.fill();
-        });
-        // Connect coastline with faint lines per region
-        mapCtx.strokeStyle = 'rgba(64,138,113,0.08)';
-        mapCtx.lineWidth = 0.8;
-        const regions = [[0,15],[16,31],[32,80],[81,105],[106,165],[166,179]]; // rough region breaks
-        regions.forEach(([s,e]) => {
-            mapCtx.beginPath();
-            for (let i = s; i <= Math.min(e, LAND.length-1); i++) {
-                const [x, y] = project(LAND[i][1], LAND[i][0], W, H);
-                i === s ? mapCtx.moveTo(x, y) : mapCtx.lineTo(x, y);
+        let mapHovered = -1;
+        let pulsePhase = 0;
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const baseColor = isLight ? '64,138,113' : '82,233,154';
+            
+            // The beautiful background world_map.png is rendered via CSS. The canvas only overlays the threat markers.
+
+            // Threat markers
+            const pulse = Math.sin(pulsePhase) * 0.3 + 0.7;
+            geoData.forEach((pt, idx) => {
+                const [x, y] = project(pt.lat, pt.lng);
+                const baseR = Math.min(22, 5 + Math.sqrt(pt.count) * 2.5);
+                const r = baseR * (idx === mapHovered ? 1.3 : 1);
+
+                // Glow
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+                glow.addColorStop(0, `rgba(255,59,59,${0.15 * pulse})`);
+                glow.addColorStop(1, 'rgba(255,59,59,0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath(); ctx.arc(x, y, r * 2.5, 0, Math.PI * 2); ctx.fill();
+
+                // Marker
+                const inner = ctx.createRadialGradient(x, y, 0, x, y, r);
+                inner.addColorStop(0, `rgba(255,120,120,${0.85 * pulse})`);
+                inner.addColorStop(0.6, `rgba(255,80,80,${0.6 * pulse})`);
+                inner.addColorStop(1, 'rgba(255,60,60,0.1)');
+                ctx.fillStyle = inner;
+                ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+                // Core
+                ctx.fillStyle = idx === mapHovered ? '#fff' : 'rgba(255,200,200,0.9)';
+                ctx.beginPath(); ctx.arc(x, y, Math.max(2, r * 0.25), 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        function animate() {
+            pulsePhase += 0.04;
+            draw();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            let closest = -1, minD = 30;
+            geoData.forEach((pt, idx) => {
+                const [x, y] = project(pt.lat, pt.lng);
+                const d = Math.sqrt((mx-x)**2 + (my-y)**2);
+                if (d < minD) { minD = d; closest = idx; }
+            });
+            mapHovered = closest;
+            if (closest >= 0) {
+                const pt = geoData[closest];
+                tip.innerHTML = `<div class="tt-ip">${pt.ip}</div><div style="margin:4px 0;color:#ff922b;font-weight:600">${pt.country}</div><div class="tt-count">${pt.count} <span style="font-size:0.7rem;font-weight:400;color:#7a9a8e">events</span></div>`;
+                tip.classList.add('visible');
+                let tx = e.clientX + 16, ty = e.clientY - 10;
+                if (tx + 220 > window.innerWidth) tx = e.clientX - 230;
+                tip.style.left = tx + 'px'; tip.style.top = ty + 'px';
+            } else {
+                tip.classList.remove('visible');
             }
-            mapCtx.stroke();
         });
 
-        // Threat markers
-        const pulse = Math.sin(pulsePhase) * 0.3 + 0.7; // 0.4 to 1.0
-        geoData.forEach((pt, idx) => {
-            const [x, y] = project(pt.lat, pt.lng, W, H);
-            const baseR = Math.min(22, 5 + Math.sqrt(pt.count) * 2.5);
-            const r = baseR * (idx === mapHovered ? 1.3 : 1);
-
-            // Outer glow
-            const glow = mapCtx.createRadialGradient(x, y, 0, x, y, r * 2.5);
-            glow.addColorStop(0, `rgba(255,107,107,${0.15 * pulse})`);
-            glow.addColorStop(1, 'rgba(255,107,107,0)');
-            mapCtx.fillStyle = glow;
-            mapCtx.beginPath(); mapCtx.arc(x, y, r * 2.5, 0, Math.PI * 2); mapCtx.fill();
-
-            // Inner marker
-            const inner = mapCtx.createRadialGradient(x, y, 0, x, y, r);
-            inner.addColorStop(0, `rgba(255,120,120,${0.85 * pulse})`);
-            inner.addColorStop(0.6, `rgba(255,80,80,${0.6 * pulse})`);
-            inner.addColorStop(1, 'rgba(255,60,60,0.1)');
-            mapCtx.fillStyle = inner;
-            mapCtx.beginPath(); mapCtx.arc(x, y, r, 0, Math.PI * 2); mapCtx.fill();
-
-            // Core dot
-            mapCtx.fillStyle = idx === mapHovered ? '#fff' : 'rgba(255,200,200,0.9)';
-            mapCtx.beginPath(); mapCtx.arc(x, y, Math.max(2, r * 0.25), 0, Math.PI * 2); mapCtx.fill();
-
-            // Country label for hovered
-            if (idx === mapHovered) {
-                mapCtx.font = '600 11px "Inter", sans-serif';
-                mapCtx.fillStyle = '#e2e8f0';
-                mapCtx.textAlign = 'center';
-                mapCtx.fillText(pt.country, x, y - r - 8);
-            }
+        canvas.addEventListener('mouseleave', () => {
+            mapHovered = -1;
+            tip.classList.remove('visible');
         });
     }
 
-    // Animate pulse
-    let mapAnimId;
-    function animateMap() {
-        pulsePhase += 0.04;
-        drawMap();
-        mapAnimId = requestAnimationFrame(animateMap);
-    }
-    animateMap();
+    if (mapContainer && geoData && geoData.length > 0) {
+        if (typeof L !== 'undefined') {
+            try {
+                const isLightMode = document.documentElement.getAttribute('data-theme') === 'light';
+                const tilesUrl = isLightMode 
+                    ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+                    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
-    // Mouse hover
-    mapCanvas.addEventListener('mousemove', (e) => {
-        const rect = mapCanvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-        const { W, H } = mapDims;
-        let closest = -1, minD = 30;
-        geoData.forEach((pt, idx) => {
-            const [x, y] = project(pt.lat, pt.lng, W, H);
-            const d = Math.sqrt((mx-x)**2 + (my-y)**2);
-            if (d < minD) { minD = d; closest = idx; }
-        });
-        mapHovered = closest;
-        if (closest >= 0) {
-            const pt = geoData[closest];
-            mapTip.innerHTML = `<div class="tt-ip">${pt.ip}</div><div style="margin:4px 0;color:#ffa94d;font-weight:600">${pt.country}</div><div class="tt-count">${pt.count} <span style="font-size:0.7rem;font-weight:400;color:#7a9a8e">events</span></div>`;
-            mapTip.classList.add('visible');
-            let tx = e.clientX + 16, ty = e.clientY - 10;
-            if (tx + 220 > window.innerWidth) tx = e.clientX - 230;
-            mapTip.style.left = tx + 'px'; mapTip.style.top = ty + 'px';
+                const worldBounds = [[-79, -193], [85, 189]]; // Match optimized map image projection bounds
+                const map = L.map('threatMap', {
+                    maxBounds: worldBounds,
+                    minZoom: 1,
+                    maxZoom: 8,
+                    zoomControl: true,
+                    attributionControl: false
+                });
+
+                L.imageOverlay("{{ url_for('static', filename='img/world_map.png') }}", worldBounds).addTo(map);
+
+                // Remove CSS background image if Leaflet successfully loads to prevent duplicate maps
+                document.getElementById('threatMap').style.setProperty('background-image', 'none', 'important');
+
+                window.addEventListener('resize', () => {
+                    map.invalidateSize();
+                });
+
+                // Create custom tooltip div
+                let mapTip = document.getElementById('mapTooltip');
+                if (!mapTip) {
+                    mapTip = document.createElement('div');
+                    mapTip.id = 'mapTooltip';
+                    mapTip.style.cssText = 'position: fixed !important; pointer-events: none !important; z-index: 99999 !important; background: rgba(10,22,20,0.98) !important; border: 1.5px solid #40c571 !important; border-radius: 10px !important; padding: 12px 16px !important; font-size: 0.8rem !important; color: #ffffff !important; min-width: 200px !important; white-space: nowrap !important; backdrop-filter: blur(12px) !important; box-shadow: 0 8px 32px rgba(0,0,0,0.6) !important; transition: opacity 0.1s ease !important; font-family: "Inter", sans-serif !important; display: none; opacity: 0;';
+                    document.body.appendChild(mapTip);
+                }
+
+                geoData.forEach(pt => {
+                    if (pt.lat && pt.lng) {
+                        const baseR = Math.min(25, 6 + Math.sqrt(pt.count) * 2);
+                        const marker = L.circleMarker([pt.lat, pt.lng], {
+                            radius: baseR,
+                            fillColor: '#ff3b3b',
+                            fillOpacity: 0.5,
+                            color: '#ff7878',
+                            weight: 1.5
+                        }).addTo(map);
+
+                        // Use custom DOM tooltip trigger on marker events
+                        marker.on('mouseover', function(e) {
+                            mapTip.innerHTML = 
+                                '<div style="font-family:\'JetBrains Mono\',monospace;color:#ff7878;font-weight:600;font-size:0.8rem;">IP: ' + pt.ip + '</div>' +
+                                '<div style="margin:2px 0;font-weight:bold;color:#fff;">' + pt.country + '</div>' +
+                                '<div style="font-size:1.15rem;font-weight:800;color:#B0E4CC;">' + pt.count + ' <span style="font-size:0.75rem;font-weight:normal;color:#7a9a8e;">events</span></div>';
+                            mapTip.style.display = 'block';
+                            mapTip.style.opacity = '1';
+                            
+                            let tx = e.originalEvent.clientX + 16;
+                            let ty = e.originalEvent.clientY - 10;
+                            if (tx + 220 > window.innerWidth) tx = e.originalEvent.clientX - 230;
+                            mapTip.style.left = tx + 'px';
+                            mapTip.style.top = ty + 'px';
+                        });
+
+                        marker.on('mousemove', function(e) {
+                            let tx = e.originalEvent.clientX + 16;
+                            let ty = e.originalEvent.clientY - 10;
+                            if (tx + 220 > window.innerWidth) tx = e.originalEvent.clientX - 230;
+                            mapTip.style.left = tx + 'px';
+                            mapTip.style.top = ty + 'px';
+                        });
+
+                        marker.on('mouseout', function() {
+                            mapTip.style.display = 'none';
+                            mapTip.style.opacity = '0';
+                        });
+                    }
+                });
+
+                setTimeout(() => {
+                    map.invalidateSize();
+                    map.fitBounds(worldBounds);
+                }, 250);
+            } catch (err) {
+                console.warn("Leaflet error, using canvas fallback:", err);
+                renderCanvasFallback(mapContainer, geoData);
+            }
         } else {
-            mapTip.classList.remove('visible');
+            renderCanvasFallback(mapContainer, geoData);
         }
-    });
-    mapCanvas.addEventListener('mouseleave', () => {
-        mapHovered = -1; mapTip.classList.remove('visible');
-    });
-    window.addEventListener('resize', () => { mapDims = mapSetup(); });
+    } else if (mapContainer) {
+        mapContainer.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#5a8a78;font-style:italic;">No geo-threat data available.</div>';
+    }
 })();
 </script>
 {% endblock %}

@@ -1,5 +1,5 @@
 """
-HADES Final 2 — Model Training Script
+ROKY Final 2 — Model Training Script
 Train all ML models on the CIC-IDS 2018 dataset.
 
 Usage:
@@ -239,7 +239,7 @@ def train_stage3(X, y_raw, models_dir):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="HADES Final 2 - Train all ML models")
+    parser = argparse.ArgumentParser(description="ROKY Final 2 - Train all ML models")
     parser.add_argument("--data_dir", type=str, help="Directory containing CIC-IDS 2018 CSV files")
     parser.add_argument("--data_file", type=str, help="Path to a single combined CSV file")
     parser.add_argument("--models_dir", type=str, default="trained_models", help="Directory to save models")

@@ -1,5 +1,5 @@
 /**
- * HADES Upload — Drag & drop file upload with pipeline preview
+ * ROKY Upload — Drag & drop file upload with pipeline preview
  */
 document.addEventListener('DOMContentLoaded', () => {
     const dropZone = document.getElementById('dropZone');
@@ -88,32 +88,142 @@ document.addEventListener('DOMContentLoaded', () => {
         return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
     }
 
-    // Form submit — show loading state
+    // Form submit — AJAX upload & progress tracking
     if (uploadForm) {
-        uploadForm.addEventListener('submit', () => {
-            analyzeBtn.disabled = true;
-            analyzeBtn.innerHTML = `
-                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" stroke-dasharray="50" stroke-dashoffset="20"/>
-                </svg>
-                <span>Analyzing... Please wait</span>
-            `;
-            analyzeBtn.style.opacity = '0.7';
+        uploadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
 
-            // Animate pipeline steps
-            const steps = ['step1', 'step2', 'step2b', 'step3'];
-            steps.forEach((id, i) => {
-                setTimeout(() => {
-                    const el = document.getElementById(id);
-                    if (el) {
-                        el.classList.add('active');
-                        if (i > 0) {
-                            const prev = document.getElementById(steps[i - 1]);
-                            if (prev) { prev.classList.remove('active'); prev.classList.add('done'); }
-                        }
+            // Elements
+            const overlay = document.getElementById('uploadOverlay');
+            const statusText = document.getElementById('uploadStatusText');
+            const progressDetail = document.getElementById('uploadProgressDetail');
+            const progressBar = document.getElementById('uploadProgressBar');
+
+            const indUpload = document.getElementById('indUpload');
+            const indStage1 = document.getElementById('indStage1');
+            const indIPS = document.getElementById('indIPS');
+            const indSaving = document.getElementById('indSaving');
+
+            const upStepStage1 = document.getElementById('upStepStage1');
+            const upStepIPS = document.getElementById('upStepIPS');
+            const upStepSaving = document.getElementById('upStepSaving');
+
+            if (!overlay) return;
+
+            // Show overlay
+            overlay.style.display = 'flex';
+            overlay.style.opacity = '1';
+
+            // Disable buttons
+            analyzeBtn.disabled = true;
+
+            // XHR configuration
+            const xhr = new XMLHttpRequest();
+            const formData = new FormData(uploadForm);
+
+            // Progress listener
+            xhr.upload.addEventListener('progress', (event) => {
+                if (event.lengthComputable) {
+                    const percent = Math.round((event.loaded / event.total) * 100);
+                    progressBar.style.width = percent + '%';
+                    progressDetail.textContent = `Uploading files: ${percent}% (${formatSize(event.loaded)} of ${formatSize(event.total)})`;
+                    
+                    if (percent >= 100) {
+                        statusText.textContent = "Processing & Running ML Pipeline...";
+                        progressDetail.textContent = "Analyzing flows with Stage 1 Binary Classifier...";
+                        
+                        // Mark step 1 done, highlight step 2
+                        indUpload.style.borderColor = 'var(--text-muted)';
+                        indUpload.style.color = 'var(--text-muted)';
+                        indUpload.innerHTML = '✓';
+                        
+                        upStepStage1.style.opacity = '1';
+                        indStage1.style.borderColor = 'var(--green-bright)';
+                        indStage1.style.color = 'var(--green-bright)';
                     }
-                }, i * 1500);
+                }
             });
+
+            // Timed transitions for steps once upload is complete
+            let stepIntervals = [];
+            const simulateAnalysisSteps = () => {
+                // Step 3: IPS & Stateful inspection starts
+                stepIntervals.push(setTimeout(() => {
+                    statusText.textContent = "Running IPS Rules & Signatures...";
+                    progressDetail.textContent = "Evaluating anomalies against signature patterns...";
+                    
+                    indStage1.style.borderColor = 'var(--text-muted)';
+                    indStage1.style.color = 'var(--text-muted)';
+                    indStage1.innerHTML = '✓';
+
+                    upStepIPS.style.opacity = '1';
+                    indIPS.style.borderColor = 'var(--green-bright)';
+                    indIPS.style.color = 'var(--green-bright)';
+                }, 4000));
+
+                // Step 4: Finalizing & saving logs
+                stepIntervals.push(setTimeout(() => {
+                    statusText.textContent = "Generating Forensic Report...";
+                    progressDetail.textContent = "Committing threat database logs...";
+
+                    indIPS.style.borderColor = 'var(--text-muted)';
+                    indIPS.style.color = 'var(--text-muted)';
+                    indIPS.innerHTML = '✓';
+
+                    upStepSaving.style.opacity = '1';
+                    indSaving.style.borderColor = 'var(--green-bright)';
+                    indSaving.style.color = 'var(--green-bright)';
+                }, 8000));
+            };
+
+            // Start timeline simulation
+            xhr.upload.addEventListener('load', () => {
+                simulateAnalysisSteps();
+            });
+
+            // Completion listener
+            xhr.onreadystatechange = () => {
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    // Clear scheduled UI state simulation
+                    stepIntervals.forEach(t => clearTimeout(t));
+
+                    if (xhr.status === 200) {
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            if (res.success && res.redirect_url) {
+                                // Final checkmarks
+                                indSaving.style.borderColor = 'var(--text-muted)';
+                                indSaving.style.color = 'var(--text-muted)';
+                                indSaving.innerHTML = '✓';
+                                
+                                statusText.textContent = "Redirecting to Results...";
+                                progressDetail.textContent = "Threat dashboard loading...";
+                                
+                                setTimeout(() => {
+                                    window.location.href = res.redirect_url;
+                                }, 500);
+                            } else {
+                                alert("Analysis error: " + (res.error || "Unknown error"));
+                                overlay.style.display = 'none';
+                                analyzeBtn.disabled = false;
+                            }
+                        } catch (e) {
+                            alert("Failed to parse response: " + e.message);
+                            overlay.style.display = 'none';
+                            analyzeBtn.disabled = false;
+                        }
+                    } else {
+                        alert("An error occurred during submission. Status: " + xhr.status);
+                        overlay.style.display = 'none';
+                        analyzeBtn.disabled = false;
+                    }
+                }
+            };
+
+            // Open & Send
+            xhr.open('POST', uploadForm.action, true);
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.send(formData);
         });
     }
 });

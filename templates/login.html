@@ -6,16 +6,26 @@
     <div class="grid-overlay"></div>
     <canvas id="particleCanvas"></canvas>
     <div class="auth-card">
+        <!-- Roky Welcome Mascot -->
+        <div class="roky-welcome" style="display: flex; align-items: center; justify-content: center; flex-direction: column; margin-bottom: 20px; position: relative;">
+            <!-- Speech bubble -->
+            <div class="roky-bubble" style="background: rgba(64, 197, 113, 0.15); border: 1px solid var(--green-bright); border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; font-size: 0.85rem; color: #fff; text-align: center; position: relative; max-width: 250px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); animation: floatBubble 3s ease-in-out infinite;">
+                Woof! Welcome to ROKY IDPS! Sign in to secure the network.
+                <div style="position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid var(--green-bright);"></div>
+            </div>
+            <!-- Animated webp -->
+            <img src="{{ url_for('static', filename='img/roky_dog.webp') }}" alt="Roky Mascot" style="width: 80px; height: 80px; object-fit: contain; animation: bounceDog 4s ease-in-out infinite;">
+        </div>
         <div class="auth-logo">
             <div class="auth-logo-ring">
                 <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
                     <circle cx="24" cy="24" r="22" stroke="url(#authGrad)" stroke-width="2"/>
                     <path d="M16 24L22 30L34 18" stroke="url(#authGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    <defs><linearGradient id="authGrad" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#408A71"/><stop offset="1" stop-color="#B0E4CC"/></linearGradient></defs>
+                    <defs><linearGradient id="authGrad" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#40c571"/><stop offset="1" stop-color="#B0E4CC"/></linearGradient></defs>
                 </svg>
             </div>
-            <h1>HADES <span class="accent">IDS</span></h1>
-            <p>3-Stage Intrusion Detection and Prevention System</p>
+            <h1>ROKY <span class="accent">IDPS</span></h1>
+            <p>Hierarchical Anomaly Detection & Elimination System - Intrusion Detection & Prevention System</p>
         </div>
 
         <form method="POST" class="auth-form" id="loginForm">
@@ -38,9 +48,19 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
         </form>
+        
+        <script>
+        document.getElementById('loginForm').addEventListener('submit', function() {
+            var btn = document.getElementById('loginBtn');
+            btn.style.pointerEvents = 'none';
+            btn.style.opacity = '0.7';
+            btn.innerHTML = '<span>Processing...</span>';
+        });
+        </script>
 
-        <div class="auth-footer">
+        <div class="auth-footer" style="display: flex; flex-direction: column; gap: 6px; align-items: center;">
             <p>Don't have an account? <a href="{{ url_for('auth.signup') }}">Create Account</a></p>
+            <p style="margin: 0;"><a href="{{ url_for('auth.forgot_password') }}" class="forgot-link" style="color: var(--text-muted); font-size: 0.8rem; text-decoration: none; transition: color 0.3s ease;" onmouseover="this.style.color='var(--green-bright)'" onmouseout="this.style.color='var(--text-muted)'">Forgot Password? Reset Here</a></p>
         </div>
     </div>
 </div>
@@ -52,6 +72,15 @@
         z-index: 1; pointer-events: none;
     }
     .auth-card { z-index: 10; }
+    
+    @keyframes floatBubble {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    @keyframes bounceDog {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(4px) scale(0.97); }
+    }
 </style>
 
 <script>
@@ -114,7 +143,7 @@ if (canvas) {
                     ctx.beginPath();
                     ctx.moveTo(p.x, p.y);
                     ctx.lineTo(p2.x, p2.y);
-                    ctx.strokeStyle = `rgba(64, 138, 113, ${0.12 * (1 - d / 150)})`;
+                    ctx.strokeStyle = `rgba(64, 197, 113, ${0.12 * (1 - d / 150)})`;
                     ctx.lineWidth = 0.5;
                     ctx.stroke();
                 }

@@ -1,7 +1,8 @@
 /**
- * HADES Dashboard — Chart.js with Green Palette
+ * ROKY Dashboard — Chart.js with Green Palette
  */
 document.addEventListener('DOMContentLoaded', () => {
+    const chartTextColor = getComputedStyle(document.body).getPropertyValue('--text-muted').trim() || '#8fb8a8';
     const COLORS = {
         greenLight: '#B0E4CC',
         greenBright: '#408A71',
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // Global Chart.js defaults
-    Chart.defaults.color = '#8fb8a8';
+    Chart.defaults.color = chartTextColor;
     Chart.defaults.font.family = "'Inter', sans-serif";
     Chart.defaults.plugins.legend.labels.usePointStyle = true;
     Chart.defaults.plugins.legend.labels.padding = 16;
@@ -127,8 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     responsive: true, maintainAspectRatio: false, indexAxis: 'y',
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { ticks: { color: '#8fb8a8' }, grid: { color: 'rgba(64,138,113,0.08)' } },
-                        y: { ticks: { color: '#8fb8a8', font: { size: 11 } }, grid: { display: false } }
+                        x: { ticks: { color: chartTextColor }, grid: { color: 'rgba(64,138,113,0.08)' } },
+                        y: { ticks: { color: chartTextColor, font: { size: 11 } }, grid: { display: false } }
                     },
                     animation: { duration: 1200 },
                 }
@@ -180,8 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     },
                     scales: {
-                        x: { ticks: { color: '#8fb8a8' }, grid: { color: 'rgba(64,138,113,0.08)' } },
-                        y: { ticks: { color: '#8fb8a8' }, grid: { color: 'rgba(64,138,113,0.08)' }, beginAtZero: true }
+                        x: { ticks: { color: chartTextColor }, grid: { color: 'rgba(64,138,113,0.08)' } },
+                        y: { ticks: { color: chartTextColor }, grid: { color: 'rgba(64,138,113,0.08)' }, beginAtZero: true }
                     },
                     animation: { duration: 1500 },
                 }

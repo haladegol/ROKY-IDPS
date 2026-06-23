@@ -5,6 +5,7 @@
 
 {% block content %}
 
+
 {% if current_result and analytics %}
 <!-- ═══════════════════════════════════════════
      SIMULATION RESULTS (Detailed)
@@ -14,7 +15,7 @@
 <div class="sim-result-banner {{ 'success' if current_result.detection_rate > 80 else 'warning' }}">
     <div class="sim-result-info" style="margin-left: 0;">
         <h3>{{ profile.get('icon','') }} {{ profile.get('label', current_result.attack_type) }} — Simulation Complete</h3>
-        <p>HADES dynamic inline intrusion protection active. Threat signatures intercepted and isolated successfully.</p>
+        <p>ROKY dynamic inline intrusion protection active. Threat signatures intercepted and isolated successfully.</p>
     </div>
     <div class="sim-result-rate" style="font-size: 0.95rem; width: auto; padding: 6px 12px; background: rgba(255,255,255,0.1); border-radius: 4px; border: 1px solid rgba(255,255,255,0.15);">
         {% if current_result.detection_rate > 80 %}
@@ -35,7 +36,7 @@
     </div>
     <div style="padding:24px;">
         <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:20px;line-height:1.5;">
-            HADES actively detects and prevents multiple sophisticated threat vectors. Below is a structured forensic mapping of the selected simulated threat.
+            ROKY actively detects and prevents multiple sophisticated threat vectors. Below is a structured forensic mapping of the selected simulated threat.
         </p>
 
         <div style="display:flex;flex-direction:column;gap:16px;">
@@ -45,21 +46,21 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.04);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span style="font-size:1.3rem;">🔥</span>
-                        <h4 style="margin:0;font-size:1.0rem;color:#ff6b6b;font-weight:600;">Denial of Service (DoS / DDoS)</h4>
+                        <h4 style="margin:0;font-size:1.0rem;color:#ff3b3b;font-weight:600;">Denial of Service (DoS / DDoS)</h4>
                     </div>
                     <span class="severity-badge critical" style="font-size:0.65rem;padding:2px 8px;">CRITICAL</span>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-                    <div style="background:rgba(255,107,107,0.02);border:1px solid rgba(255,107,107,0.06);border-radius:6px;padding:12px;">
+                    <div style="background:rgba(255,59,59,0.02);border:1px solid rgba(255,59,59,0.06);border-radius:6px;padding:12px;">
                         <span style="font-size:0.75rem;color:#ff8787;font-weight:700;display:block;margin-bottom:4px;">🚨 What is this attack?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
                             Volumetric or protocol-exhaustion attacks that systematically overwhelm network infrastructure, system bandwidth, or application layers. They operate by flooding target systems with massive quantities of traffic (e.g., UDP/TCP amplification, SYN floods, or HTTP GET/POST floods) or exploiting protocol loopholes (such as incomplete TCP three-way handshakes in SYN flood attacks). This depletes finite server resources like CPU cycles, physical memory, and connection queue tables, rendering the target entirely inaccessible to legitimate, authorized traffic.
                         </p>
                     </div>
                     <div style="background:rgba(64,197,113,0.02);border:1px solid rgba(64,197,113,0.06);border-radius:6px;padding:12px;">
-                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in HADES?</span>
+                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in ROKY?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
-                            Generates high-frequency, symmetric UDP/TCP packet flows targeting a single destination IP. HADES ML classifiers instantly detect the low standard deviation in packet arrival times (IAT) and trigger the IPS to shun the source IP.
+                            Generates high-frequency, symmetric UDP/TCP packet flows targeting a single destination IP. ROKY ML classifiers instantly detect the low standard deviation in packet arrival times (IAT) and trigger the IPS to shun the source IP.
                         </p>
                     </div>
                 </div>
@@ -72,21 +73,21 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.04);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span style="font-size:1.3rem;">🤖</span>
-                        <h4 style="margin:0;font-size:1.0rem;color:#ffa94d;font-weight:600;">Botnet Command & Control (C2)</h4>
+                        <h4 style="margin:0;font-size:1.0rem;color:#ff922b;font-weight:600;">Botnet Command & Control (C2)</h4>
                     </div>
                     <span class="severity-badge high" style="font-size:0.65rem;padding:2px 8px;">HIGH</span>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-                    <div style="background:rgba(255,169,77,0.02);border:1px solid rgba(255,169,77,0.06);border-radius:6px;padding:12px;">
+                    <div style="background:rgba(255,146,43,0.02);border:1px solid rgba(255,146,43,0.06);border-radius:6px;padding:12px;">
                         <span style="font-size:0.75rem;color:#ffc078;font-weight:700;display:block;margin-bottom:4px;">🚨 What is this attack?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
-                            An infrastructure of compromised internet-facing hosts (known as bots or zombies) infected with malware that silently check in with a centralized or peer-to-peer Command and Control (C2) server. This communication is executed via highly uniform, automated connection loops (known as beacons) designed to bypass perimeter firewalls by masquerading as standard web traffic (HTTP/HTTPS on ports 80/443). Once established, these beacons allow threat actors to perform unauthorized remote execution, coordinate massive distributed attacks, exfiltrate private assets, or download next-stage payloads.
+                            An infrastructure of compromised internet-facing hosts (known as bots or zombies) infected with malware that silently check in with a centralized or peer-to-peer Command and Control (C2) server. This communication is executed via highly uniform, automated connection loops (known as beacons) designed to bypass perimeter defenses by masquerading as standard web traffic (HTTP/HTTPS on ports 80/443). Once established, these beacons allow threat actors to perform unauthorized remote execution, coordinate massive distributed attacks, exfiltrate private assets, or download next-stage payloads.
                         </p>
                     </div>
                     <div style="background:rgba(64,197,113,0.02);border:1px solid rgba(64,197,113,0.06);border-radius:6px;padding:12px;">
-                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in HADES?</span>
+                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in ROKY?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
-                            Simulates cyclical heartbeat connections at highly uniform microsecond intervals. HADES Stage 2 monitors this strict temporal periodicity and locks down the infected host's network access.
+                            Simulates cyclical heartbeat connections at highly uniform microsecond intervals. ROKY Stage 2 monitors this strict temporal periodicity and locks down the infected host's network access.
                         </p>
                     </div>
                 </div>
@@ -111,7 +112,7 @@
                         </p>
                     </div>
                     <div style="background:rgba(64,197,113,0.02);border:1px solid rgba(64,197,113,0.06);border-radius:6px;padding:12px;">
-                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in HADES?</span>
+                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in ROKY?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
                             Generates atypical egress traffic and unprivileged shell packet shapes. Stage 3 neural networks flag the sudden shift in connection behavior, initiating dynamic micro-segmentation to quarantine the host.
                         </p>
@@ -126,12 +127,12 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.04);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span style="font-size:1.3rem;">🕸️</span>
-                        <h4 style="margin:0;font-size:1.0rem;color:#ff6b6b;font-weight:600;">Web Application Exploits (SQLi, XSS, RCE)</h4>
+                        <h4 style="margin:0;font-size:1.0rem;color:#ff3b3b;font-weight:600;">Web Application Exploits (SQLi, XSS, RCE)</h4>
                     </div>
                     <span class="severity-badge critical" style="font-size:0.65rem;padding:2px 8px;">CRITICAL</span>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-                    <div style="background:rgba(255,107,107,0.02);border:1px solid rgba(255,107,107,0.06);border-radius:6px;padding:12px;">
+                    <div style="background:rgba(255,59,59,0.02);border:1px solid rgba(255,59,59,0.06);border-radius:6px;padding:12px;">
                         <span style="font-size:0.75rem;color:#ff8787;font-weight:700;display:block;margin-bottom:4px;">🚨 What is this attack?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
                             Exploitation vectors targeting flaws in application logic, web input sanitization, and server-side configurations. Key vectors include:<br>
@@ -141,9 +142,9 @@
                         </p>
                     </div>
                     <div style="background:rgba(64,197,113,0.02);border:1px solid rgba(64,197,113,0.06);border-radius:6px;padding:12px;">
-                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in HADES?</span>
+                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in ROKY?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
-                            Submits flows containing exploit payload patterns inside URI headers. HADES deep packet inspection (DPI) scanners match these signatures, and the system terminates the active TCP connection.
+                            Submits flows containing exploit payload patterns inside URI headers. ROKY deep packet inspection (DPI) scanners match these signatures, and the system terminates the active TCP connection.
                         </p>
                     </div>
                 </div>
@@ -168,9 +169,9 @@
                         </p>
                     </div>
                     <div style="background:rgba(64,197,113,0.02);border:1px solid rgba(64,197,113,0.06);border-radius:6px;padding:12px;">
-                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in HADES?</span>
+                        <span style="font-size:0.75rem;color:#51cf66;font-weight:700;display:block;margin-bottom:4px;">🔬 What is this attack in ROKY?</span>
                         <p style="color:var(--text-secondary);font-size:0.8rem;line-height:1.45;margin:0;">
-                            Sends rapid login failure packets from a single source on SSH or FTP ingress channels. HADES monitors the uniform packet volume and instructs the firewall to block the source IP address immediately.
+                            Sends rapid login failure packets from a single source on SSH or FTP ingress channels. ROKY monitors the uniform packet volume and instructs the IPS to block the source IP address immediately.
                         </p>
                     </div>
                 </div>
@@ -180,24 +181,24 @@
     </div>
 </div>
 
-<!-- Pipeline Lifecycle: Attack Journey Through HADES -->
+<!-- Pipeline Lifecycle: Attack Journey Through ROKY -->
 <div class="chart-card" style="margin-bottom:24px;">
     <div class="chart-header">
 
         <div style="display: flex; align-items: center; gap: 10px;">
-                <h3>🔄 Attack Lifecycle — Through All HADES Stages</h3>
+                <h3>🔄 Attack Lifecycle — Through All ROKY Stages</h3>
                 <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </button>
             </div>
         <div class="chart-badge">Active Pipeline</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
     </div>
     <div style="padding:24px;">
         <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:20px;">
-            Each network flow passes through HADES' hierarchical detection pipeline. Here's exactly what happened to the synthetic <strong>{{ profile.get('label', current_result.attack_type) }}</strong> flows:
+            Each network flow passes through ROKY' hierarchical detection pipeline. Here's exactly what happened to the synthetic <strong>{{ profile.get('label', current_result.attack_type) }}</strong> flows:
         </p>
 
         <!-- Stage Pipeline Visual: Catchy Premium Flow Diagram -->
@@ -213,21 +214,21 @@
                             <span style="font-size: 0.68rem; font-weight: 700; color: #00b4d8; text-transform: uppercase; letter-spacing: 1px; background: rgba(0,180,216,0.1); padding: 4px 8px; border-radius: 30px;">Binary Stage</span>
                             <span style="font-size: 0.72rem; font-weight: 700; color: #868e96;">Filtering</span>
                         </div>
-                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: #fff;">Binary Filter</h4>
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: var(--text-primary);">Binary Filter</h4>
                         <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 16px 0;">
                             Examines incoming network traffic at the packet level to separate standard benign connections from anomalous profiles.
                         </p>
                     </div>
 
                     <!-- Flow Split Graphics -->
-                    <div style="background: rgba(0,0,0,0.15); border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.03);">
+                    <div style="background: var(--bg-secondary); border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.03);">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                            <span style="font-size: 0.72rem; color: #ff6b6b; font-weight: 600;">⚠️ Anomaly</span>
+                            <span style="font-size: 0.72rem; color: #ff3b3b; font-weight: 600;">⚠️ Anomaly</span>
                             <span style="font-size: 0.72rem; color: #51cf66; font-weight: 600;">🟢 Benign</span>
                         </div>
                         <!-- Progress Bar -->
                         <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; display: flex; overflow: hidden; margin-bottom: 8px;">
-                            <div style="width:{{ analytics.stage_breakdown.stage1_rate }}%; background: linear-gradient(90deg, #ff6b6b, #ff8787); transition: width 0.4s;"></div>
+                            <div style="width:{{ analytics.stage_breakdown.stage1_rate }}%; background: linear-gradient(90deg, #ff3b3b, #ff8787); transition: width 0.4s;"></div>
                             <div style="width:{{ 100 - analytics.stage_breakdown.stage1_rate }}%; background: linear-gradient(90deg, #51cf66, #69db7c); transition: width 0.4s;"></div>
                         </div>
                         <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-secondary); font-family: monospace;">
@@ -247,10 +248,10 @@
                     <div>
                         <!-- Header badge -->
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-                            <span style="font-size: 0.68rem; font-weight: 700; color: #ffa94d; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,169,77,0.1); padding: 4px 8px; border-radius: 30px;">Classification Stage</span>
+                            <span style="font-size: 0.68rem; font-weight: 700; color: #ff922b; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,146,43,0.1); padding: 4px 8px; border-radius: 30px;">Classification Stage</span>
                             <span style="font-size: 0.72rem; font-weight: 700; color: #51cf66; background: rgba(81,207,102,0.15); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(81,207,102,0.25);">🎯 CLASSIFIED</span>
                         </div>
-                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: #fff;">Category Classifier</h4>
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: var(--text-primary);">Category Classifier</h4>
                         <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 16px 0;">
                             Analyzes metrics across multiple features using parallel random forest classifiers to isolate general threat category.
                         </p>
@@ -258,7 +259,7 @@
 
                     <!-- Detection Verdict -->
                     <div style="background: rgba(81, 207, 102, 0.05); border: 1px solid rgba(81, 207, 102, 0.15); border-radius: 8px; padding: 10px; font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4;">
-                        <span style="font-size: 0.65rem; color: #51cf66; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">HADES Verdict</span>
+                        <span style="font-size: 0.65rem; color: #51cf66; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">ROKY Verdict</span>
                         <span>Successfully flagged simulated threat category as <strong>{{ profile.get('label', current_result.attack_type) }}</strong>.</span>
                     </div>
                 </div>
@@ -276,7 +277,7 @@
                             <span style="font-size: 0.68rem; font-weight: 700; color: #b197fc; text-transform: uppercase; letter-spacing: 1px; background: rgba(177,151,252,0.1); padding: 4px 8px; border-radius: 30px;">Fingerprint Stage</span>
                             <span style="font-size: 0.72rem; font-weight: 700; color: #51cf66; background: rgba(81,207,102,0.15); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(81,207,102,0.25);">✨ DETECTED</span>
                         </div>
-                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: #fff;">Signature Fingerprint</h4>
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: var(--text-primary);">Signature Fingerprint</h4>
                         <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 16px 0;">
                             Performs deep classification on anomalous patterns, matching flows against dynamic forensic malware signatures.
                         </p>
@@ -288,11 +289,11 @@
                         {% if analytics.specific_distribution %}
                             {% for atk, count in analytics.specific_distribution.items() %}
                                 {% if atk != 'Unclassified' %}
-                                    <span style="font-size: 0.85rem; color: #fff; font-weight: 600; font-family: monospace;">{{ atk }}</span>
+                                    <span style="font-size: 0.85rem; color: var(--text-primary); font-weight: 600; font-family: monospace;">{{ atk }}</span>
                                 {% endif %}
                             {% endfor %}
                         {% else %}
-                            <span style="font-size: 0.85rem; color: #fff; font-weight: 600; font-family: monospace;">Fingerprinted</span>
+                            <span style="font-size: 0.85rem; color: var(--text-primary); font-weight: 600; font-family: monospace;">Fingerprinted</span>
                         {% endif %}
                     </div>
                 </div>
@@ -303,6 +304,7 @@
                 </div>
 
                 <!-- NEW STAGE 4 CARD: IPS ACTIVE MITIGATION -->
+                {% if current_result.detection_rate > 80 %}
                 <div style="flex: 1; min-width: 250px; background: rgba(0, 180, 216, 0.012); border: 1px solid rgba(0, 180, 216, 0.35); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 0 15px rgba(0, 180, 216, 0.15);">
                     <div>
                         <!-- Header badge -->
@@ -310,7 +312,7 @@
                             <span style="font-size: 0.68rem; font-weight: 700; color: #00b4d8; text-transform: uppercase; letter-spacing: 1px; background: rgba(0,180,216,0.1); padding: 4px 8px; border-radius: 30px;">Prevention Stage</span>
                             <span style="font-size: 0.72rem; font-weight: 700; color: #00b4d8; background: rgba(0,180,216,0.15); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(0,180,216,0.25);">⚡ IPS SHUNNED</span>
                         </div>
-                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: #fff;">IPS Active Shunning</h4>
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: var(--text-primary);">IPS Active Shunning</h4>
                         <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 16px 0;">
                             Instructs perimeter boundary devices to sever connections, terminating handshake negotiations and dropping matching malicious packets.
                         </p>
@@ -319,27 +321,65 @@
                     <!-- Dynamic Mitigation Box -->
                     <div style="background: rgba(0, 180, 216, 0.05); border: 1px solid rgba(0, 180, 216, 0.15); border-radius: 8px; padding: 10px; text-align: center;">
                         <span style="font-size: 0.65rem; color: #00b4d8; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; letter-spacing: 0.5px;">Active Countermeasure</span>
-                        <span style="font-size: 0.82rem; color: #fff; font-weight: 600; font-family: monospace;">Firewall Rules Updated</span>
+                        <span style="font-size: 0.82rem; color: var(--text-primary); font-weight: 600; font-family: monospace;">IPS Engine Updated</span>
                     </div>
                 </div>
+                {% else %}
+                <div style="flex: 1; min-width: 250px; background: rgba(255, 59, 59, 0.012); border: 1px solid rgba(255, 59, 59, 0.35); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: 0 0 15px rgba(255, 59, 59, 0.15);">
+                    <div>
+                        <!-- Header badge -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="font-size: 0.68rem; font-weight: 700; color: #ff3b3b; text-transform: uppercase; letter-spacing: 1px; background: rgba(255,59,59,0.1); padding: 4px 8px; border-radius: 30px;">Prevention Stage</span>
+                            <span style="font-size: 0.72rem; font-weight: 700; color: #ff3b3b; background: rgba(255,59,59,0.15); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(255,59,59,0.25);">⚠️ FAILED</span>
+                        </div>
+                        <h4 style="margin: 0 0 8px 0; font-size: 1.0rem; font-weight: 600; color: var(--text-primary);">IPS Engine Bypassed</h4>
+                        <p style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 16px 0;">
+                            Confidence scores were too low to trigger perimeter boundary devices. Malicious packets were not dropped.
+                        </p>
+                    </div>
+
+                    <!-- Dynamic Mitigation Box -->
+                    <div style="background: rgba(255, 59, 59, 0.05); border: 1px solid rgba(255, 59, 59, 0.15); border-radius: 8px; padding: 10px; text-align: center;">
+                        <span style="font-size: 0.65rem; color: #ff3b3b; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; letter-spacing: 0.5px;">Active Countermeasure</span>
+                        <span style="font-size: 0.82rem; color: var(--text-primary); font-weight: 600; font-family: monospace;">No Action Taken</span>
+                    </div>
+                </div>
+                {% endif %}
 
             </div>
 
             <!-- Pipeline Verdict Banner -->
+            {% if current_result.detection_rate > 80 %}
             <div style="background: rgba(64, 197, 113, 0.03); border: 1px solid rgba(64, 197, 113, 0.1); border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; margin-top: 10px;">
                 <div style="font-size: 1.8rem;">🛡️</div>
                 <div style="flex: 1;">
-                    <div style="font-size: 0.88rem; font-weight: 600; color: #fff; margin-bottom: 2px;">
+                    <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px;">
                         Mitigation Successful: Threat Intercepted & Isolated
                     </div>
                     <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
-                        HADES <strong>Category Classifier</strong> and <strong>Signature Fingerprint</strong> successfully intercepted this attack. The <strong>IPS Active Shunning</strong> engine terminated all matching TCP handshakes and pushed dynamic blocking rules.
+                        ROKY <strong>Category Classifier</strong> and <strong>Signature Fingerprint</strong> successfully intercepted this attack. The <strong>IPS Active Shunning</strong> engine terminated all matching TCP handshakes and pushed dynamic blocking rules.
                     </p>
                 </div>
                 <div style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #51cf66; padding: 4px 10px; background: rgba(81,207,102,0.15); border-radius: 4px; border: 1px solid rgba(81,207,102,0.25);">
                     ACTIVE IPS SHUNNED
                 </div>
             </div>
+            {% else %}
+            <div style="background: rgba(255, 59, 59, 0.03); border: 1px solid rgba(255, 59, 59, 0.1); border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; margin-top: 10px;">
+                <div style="font-size: 1.8rem;">❌</div>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.88rem; font-weight: 600; color: var(--text-primary); margin-bottom: 2px;">
+                        Mitigation Failed: Threat Bypassed Defenses
+                    </div>
+                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
+                        ROKY models failed to reach the required confidence threshold. The <strong>IPS Active Shunning</strong> engine was not engaged, and malicious traffic was allowed to pass.
+                    </p>
+                </div>
+                <div style="font-family: monospace; font-size: 0.95rem; font-weight: 700; color: #ff3b3b; padding: 4px 10px; background: rgba(255,59,59,0.15); border-radius: 4px; border: 1px solid rgba(255,59,59,0.25);">
+                    BYPASSED
+                </div>
+            </div>
+            {% endif %}
 
         </div>
     </div>
@@ -355,8 +395,8 @@
             </button>
         </div>
         <div class="chart-badge severity">MITRE ATT&CK</div>
-        <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-            <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+        <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+            <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
         </div>
     </div>
     <div style="padding:20px;">
@@ -458,8 +498,8 @@
                 </button>
             </div>
         <div class="chart-badge">Test Pipeline</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
     </div>
     <div style="padding:24px;">
@@ -482,12 +522,14 @@
             </div>
             <div class="sim-controls">
                 <div class="form-group" style="flex:1;">
-                    <label>Traffic Load Profile</label>
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <input type="range" name="flow_count" min="50" max="500" value="100" class="sim-slider" id="flowSlider" oninput="let v = parseInt(this.value); let label = 'Standard Load'; if(v > 350){ label = 'Stress Load'; } else if(v > 150){ label = 'Medium Load'; } document.getElementById('flowVal').textContent=label;">
-                        <div class="sim-flow-display">
-                            <span class="sim-slider-val" id="flowVal" style="font-size: 0.8rem; font-weight: 700; color: #ffa94d;">Standard Load</span>
-                        </div>
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Traffic Load Profile</span>
+                        <span class="sim-slider-val" id="flowVal" style="font-size: 0.8rem; font-weight: 700; color: #40c571; background:rgba(64,197,113,0.1); padding:4px 10px; border-radius:12px; transition:all 0.2s;">Stealth Recon (100 flows)</span>
+                    </label>
+                    <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                        <input type="range" name="flow_count" min="50" max="500" value="100" class="sim-slider" id="flowSlider" oninput="updateLoadProfile(this.value)">
+                        <span id="flowDesc" style="font-size:0.75rem; color:var(--text-muted); transition:all 0.2s;">Low-profile execution. Tests the ML pipeline's evasion detection capabilities.</span>
+                        <div id="flowMeta" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; transition:all 0.2s;"></div>
                     </div>
                 </div>
                 <button type="submit" class="response-btn primary sim-run-btn" id="simRunBtn">
@@ -516,9 +558,9 @@
                     <td><span class="category-badge {{ sim.attack_type|lower|replace('+','') }}">{{ sim.attack_type }}</span></td>
                     <td>
                         {% if sim.detection_rate > 80 %}
-                        <span class="severity-badge success" style="background:rgba(64,197,113,0.15); color:#51cf66; font-size:0.75rem;">🛡️ Secure Shield Active</span>
+                        <span class="severity-badge success" style="background:rgba(64,197,113,0.15); color:#40c571; font-size:0.75rem;">🛡️ Mitigated Successfully</span>
                         {% else %}
-                        <span class="severity-badge warning" style="background:rgba(255,169,77,0.15); color:#ffa94d; font-size:0.75rem;">⚠️ Host Segmented</span>
+                        <span class="severity-badge danger" style="background:rgba(255,59,59,0.15); color:#ff3b3b; font-size:0.75rem;">❌ Mitigation Failed</span>
                         {% endif %}
                     </td>
                     <td><a href="{{ url_for('simulation.result', sim_id=sim.id) }}" class="action-btn">View Results</a></td>
@@ -538,6 +580,62 @@ document.getElementById('simForm').addEventListener('submit', function() {
     btn.innerHTML = '<span class="sim-spinner"></span> Running Pipeline...';
     btn.disabled = true;
 });
+
+function updateLoadProfile(v) {
+    const valObj = document.getElementById('flowVal');
+    const descObj = document.getElementById('flowDesc');
+    const metaObj = document.getElementById('flowMeta');
+    let label = '', desc = '', color = '', bg = '', tags = [];
+    
+    if (v > 350) {
+        label = `Volumetric Saturation (${v} flows)`;
+        desc = "High-noise DDoS/Stress test. Evaluates IPS bottlenecking and pipeline dropping under extreme volumetric load.";
+        color = "#ff3b3b";
+        bg = "rgba(255, 59, 59, 0.1)";
+        tags = [
+            {k: 'Evasion', v: 'None (Brute Force)'},
+            {k: 'IPS Action', v: 'Rate Limiting / Drop'},
+            {k: 'Origin', v: 'Large Botnet (500+ IPs)'},
+            {k: 'Signature', v: 'Garbage/Flooding'}
+        ];
+    } else if (v > 150) {
+        label = `Active Breach (${v} flows)`;
+        desc = "Noticeable network spikes and lateral movement. Tests categorical fallback classifiers and behavior baselining.";
+        color = "#ff922b";
+        bg = "rgba(255, 146, 43, 0.1)";
+        tags = [
+            {k: 'Evasion', v: 'Medium (Polymorphic)'},
+            {k: 'IPS Action', v: 'Heuristic Blocking'},
+            {k: 'Origin', v: 'Small Botnet (10-50 IPs)'},
+            {k: 'Signature', v: 'Cleartext Exploits'}
+        ];
+    } else {
+        label = `Stealth Recon (${v} flows)`;
+        desc = "Low-profile, slow execution. Tests the ML pipeline's deep evasion detection and anomaly thresholding capabilities.";
+        color = "#40c571";
+        bg = "rgba(64, 197, 113, 0.1)";
+        tags = [
+            {k: 'Evasion', v: 'High (Fragmented/Slow)'},
+            {k: 'IPS Action', v: 'Deep Inspection'},
+            {k: 'Origin', v: 'Targeted (Single IP)'},
+            {k: 'Signature', v: 'Obfuscated Payloads'}
+        ];
+    }
+    
+    valObj.textContent = label;
+    valObj.style.color = color;
+    valObj.style.background = bg;
+    descObj.textContent = desc;
+    
+    metaObj.innerHTML = tags.map(t => 
+        `<span style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); padding:3px 8px; border-radius:4px; font-size:0.65rem; color:var(--text-secondary);">
+            <strong style="color:${color};">${t.k}:</strong> ${t.v}
+        </span>`
+    ).join('');
+}
+
+// Call once to initialize on load
+updateLoadProfile(document.getElementById('flowSlider').value);
 
 {% if current_result and analytics %}
 // Purged charts canvas setup

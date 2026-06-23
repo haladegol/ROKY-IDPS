@@ -102,14 +102,14 @@
                         {% endif %}
                         {% if s.status in ('processing', 'pending') %}
                         <form method="POST" action="{{ url_for('analysis.cancel_session', session_id=s.id) }}" style="margin:0;">
-                            <button type="submit" class="action-btn" style="background:rgba(255,169,77,0.15);border-color:#ffa94d;color:#ffa94d;cursor:pointer;"
+                            <button type="submit" class="action-btn" style="background:rgba(255,146,43,0.15);border-color:#ff922b;color:#ff922b;cursor:pointer;"
                                 onclick="return confirm('Cancel this session?')">
                                 ⏹ Cancel
                             </button>
                         </form>
                         {% endif %}
                         <form method="POST" action="{{ url_for('analysis.delete_session', session_id=s.id) }}" style="margin:0;">
-                            <button type="submit" class="action-btn" style="background:rgba(255,107,107,0.12);border-color:#ff6b6b;color:#ff6b6b;cursor:pointer;"
+                            <button type="submit" class="action-btn" style="background:rgba(255,59,59,0.12);border-color:#ff3b3b;color:#ff3b3b;cursor:pointer;"
                                 onclick="return confirm('Permanently delete this session record?')">
                                 🗑 Delete
                             </button>
@@ -123,6 +123,49 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Upload & Analysis Progress Overlay -->
+<div id="uploadOverlay" class="upload-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(10, 20, 15, 0.85); backdrop-filter:blur(10px); z-index:9999; align-items:center; justify-content:center; flex-direction:column; transition: opacity 0.3s ease;">
+    <div class="upload-progress-card" style="background:rgba(20, 35, 30, 0.8); border:1px solid rgba(64, 138, 113, 0.3); border-radius:16px; padding:32px; width:450px; text-align:center; box-shadow:0 8px 32px rgba(0,0,0,0.5); position:relative; overflow:hidden;">
+        <!-- Top glowing light -->
+        <div style="position:absolute; top:-20px; left:50%; transform:translateX(-50%); width:120px; height:40px; background:var(--green-bright); filter:blur(25px); opacity:0.3; border-radius:50%;"></div>
+        
+        <div class="progress-spinner" style="margin-bottom:24px; display:flex; justify-content:center;">
+            <svg class="spinner" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--green-bright)" stroke-width="2" style="animation: spin 1s linear infinite;">
+                <circle cx="12" cy="12" r="10" stroke="rgba(64,138,113,0.15)"/>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <h3 id="uploadStatusText" style="color:#fff; font-size:1.4rem; margin-bottom:8px; font-weight:600;">Uploading Traffic Data...</h3>
+        <p id="uploadProgressDetail" style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:24px;">Preparing stream upload...</p>
+
+        <!-- Progress Bar Container -->
+        <div class="progress-bar-container" style="width:100%; height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden; margin-bottom:24px;">
+            <div id="uploadProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg, var(--green-bright), #34c759); border-radius:4px; transition: width 0.1s ease; box-shadow:0 0 8px var(--green-bright);"></div>
+        </div>
+
+        <!-- Pipeline Execution Steps -->
+        <div class="upload-pipeline-steps" style="display:flex; flex-direction:column; gap:12px; text-align:left; border-top:1px solid rgba(255,255,255,0.05); padding-top:20px;">
+            <div class="up-step" id="upStepUpload" style="display:flex; align-items:center; gap:12px; color:var(--text-secondary);">
+                <div class="up-indicator" id="indUpload" style="width:20px; height:20px; border-radius:50%; border:2px solid var(--green-bright); color:var(--green-bright); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">1</div>
+                <span id="txtUpload">Upload dataset files</span>
+            </div>
+            <div class="up-step" id="upStepStage1" style="display:flex; align-items:center; gap:12px; color:var(--text-secondary); opacity:0.5;">
+                <div class="up-indicator" id="indStage1" style="width:20px; height:20px; border-radius:50%; border:2px solid var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">2</div>
+                <span>ML Anomaly Detection Pipeline</span>
+            </div>
+            <div class="up-step" id="upStepIPS" style="display:flex; align-items:center; gap:12px; color:var(--text-secondary); opacity:0.5;">
+                <div class="up-indicator" id="indIPS" style="width:20px; height:20px; border-radius:50%; border:2px solid var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">3</div>
+                <span>Stateful Inspection (SPI) & DPI Rules</span>
+            </div>
+            <div class="up-step" id="upStepSaving" style="display:flex; align-items:center; gap:12px; color:var(--text-secondary); opacity:0.5;">
+                <div class="up-indicator" id="indSaving" style="width:20px; height:20px; border-radius:50%; border:2px solid var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700;">4</div>
+                <span>Persist Logs & Generate Report</span>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

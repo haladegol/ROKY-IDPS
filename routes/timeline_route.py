@@ -3,6 +3,7 @@ import random
 from flask import Blueprint, render_template, request
 from flask_login import login_required, current_user
 from sqlalchemy import func
+from utils.stats import get_category_counts
 from models.database import db, AttackLog, AnalysisSession
 from utils.stats import get_session_severity_counts
 
@@ -75,19 +76,20 @@ def index():
         grouped[d].append(e)
 
     # Stats
-    total_events = len(events)
+    total_events = query.count()
+    
+    # Authoritative severity totals from ML pipeline (fetches exactly from uploaded file)
+    severity_counts = get_session_severity_counts(current_user.id)
+    
+    days_affected = query.with_entities(func.date(AttackLog.timestamp)).group_by(func.date(AttackLog.timestamp)).count()
+    
     # Per-event severity for the filter sidebar (one count per AttackLog row)
     event_severity_counts = {}
     for e in events:
         event_severity_counts[e["severity"]] = event_severity_counts.get(e["severity"], 0) + 1
-    # Authoritative severity totals from ML pipeline (same as Live Monitor / Severity Levels card)
-    severity_counts = get_session_severity_counts(current_user.id)
 
     # Available categories for filter
-    categories = [r[0] for r in db.session.query(AttackLog.attack_category).filter(
-        AttackLog.user_id == current_user.id,
-        AttackLog.attack_category.isnot(None)
-    ).distinct().all()]
+    categories = list(get_category_counts(current_user.id).keys())
 
     # Completed sessions for selection
     sessions = (
@@ -103,6 +105,7 @@ def index():
         grouped=grouped,
         total_events=total_events,
         severity_counts=severity_counts,
+        days_affected=days_affected,
         event_severity_counts=event_severity_counts,
         categories=categories,
         sessions=sessions,

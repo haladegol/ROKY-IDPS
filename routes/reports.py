@@ -36,6 +36,20 @@ def index():
     # Get severity counts from latest session ML pipeline results (same source as Live Monitor)
     severity_counts = get_session_severity_counts(current_user.id)
 
+    # Get latest session for Per-Flow Detection Results
+    latest_session = (
+        AnalysisSession.query
+        .filter_by(user_id=current_user.id, status="completed")
+        .order_by(AnalysisSession.upload_time.desc())
+        .first()
+    )
+    latest_results = {}
+    if latest_session and latest_session.results_json:
+        try:
+            latest_results = json.loads(latest_session.results_json)
+        except Exception:
+            pass
+
     return render_template(
         "reports.html",
         sessions=pagination,
@@ -45,4 +59,6 @@ def index():
         completed=completed,
         failed=failed,
         severity_counts=severity_counts,
+        latest_session=latest_session,
+        latest_results=latest_results,
     )

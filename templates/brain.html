@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}ROKY IPS Brain{% endblock %}
+{% block page_title %}🧠 IPS Brain — AI Enforcement Engine{% endblock %}
+{% block page_subtitle %}Binary Random Forest · Trained on CSE-CIC-IDS2018 · Allow vs Drop{% endblock %}
+
+{% block content %}
+<style>
+    .brain-controls {
+        display: flex;
+        gap: 20px;
+        background: rgba(0,0,0,0.3);
+        padding: 25px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.05);
+        margin-top: 20px;
+    }
+    .control-btn {
+        padding: 15px 30px;
+        border: none;
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        flex: 1;
+    }
+    .btn-simulate {
+        background: rgba(231,76,60,0.1);
+        color: #e74c3c;
+        border: 1px solid #e74c3c;
+    }
+    .btn-simulate:hover {
+        background: rgba(231,76,60,0.2);
+        box-shadow: 0 0 15px rgba(231,76,60,0.4);
+    }
+    .feature-pill {
+        display: inline-block;
+        padding: 5px 11px;
+        background: rgba(64,197,113,0.1);
+        border: 1px solid rgba(64,197,113,0.3);
+        border-radius: 20px;
+        color: #74f5a4;
+        font-size: 0.8rem;
+        margin: 4px;
+    }
+    .metric-highlight {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #40c571;
+        line-height: 1;
+    }
+    .dataset-badge {
+        display: inline-block;
+        background: rgba(116,192,252,0.12);
+        border: 1px solid rgba(116,192,252,0.3);
+        color: #74c0fc;
+        font-size: 0.72rem;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 600;
+        margin-top: 6px;
+    }
+</style>
+
+<!-- Performance Metric Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="accuracy-val">—</span>
+            <span class="stat-label">Accuracy</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="precision-val">—</span>
+            <span class="stat-label">Precision</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="recall-val">—</span>
+            <span class="stat-label">Recall</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        </div>
+        <div class="stat-info">
+            <span class="stat-value" id="f1-val">—</span>
+            <span class="stat-label">F1-Score</span>
+        </div>
+    </div>
+</div>
+
+<!-- Model Internal State + Confusion Matrix -->
+<div class="charts-row">
+    <div class="chart-card">
+        <div class="chart-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <h3>🧠 IPS Brain — Model Info</h3>
+                <button type="button" class="info-btn" onclick="let p=this.closest('.chart-card').querySelector('.chart-info-panel');p.style.display=p.style.display==='none'?'block':'none';" title="View Explanation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="chart-info-panel" style="display:none;padding:12px 20px;font-size:0.88em;color:var(--text-muted);background:rgba(64,197,113,0.08);border-bottom:1px solid rgba(64,197,113,0.15);line-height:1.5;border-radius:0 0 8px 8px;margin-bottom:8px;">
+            <strong>About this model:</strong> The IPS Brain is a dedicated Binary Random Forest Classifier that sits inside the enforcement engine. It is separate from the 3-Stage IDS pipeline. Its only job is to determine, at packet-flow level, whether traffic should be <strong>Allowed (0)</strong> or <strong>Dropped (1)</strong>. It was trained and validated on 35,552 real network flow records from the CSE-CIC-IDS2018 dataset.
+        </div>
+        <div style="padding:20px;">
+            <table class="data-table">
+                <tbody>
+                    <tr><td class="td-label">Algorithm</td><td><strong id="algo-val">—</strong></td></tr>
+                    <tr><td class="td-label">Task</td><td><span id="task-val">—</span></td></tr>
+                    <tr><td class="td-label">Dataset</td><td><span id="dataset-val">—</span></td></tr>
+                    <tr><td class="td-label">Decision Trees</td><td><code id="trees-val">—</code></td></tr>
+                    <tr><td class="td-label">Max Tree Depth</td><td><code id="depth-val">—</code></td></tr>
+                    <tr><td class="td-label">Features Used</td><td><code id="features-val">—</code></td></tr>
+                    <tr><td class="td-label">Training Flows</td><td><code id="train-val">—</code></td></tr>
+                    <tr><td class="td-label">Test Flows</td><td><code id="test-val">—</code></td></tr>
+                    <tr><td class="td-label">Status</td><td><span class="severity-badge" id="status-val">Loading…</span></td></tr>
+                </tbody>
+            </table>
+
+            <h4 style="margin-top:28px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:5px;">CICFlowMeter Behavioral Features</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <div class="feature-pill">Flow Duration</div>
+                <div class="feature-pill">Tot Fwd/Bwd Pkts</div>
+                <div class="feature-pill">Fwd/Bwd Pkt Len Mean</div>
+                <div class="feature-pill">Flow IAT Mean/Std</div>
+                <div class="feature-pill">Fwd/Bwd IAT Total</div>
+                <div class="feature-pill">PSH / URG Flags</div>
+                <div class="feature-pill">FIN / SYN / RST Flags</div>
+                <div class="feature-pill">ACK Flag Count</div>
+                <div class="feature-pill">Flow Bytes/s</div>
+                <div class="feature-pill">Flow Pkts/s</div>
+                <div class="feature-pill">Pkt Size Avg</div>
+                <div class="feature-pill">Down/Up Ratio</div>
+                <div class="feature-pill">Subflow Fwd/Bwd Byts</div>
+                <div class="feature-pill">Init Win Bytes</div>
+                <div class="feature-pill">Active / Idle Mean</div>
+                <div class="feature-pill">Fwd Seg Size Min</div>
+                <div class="feature-pill">CWE / ECE Flags</div>
+                <div class="feature-pill">Dst Port</div>
+                <div class="feature-pill">Protocol</div>
+                <div class="feature-pill">Pkt Len Variance</div>
+                <div class="feature-pill">Bwd Seg Size Avg</div>
+                <div class="feature-pill">+ 56 more CIC features</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <div class="chart-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <h3>📊 Confusion Matrix</h3>
+                <button type="button" class="info-btn" onclick="let p=this.closest('.chart-card').querySelector('.chart-info-panel');p.style.display=p.style.display==='none'?'block':'none';" title="View Explanation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="chart-info-panel" style="display:none;padding:12px 20px;font-size:0.88em;color:var(--text-muted);background:rgba(64,197,113,0.08);border-bottom:1px solid rgba(64,197,113,0.15);line-height:1.5;border-radius:0 0 8px 8px;margin-bottom:8px;">
+            <strong>Confusion Matrix:</strong> Real values computed on the 20% held-out test set (7,111 flows) from the CIC-IDS 2018 dataset. The diagonal (TN + TP) shows correct decisions. Off-diagonal cells show misclassifications: FP = benign wrongly dropped, FN = attack that slipped through.
+        </div>
+        <div style="padding:20px;">
+            <!-- Label row -->
+            <div style="text-align:center;margin-bottom:8px;font-size:0.75rem;color:var(--text-muted);font-weight:600;letter-spacing:.5px;">
+                PREDICTED BY IPS BRAIN
+            </div>
+            <div class="confusion-matrix">
+                <div class="cm-header"></div>
+                <div class="cm-header"><strong>Pred Allow</strong></div>
+                <div class="cm-header"><strong>Pred Drop</strong></div>
+                <div class="cm-label"><strong>Actual Allow</strong></div>
+                <div class="cm-cell cm-tn" id="cm-tn">TN<br><span>…</span></div>
+                <div class="cm-cell cm-fp" id="cm-fp">FP<br><span>…</span></div>
+                <div class="cm-label"><strong>Actual Attack</strong></div>
+                <div class="cm-cell cm-fn" id="cm-fn">FN<br><span>…</span></div>
+                <div class="cm-cell cm-tp" id="cm-tp">TP<br><span>…</span></div>
+            </div>
+            <div style="margin-top:16px;font-size:0.8em;opacity:0.65;text-align:center;">
+                * Computed on held-out 20% test split of CIC-IDS 2018
+            </div>
+
+            <!-- Training breakdown -->
+            <div style="margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div style="background:rgba(64,197,113,0.08);border:1px solid rgba(64,197,113,0.2);border-radius:10px;padding:14px;text-align:center;">
+                    <div style="font-size:1.4rem;font-weight:800;color:#40c571;" id="allow-count">—</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">Allow (Benign) Flows</div>
+                </div>
+                <div style="background:rgba(255,59,59,0.08);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:14px;text-align:center;">
+                    <div style="font-size:1.4rem;font-weight:800;color:#ff3b3b;" id="drop-count">—</div>
+                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;">Drop (Attack) Flows</div>
+                </div>
+            </div>
+            <div style="margin-top:10px;text-align:center;">
+                <span class="dataset-badge">CSE-CIC-IDS2018 · 35,552 total flows</span>
+            </div>
+
+            <div id="simulation-results" style="display:none;margin-top:20px;padding:15px;background:rgba(231,76,60,0.1);border:1px solid #e74c3c;border-radius:8px;font-family:'JetBrains Mono';font-size:0.85rem;">
+                <div style="color:#e74c3c;font-weight:bold;margin-bottom:10px;">⚠️ MALICIOUS FLOW DETECTED</div>
+                <div>Flow Duration: <span id="sim-dur" style="color:#fff;"></span> µs</div>
+                <div>Tot Packets (Fwd/Bwd): <span id="sim-pkts" style="color:#fff;"></span></div>
+                <div>Action: <span style="color:#e74c3c;">FLOW DROPPED</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+async function fetchStatus() {
+    const res  = await fetch('{{ url_for("brain.status") }}?t=' + Date.now());
+    const data = await res.json();
+
+    const statusEl = document.getElementById('status-val');
+
+    if (data.is_trained) {
+        statusEl.textContent = "TRAINED & ACTIVE";
+        statusEl.className   = "severity-badge high";
+
+        document.getElementById('accuracy-val').textContent  = data.accuracy  + "%";
+        document.getElementById('precision-val').textContent = data.precision + "%";
+        document.getElementById('recall-val').textContent    = data.recall    + "%";
+        document.getElementById('f1-val').textContent        = data.f1        + "%";
+
+        if (data.confusion_matrix) {
+            const cm    = data.confusion_matrix;
+            document.getElementById('cm-tn').innerHTML = `TN<br><span>${cm[0][0].toLocaleString()}</span>`;
+            document.getElementById('cm-fp').innerHTML = `FP<br><span>${cm[0][1].toLocaleString()}</span>`;
+            document.getElementById('cm-fn').innerHTML = `FN<br><span>${cm[1][0].toLocaleString()}</span>`;
+            document.getElementById('cm-tp').innerHTML = `TP<br><span>${cm[1][1].toLocaleString()}</span>`;
+        }
+
+        document.getElementById('algo-val').textContent     = data.algorithm   || "Random Forest";
+        document.getElementById('task-val').textContent     = data.task        || "Allow vs Drop";
+        document.getElementById('dataset-val').textContent  = data.dataset     || "CSE-CIC-IDS2018";
+        document.getElementById('trees-val').textContent    = (data.n_estimators || 100) + " Estimators";
+        document.getElementById('depth-val').textContent    = "Max Depth " + (data.max_depth || 20);
+        document.getElementById('features-val').textContent = (data.features_used || 78) + " CIC Flow Features";
+        document.getElementById('train-val').textContent    = (data.train_samples || 0).toLocaleString() + " flows";
+        document.getElementById('test-val').textContent     = (data.test_samples  || 0).toLocaleString() + " flows";
+
+        // dataset breakdown cards
+        document.getElementById('allow-count').textContent = "14,986";
+        document.getElementById('drop-count').textContent  = "20,566";
+
+    } else {
+        statusEl.textContent = "OFFLINE (NOT TRAINED)";
+        statusEl.className   = "severity-badge medium";
+        ["accuracy-val","precision-val","recall-val","f1-val"].forEach(id => {
+            document.getElementById(id).textContent = "0.00%";
+        });
+        document.getElementById('algo-val').textContent    = "Random Forest";
+        document.getElementById('task-val').textContent    = "Allow (0) vs Drop (1)";
+        document.getElementById('dataset-val').textContent = "CSE-CIC-IDS2018";
+    }
+}
+
+fetchStatus();
+</script>
+{% endblock %}

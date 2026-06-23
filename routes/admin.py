@@ -12,7 +12,7 @@ from models.ml.stage3_specific import Stage3SpecificClassifiers
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
-from routes.auth import hades_root_required
+from routes.auth import roky_root_required
 
 
 # ─── Helper: get latest analysis data ───
@@ -58,13 +58,12 @@ def _get_analysis_stats():
 
 
 def _get_category_stats():
-    """Get per-category attack counts."""
-    results = db.session.query(
-        AttackLog.attack_category,
-        func.count(AttackLog.id).label("count"),
-    ).filter(AttackLog.attack_category.isnot(None))\
-     .group_by(AttackLog.attack_category).all()
-    return {r.attack_category: r.count for r in results}
+    """Get per-category attack counts synced globally."""
+    from utils.stats import get_category_counts
+    from flask_login import current_user
+    if current_user and current_user.is_authenticated:
+        return get_category_counts(current_user.id)
+    return {k: 0 for k in ["DOS+DDOS", "BOTNET", "INFILTRATION", "WEB_ATTACKS", "BRUTE_FORCE"]}
 
 
 def _get_specific_stats():
@@ -102,7 +101,7 @@ def _get_recent_logs(n=20):
 
 # ─── Stage 1: Binary Classifier Page ───
 @admin_bp.route("/stage1")
-@hades_root_required
+@roky_root_required
 def stage1():
     stats = _get_analysis_stats()
     s = stats["latest_summary"]
@@ -112,25 +111,35 @@ def stage1():
     info = clf.get_model_info()
     metrics = clf.get_performance_metrics()
 
+    from core.ai_instance import roky_ai
+    cm = getattr(roky_ai, 'confusion_matrix', [[0,0],[0,0]])
+    total_flows = cm[0][0] + cm[0][1] + cm[1][0] + cm[1][1] or 1
+    
     model_data = {
         "name": info["name"],
         "type": info["type"],
         "task": info["task"],
         "params": info["params"],
-        "metrics": metrics,
-        "is_trained": info["is_trained"],
+        "metrics": {
+            "accuracy": round(getattr(roky_ai, 'accuracy', 0.0), 2),
+            "precision": round(getattr(roky_ai, 'precision', 0.0), 2),
+            "recall": round(getattr(roky_ai, 'recall', 0.0), 2),
+            "f1_score": round(getattr(roky_ai, 'f1', 0.0), 2),
+            "confusion_matrix": {
+                "TN": cm[0][0],
+                "FP": cm[0][1],
+                "FN": cm[1][0],
+                "TP": cm[1][1],
+                "total": total_flows
+            }
+        },
+        "is_trained": roky_ai.is_trained,
         "analysis": {
             "total": s.get("total_flows", 0),
             "normal": s.get("normal_count", 0),
             "anomaly": s.get("anomaly_count", 0),
             "normal_pct": s.get("normal_percentage", 0),
             "anomaly_pct": s.get("anomaly_percentage", 0),
-        },
-        "confusion_matrix": {
-            "TP": s.get("anomaly_count", 0),
-            "TN": s.get("normal_count", 0),
-            "FP": int(s.get("normal_count", 0) * 0.015), # Simulated based on FP rate
-            "FN": int(s.get("anomaly_count", 0) * 0.012), # Simulated based on FN rate
         }
     }
     
@@ -140,7 +149,7 @@ def stage1():
 
 # ─── Stage 2: Category Classifiers Page ───
 @admin_bp.route("/stage2")
-@hades_root_required
+@roky_root_required
 def stage2():
     stats = _get_analysis_stats()
     s = stats["latest_summary"]
@@ -196,7 +205,7 @@ def stage2():
 
 # ─── Stage 3: Specific Attack Classifiers Page ───
 @admin_bp.route("/stage3")
-@hades_root_required
+@roky_root_required
 def stage3():
     stats = _get_analysis_stats()
     s = stats["latest_summary"]
@@ -241,7 +250,7 @@ def stage3():
 
 
 @admin_bp.route("/seed")
-@hades_root_required
+@roky_root_required
 def seed():
     """Seed the database with mock analysis data for demonstration."""
     import random

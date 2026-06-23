@@ -1,7 +1,7 @@
 import pandas as pd, time
-from models.ml.pipeline import HADESPipeline
+from models.ml.pipeline import ROKYPipeline
 
-pipe = HADESPipeline()
+pipe = ROKYPipeline()
 df = pd.read_csv('uploads/3_20260430_005735_Batch_Dataset_10_files.csv', low_memory=False)
 print(f'Loaded {len(df)} rows')
 t0 = time.time()

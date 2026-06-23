@@ -155,6 +155,16 @@ class IPSEngine:
         self._last_cache_refresh = None
         self._spi                = ConnectionTracker()
         self._rate_limiter       = RateLimiter()
+        self._alerted_ips        = set()
+        
+        # Load the dedicated IPS AI Model (Binary Fast-Path Drop)
+        from models.ml.ips_binary import IPSBinaryClassifier
+        from flask import current_app
+        try:
+            models_dir = current_app.config.get("TRAINED_MODELS_FOLDER", "trained_models")
+            self._ai_model = IPSBinaryClassifier(models_dir)
+        except RuntimeError: # If running outside flask context
+            self._ai_model = IPSBinaryClassifier("trained_models")
 
         # Reputation list (supplemented at runtime from BlockedIP table)
         self.reputation_list = {
@@ -282,7 +292,9 @@ class IPSEngine:
                 not self._last_cache_refresh or
                 (now - self._last_cache_refresh).total_seconds() > 300):
             try:
-                raw_sigs = Signature.query.filter_by(is_active=True).all()
+                # Cap at 500 active signatures to prevent catastrophic CPU lockups
+                # when scaling to 5 million+ signatures in Python.
+                raw_sigs = Signature.query.filter_by(is_active=True).limit(500).all()
                 self._sig_cache = []
                 for s in raw_sigs:
                     try:
@@ -417,7 +429,7 @@ class IPSEngine:
     # ─────────────────────────────────────────────────────────────────────────
     # STEP 4: VERDICT + ACTION DISPATCH
     # ─────────────────────────────────────────────────────────────────────────
-    def inspect(self, raw_flow: dict, ips_enabled: bool = True, auto_block_critical: bool = True) -> dict:
+    def inspect(self, raw_flow: dict, ips_enabled: bool = True, auto_block_critical: bool = True, ai_pred: int = 0) -> dict:
         """
         Full 4-step inspection pipeline.  Call this for every anomalous flow.
         Returns an InspectionResult dict:
@@ -494,14 +506,25 @@ class IPSEngine:
                     result["reason"]  = first
             # Still continue to signature match for logging completeness
 
-        # 3d. Signature matching (DPI — payload + feature pattern)
-        sig_matches = self.check_signatures(normalised)
-        # Filter action_type based on tier if in Hybrid mode
-        if auto_block_critical:
-            for sig_m in sig_matches:
-                if sig_m["severity"].lower() != "critical":
-                    sig_m["action_type"] = VERDICT_ALERT
-        
+        # 3d. IPS AI Binary Fast-Path Drop (Machine Learning override)
+        # Uses the precomputed vectorized ai_pred instead of running DataFrame construction sequentially
+        if result["verdict"] in (VERDICT_ALLOW, VERDICT_ALERT) and ai_pred == 1:
+            result["verdict"] = VERDICT_DROP if auto_block_critical else VERDICT_ALERT
+            action_txt = self._action_drop(src_ip, "IPS AI Fast-Path Drop", dst_ip) if auto_block_critical else f"LOGGED — IPS AI Anomaly from {src_ip}"
+            result["action"] = action_txt
+            result["reason"] = "IPS AI Binary Override: Threat Detected"
+
+        # 3e. Signature matching (DPI — payload + feature pattern)
+        # PERFORMANCE TWEAK: Skip regex scanning if flow is already dropped by SPI/AI
+        sig_matches = []
+        if result["verdict"] == VERDICT_ALLOW:
+            sig_matches = self.check_signatures(normalised)
+            # Filter action_type based on tier if in Hybrid mode
+            if auto_block_critical:
+                for sig_m in sig_matches:
+                    if sig_m["severity"].lower() != "critical":
+                        sig_m["action_type"] = VERDICT_ALERT
+            
         result["sig_matches"] = sig_matches
 
         if sig_matches:
@@ -586,20 +609,40 @@ class IPSEngine:
         if not src_ip or src_ip in ("0.0.0.0", "Unknown"):
             return
         try:
-            from models.database import db, BlockedIP, SystemLog
-            if not BlockedIP.query.filter_by(ip_address=src_ip, is_active=True).first():
-                db.session.add(BlockedIP(
-                    ip_address=src_ip,
-                    reason=f"[{action_type}] {reason}",
-                    blocked_by=1,
-                    is_active=True,
-                ))
+            from models.database import db, BlockedIP, SystemLog, AlertConfig
+            from datetime import datetime
+            from utils.email_alert import send_watchdog_alert
+            from utils.email_templates import build_email_html
+            
+            is_new_block = False
+            if src_ip not in self._alerted_ips:
+                if not BlockedIP.query.filter_by(ip_address=src_ip, is_active=True).first():
+                    db.session.add(BlockedIP(
+                        ip_address=src_ip,
+                        reason=f"[{action_type}] {reason}",
+                        blocked_by=1,
+                        is_active=True,
+                    ))
+                    is_new_block = True
+                    self._alerted_ips.add(src_ip)
+                
             db.session.add(SystemLog(
                 level="CRITICAL",
                 event=f"IPS {action_type}",
                 details=f"{src_ip} → {dst_ip} | {reason}",
             ))
             db.session.commit()
+            
+            if is_new_block:
+                config = AlertConfig.query.first()
+                if config and config.email_notifications:
+                    subject = getattr(config, 'ip_block_email_subject', '[ROKY-IDPS] Critical: IP Address Blocked')
+                    if not subject: subject = '[ROKY-IDPS] Critical: IP Address Blocked'
+                    from utils.email_templates import INTRUSION_TEMPLATE
+                    timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+                    body_text = INTRUSION_TEMPLATE.replace("{alert_header_block}", "{alert_header_block}").replace("{timestamp}", timestamp).replace("{src_ip}", src_ip).replace("{dst_ip}", dst_ip).replace("{signature_name}", reason)
+                    html_body = build_email_html(body_text, config=config, alert_type="intrusion")
+                    send_watchdog_alert(subject, html_body, is_html=True, logo_filename=getattr(config, 'email_logo', 'roky_avatar.png'))
         except Exception as e:
             print(f"[IPS] Persist error: {e}")
 

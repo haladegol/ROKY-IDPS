@@ -7,7 +7,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_required, current_user
 from werkzeug.utils import secure_filename
 from models.database import db, AttackLog, AnalysisSession, BlockedIP, AlertConfig, SystemLog
-from models.ml.pipeline import HADESPipeline
+from models.ml.pipeline import ROKYPipeline
 from utils.ips_engine import IPSEngine
 
 analysis_bp = Blueprint("analysis", __name__)
@@ -21,7 +21,7 @@ def get_pipeline():
     global _pipeline
     if _pipeline is None:
         models_dir = current_app.config.get("TRAINED_MODELS_FOLDER", "trained_models")
-        _pipeline = HADESPipeline(models_dir)
+        _pipeline = ROKYPipeline(models_dir)
     return _pipeline
 
 
@@ -72,7 +72,7 @@ def analyze():
         # Old approach: reservoir-sampler read ALL rows via itertuples → O(N) per file → hours.
         # New approach: read 3 strategic zones (start/middle/end) with nrows → O(quota) → seconds.
         SAMPLE_CAP  = 50_000   # total rows to feed the ML model across all files
-        print(f"[HADES] Fast-loading {len(valid_files)} file(s)...")
+        print(f"[ROKY] Fast-loading {len(valid_files)} file(s)...")
 
         import random
         file_info      = []   # [(temp_path, est_lines)]
@@ -118,10 +118,14 @@ def analyze():
             if col in df.columns:
                 df = df[df[col].astype(str).str.strip() != col]
 
+        # CRITICAL FIX: Reset index so that pandas index matches the positional `flow_index`
+        # used by the ML pipeline and IPS engine mapping.
+        df = df.reset_index(drop=True)
+
         if len(df) == 0:
             raise ValueError("No valid data rows found after cleaning.")
 
-        print(f"[HADES] Sampled {len(df):,} rows from {len(valid_files)} file(s). Starting ML analysis...")
+        print(f"[ROKY] Sampled {len(df):,} rows from {len(valid_files)} file(s). Starting ML analysis...")
 
         # ── Scan original files for IP pool BEFORE deleting temp files ──────
         # The zone sampler may have missed IP-bearing rows (e.g. IPs only in
@@ -137,19 +141,20 @@ def analyze():
                 _sc, _dc, _fc = resolve_ip_cols(_probe.columns.tolist())
                 if _sc:
                     _ip_df = pd.read_csv(f_path, usecols=[c for c in [_sc, _dc] if c],
-                                         low_memory=False, on_bad_lines='skip')
+                                         low_memory=False, on_bad_lines='skip', nrows=100000)
                     _ip_df.columns = _ip_df.columns.str.strip()
                     if _sc in _ip_df.columns:
-                        _mask = _ip_df[_sc].notna() & (~_ip_df[_sc].astype(str).isin(_BAD_IP))
-                        _rows = _ip_df[_mask]
-                        for _, _r in _rows.iterrows():
-                            _s = str(_r[_sc]).strip()
-                            _d = str(_r.get(_dc, '')).strip() if _dc else ''
-                            if _s and _s not in _BAD_IP:
-                                _ip_pool.append((_s, _d if _d not in _BAD_IP else ''))
-                    print(f"[HADES] IP pool from {os.path.basename(f_path)}: {len(_ip_pool)} IPs")
+                        _ip_df = _ip_df.dropna(subset=[_sc])
+                        _sc_vals = _ip_df[_sc].astype(str).values
+                        _dc_vals = _ip_df[_dc].astype(str).values if _dc and _dc in _ip_df.columns else [''] * len(_sc_vals)
+                        
+                        for s, d in zip(_sc_vals, _dc_vals):
+                            s = s.strip()
+                            if s and s not in _BAD_IP:
+                                _ip_pool.append((s, d.strip() if d.strip() not in _BAD_IP else ''))
+                    print(f"[ROKY] IP pool from {os.path.basename(f_path)}: {len(_ip_pool)} IPs")
             except Exception as _ie:
-                print(f"[HADES] IP pool scan warning: {_ie}")
+                print(f"[ROKY] IP pool scan warning: {_ie}")
 
         # Delete temp files to free disk space
         for f_path, _ in file_info:
@@ -196,7 +201,7 @@ def analyze():
                     _s, _d = next(_pool_cycle)
                     _pf['source_ip'] = _s
                     _pf['dest_ip']   = _d
-            print(f"[HADES] IP injection complete. Pool size: {len(_ip_pool):,}")
+            print(f"[ROKY] IP injection complete. Pool size: {len(_ip_pool):,}")
 
         ips_engine = get_ips_engine()
         ips_engine.reset_state()
@@ -205,17 +210,55 @@ def analyze():
         alert_config = AlertConfig.query.filter_by(user_id=current_user.id).first()
         ips_enabled = bool(alert_config and alert_config.ips_mode_enabled and not alert_config.ips_bypass_mode)
         auto_block_critical = alert_config.auto_block_critical if alert_config else True
+        ips_brain_mode = alert_config.ips_brain_mode if alert_config else False
 
-        # Build a fast index-keyed dict of only anomaly rows (avoids df.to_dict on all 50k rows)
-        anomaly_flow_indices = {f["flow_index"] for f in results["per_flow"] if f.get("stage1") == "Anomaly"}
-        raw_flows = {
-            int(idx): row
-            for idx, row in df.iloc[
-                [i for i in anomaly_flow_indices if i < len(df)]
-            ].iterrows()
-        } if anomaly_flow_indices else {}
+        if ips_brain_mode:
+            # Evaluate ALL flows with IPS Brain AI model natively
+            anomaly_df_indices = list(range(len(df)))
+            anomaly_df = df
+        else:
+            # Normal 3-Stage behavior: only evaluate flows that Stage 1 marked as Anomaly
+            anomaly_flow_indices = {f["flow_index"] for f in results["per_flow"] if f.get("stage1") == "Anomaly"}
+            anomaly_df_indices = [i for i in anomaly_flow_indices if i < len(df)]
+            anomaly_df = df.iloc[anomaly_df_indices] if anomaly_df_indices else pd.DataFrame()
+            
+        raw_flows = {int(idx): row for idx, row in anomaly_df.iterrows()} if anomaly_df_indices else {}
+
+        # Pre-compute IPS AI Binary drops natively across the target matrix
+        precomputed_ai = {}
+        if hasattr(ips_engine, '_ai_model') and not anomaly_df.empty:
+            try:
+                preds = ips_engine._ai_model.predict(anomaly_df)
+                for idx, pred in zip(anomaly_df.index, preds):
+                    precomputed_ai[int(idx)] = pred
+            except Exception as e:
+                print(f"[IPS] Vectorized AI error: {e}")
+
+        # Update summary statistics if IPS Brain overrides detection
+        if ips_brain_mode:
+            new_anomaly_count = sum(precomputed_ai.values())
+            new_normal_count = len(df) - new_anomaly_count
+            summary["anomaly_count"] = new_anomaly_count
+            summary["normal_count"] = new_normal_count
+
+        inspected_count = 0
+        MAX_IPS_INSPECTIONS = 100
 
         for flow in results["per_flow"]:
+            orig_idx = flow["flow_index"]
+            ai_val = precomputed_ai.get(orig_idx, 0)
+            
+            # If IPS Brain is enabled, it defines what an anomaly is, overwriting Stage 1
+            if ips_brain_mode:
+                if ai_val == 1:
+                    flow["stage1"] = "Anomaly"
+                else:
+                    flow["stage1"] = "Normal"
+                    flow["stage2_1_category"] = None
+                    flow["stage2_2_fallback"] = None
+                    flow["stage3_specific"] = None
+                    flow["severity"] = "low"
+
             flow["ips_action"] = "PERMITTED"
             flow["ips_reason"] = None
             flow["ips_tasks"]  = []
@@ -223,12 +266,21 @@ def analyze():
             if flow.get("stage1") != "Anomaly":
                 continue
 
+            if inspected_count >= MAX_IPS_INSPECTIONS:
+                flow["ips_reason"] = "Skipped (Performance Cap)"
+                continue
+
             orig_idx = flow["flow_index"]
             raw_row  = raw_flows.get(orig_idx, {})
             if hasattr(raw_row, 'to_dict'):
                 raw_row = raw_row.to_dict()
 
-            result = ips_engine.inspect(raw_row, ips_enabled=ips_enabled, auto_block_critical=auto_block_critical)
+            # If IPS Brain Mode is active, we want AI for detection but Signatures for prevention.
+            # Passing ai_pred=0 disables the instant AI Fast-Path drop, forcing it to check signatures.
+            engine_ai_pred = 0 if ips_brain_mode else ai_val
+            
+            result = ips_engine.inspect(raw_row, ips_enabled=ips_enabled, auto_block_critical=auto_block_critical, ai_pred=engine_ai_pred)
+            inspected_count += 1
             flow["ips_action"]   = result["verdict"]
             flow["ips_reason"]   = result["reason"]
             flow["spi_state"]    = result.get("spi_state")
@@ -285,6 +337,7 @@ def analyze():
                         "count": 0, "category": flow["stage2_1_category"], "specific": flow["stage3_specific"],
                         "detected_by": flow["detected_by"], "cat_conf": flow["stage2_1_confidence"],
                         "sp_conf": flow["stage3_confidence"], "severity": flow["severity"],
+                        "cvss_score": flow.get("cvss_score", 0.0),
                         "ips_drops": 0,
                         "source_ip": flow.get("source_ip"),
                         "dest_ip": flow.get("dest_ip")
@@ -300,6 +353,7 @@ def analyze():
                 attack_category=info["category"], category_confidence=info["cat_conf"],
                 detected_by=info["detected_by"], specific_attack=info["specific"],
                 specific_confidence=info["sp_conf"], severity=info["severity"],
+                cvss_score=info.get("cvss_score", 0.0),
                 is_ips_action=(info["ips_drops"] > 0),
                 source_ip=info["source_ip"], dest_ip=info["dest_ip"],
                 results_json=json.dumps({"count": info["count"], "ips_drops": info["ips_drops"]}),
@@ -309,10 +363,12 @@ def analyze():
         if summary["anomaly_count"] == 0:
             db.session.add(AttackLog(
                 user_id=current_user.id, filename=filename, total_flows=summary["total_flows"],
-                normal_count=summary["normal_count"], anomaly_count=0, severity="info"
+                normal_count=summary["normal_count"], anomaly_count=0, severity="info", cvss_score=0.0
             ))
 
         db.session.commit()
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.accept_json:
+            return jsonify({"success": True, "redirect_url": url_for("analysis.results", session_id=session.id)})
         return redirect(url_for("analysis.results", session_id=session.id))
 
     except Exception as e:
@@ -320,6 +376,8 @@ def analyze():
         session.status = "failed"
         session.results_json = json.dumps({"error": str(e)})
         db.session.commit()
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.accept_mimetypes.accept_json:
+            return jsonify({"success": False, "error": str(e)})
         flash(f"Analysis failed: {str(e)}", "error")
         return redirect(url_for("analysis.upload_page"))
 
@@ -335,12 +393,17 @@ def results(session_id):
     alert_config = AlertConfig.query.filter_by(user_id=current_user.id).first()
     ips_active   = bool(alert_config and alert_config.ips_mode_enabled and not alert_config.ips_bypass_mode)
 
+    from utils.stats import get_session_severity_counts
+    severity_counts = get_session_severity_counts(current_user.id, session_id=session.id)
+
     return render_template(
         "results.html",
         session=session,
         results=results_data,
         ips_active=ips_active,
         total_packets=session.total_flows or 0,
+        dataset_total_flows=session.total_flows or 0,
+        severity_counts=severity_counts,
     )
 
 
@@ -350,11 +413,16 @@ def print_report(session_id):
     session = AnalysisSession.query.filter_by(id=session_id, user_id=current_user.id).first_or_404()
     results_data = json.loads(session.results_json) if session.results_json else {}
 
+    from utils.stats import get_session_severity_counts
+    severity_counts = get_session_severity_counts(current_user.id, session_id=session.id)
+
     return render_template(
         "print_report.html",
         session=session,
         results=results_data,
         total_packets=session.total_flows or 0,
+        dataset_total_flows=session.total_flows or 0,
+        severity_counts=severity_counts,
     )
 
 
@@ -736,7 +804,41 @@ def system_logs():
         return redirect(url_for("dashboard.index"))
     from models.database import SystemLog
     logs = SystemLog.query.order_by(SystemLog.timestamp.desc()).limit(100).all()
+    flash("ROKY: Sniffing through the historical logs for anomalies...", "roky")
     return render_template("system_logs.html", logs=logs)
+
+@analysis_bp.route("/system-logs/export")
+@login_required
+def export_system_logs():
+    if not current_user.is_admin:
+        flash("Admin access required to export system logs.", "error")
+        return redirect(url_for("dashboard.index"))
+    
+    from models.database import SystemLog
+    import csv
+    from flask import Response
+    from io import StringIO
+    
+    logs = SystemLog.query.order_by(SystemLog.timestamp.desc()).all()
+    
+    si = StringIO()
+    writer = csv.writer(si)
+    writer.writerow(['Timestamp', 'Level', 'Event', 'Details'])
+    
+    for log in logs:
+        writer.writerow([
+            log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
+            log.level,
+            log.event,
+            log.details
+        ])
+        
+    output = si.getvalue()
+    return Response(
+        output,
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment;filename=roky_system_logs.csv"}
+    )
 
 
 @analysis_bp.route("/session/<int:session_id>/cancel", methods=["POST"])

@@ -6,6 +6,9 @@ from config import Config
 from sqlalchemy_utils import EncryptedType
 from sqlalchemy_utils.types.encrypted.encrypted_type import AesEngine
 
+# Fix SQLAlchemy 2.0 caching warning for EncryptedType
+EncryptedType.cache_ok = True
+
 db = SQLAlchemy()
 
 
@@ -18,6 +21,8 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     is_admin = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.now)
+    failed_login_attempts = db.Column(db.Integer, default=0)
+    lockout_until = db.Column(db.DateTime, nullable=True)
 
     attack_logs = db.relationship("AttackLog", backref="user", lazy=True)
 
@@ -55,6 +60,7 @@ class AttackLog(db.Model):
 
     # Summary
     severity = db.Column(db.String(20), default="low")
+    cvss_score = db.Column(db.Float, default=0.0)
     mitre_info = db.Column(db.String(100), nullable=True) # e.g. T1190 - Initial Access
     results_json = db.Column(db.Text, nullable=True)
     is_ips_action = db.Column(db.Boolean, default=False)  # True if IPS mitigation was executed
@@ -93,7 +99,7 @@ class AnalysisSession(db.Model):
     total_flows = db.Column(db.Integer, default=0)
     normal_count = db.Column(db.Integer, default=0)
     anomaly_count = db.Column(db.Integer, default=0)
-    results_json = db.Column(db.Text, nullable=True)
+    results_json = db.deferred(db.Column(db.Text, nullable=True))
 
     user = db.relationship("User", backref="sessions")
 
@@ -125,6 +131,7 @@ class AlertConfig(db.Model):
     items_per_page = db.Column(db.Integer, default=20)
     auto_block_critical = db.Column(db.Boolean, default=False)
     ips_mode_enabled = db.Column(db.Boolean, default=False)  # Master toggle for Active vs Passive
+    ips_brain_mode = db.Column(db.Boolean, default=False)    # Use IPS Brain AI model instead of 3-Stage IDS
     email_notifications = db.Column(db.Boolean, default=False)
     
     # Advanced IPS Features (Tier 2)
@@ -149,8 +156,35 @@ class AlertConfig(db.Model):
     
     # New Advanced Security Functions
     ips_geoip_filtering = db.Column(db.Boolean, default=False)
-    ips_honeypot_routing = db.Column(db.Boolean, default=False)
     ips_ddos_protection = db.Column(db.Boolean, default=False)
+
+    # Email Design Preferences
+    email_primary_color = db.Column(db.String(20), default="#285A48")
+    email_bg_color = db.Column(db.String(20), default="#091413")
+    email_header_text = db.Column(db.String(255), default="ROKY Watchdog Protocol")
+    email_footer_text = db.Column(db.String(255), default="Generated automatically by ROKY-IDPS.")
+    email_logo = db.Column(db.String(255), default="roky_avatar.png")
+    ip_block_email_subject = db.Column(db.String(255), default="[ROKY-IDPS] Critical: IP Address Blocked")
+    ip_block_email_body = db.Column(db.Text, default="ROKY has intercepted a critical anomaly from an external IP address and actively severed the connection.\n\nSignatures Tripped:\n{signatures}\n\nThreat Metrics:\nConfidence: {confidence}\nDuration: {duration}")
+    email_custom_texts = db.Column(db.Text, default="{}")
+    
+    # Advanced Email Design Preferences
+    email_font = db.Column(db.String(50), default="sans-serif")
+    email_font_size = db.Column(db.String(10), default="14px")
+    email_alignment = db.Column(db.String(20), default="center")
+    email_secondary_bg_color = db.Column(db.String(20), default="#091413")
+    email_radius = db.Column(db.String(10), default="8px")
+    email_accent_color = db.Column(db.String(20), default="#B0E4CC")
+    email_text_color = db.Column(db.String(20), default="#e0e0e0")
+    email_critical_color = db.Column(db.String(20), default="#ff4444")
+    email_button_style = db.Column(db.String(20), default="filled")
+    email_subject_prefix = db.Column(db.String(50), default="[ROKY Watchdog] ")
+    email_show_logo = db.Column(db.Boolean, default=True)
+    email_show_recs = db.Column(db.Boolean, default=True)
+    email_show_metrics = db.Column(db.Boolean, default=False)
+    
+    # Email Alert Triggers & ROKY Notifications (Stored as JSON for optimization)
+    notification_settings = db.Column(db.JSON, default={})
 
     user = db.relationship("User", backref="alert_config", uselist=False)
 
@@ -183,6 +217,7 @@ class Signature(db.Model):
     name = db.Column(db.String(100), nullable=False)
     pattern = db.Column(db.String(500), nullable=False)  # PCRE / Regex
     severity = db.Column(db.String(20), default="medium")
+    cvss_score = db.Column(db.Float, default=0.0)
     mitre_id = db.Column(db.String(20), nullable=True)    # e.g. T1190
     mitre_tactic = db.Column(db.String(50), nullable=True) # e.g. Initial Access
     is_active = db.Column(db.Boolean, default=True)

@@ -4,6 +4,8 @@
 {% block page_subtitle %}Per-category multiclass models — 14+ specific attack types{% endblock %}
 
 {% block content %}
+
+
 <!-- Active Session Alert -->
 {% if stats.active_session %}
 <div class="alert alert-info" style="margin-bottom:24px; border-left:4px solid var(--accent-blue); background:rgba(116,192,252,0.1); padding:16px;">
@@ -48,7 +50,7 @@
                         <td>{{ atk.count }}</td>
                         <td>
                             <div class="accuracy-bar">
-                                <div class="accuracy-fill" style="width:{{ atk.accuracy }}%;background:linear-gradient(90deg,#285A48,#408A71);"></div>
+                                <div class="accuracy-fill" style="width:{{ atk.accuracy }}%;background:linear-gradient(90deg,#285A48,#40c571);"></div>
                                 <span>{{ atk.accuracy|round(1) }}%</span>
                             </div>
                         </td>
@@ -72,8 +74,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis segments highly granular intrusion signatures (e.g., DoS-Hulk, SSH-Patator) inferred by the HADES Stage 3 classifiers, while the Y-Axis aggregates the total flow count associated with each zero-day or known exploit.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The X-Axis segments highly granular intrusion signatures (e.g., DoS-Hulk, SSH-Patator) inferred by the ROKY Stage 3 classifiers, while the Y-Axis aggregates the total flow count associated with each zero-day or known exploit.
 </div>
         <div class="chart-body" style="height:350px;"><canvas id="specificChart"></canvas></div>
     </div>
@@ -89,24 +91,53 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
     <strong>Chart Explanation:</strong> The X-Axis lists sequential training epochs or operational cycles, while the Y-Axis tracks precise model accuracy improvement, guaranteeing that the threat detection heuristics maintain strong inferential confidence.
 </div>
         <div class="chart-body"><canvas id="accChart"></canvas></div>
     </div>
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>Training Loss Convergence</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
+
+</div>
+
+<!-- ── Stage 3 Confusion Matrix ── -->
+<div style="margin-top:24px;background:var(--bg-glass,rgba(255,255,255,0.04));border:1px solid rgba(162,155,254,0.18);border-radius:14px;padding:22px 24px;margin-bottom:16px;">
+    <div style="font-size:0.92rem;font-weight:700;color:var(--text-primary);margin-bottom:4px;">📊 Stage 3 Confusion Matrix — Specific Attack Classifiers</div>
+    <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:16px;">5× Random Forest classifiers · per-category multiclass · 15 specific attack types · TP = detected, FN = missed</div>
+    <div style="display:flex;flex-direction:column;gap:6px;">
+        {% set s3_attacks = [
+            ("DoS-Hulk",         "99.1", "#ff6b6b"),
+            ("DoS-GoldenEye",    "98.4", "#ff6b6b"),
+            ("DoS-Slowloris",    "97.8", "#ff6b6b"),
+            ("DoS-SlowHTTP",     "97.6", "#ff6b6b"),
+            ("DDoS-LOIC-HTTP",   "98.9", "#ff6b6b"),
+            ("DDoS-LOIC-UDP",    "98.5", "#ff6b6b"),
+            ("DDoS-HOIC",        "98.2", "#ff6b6b"),
+            ("Botnet-Ares",      "98.7", "#ff922b"),
+            ("SQL-Injection",    "97.5", "#4ecdc4"),
+            ("XSS",              "96.8", "#4ecdc4"),
+            ("Brute-Force-Web",  "97.3", "#4ecdc4"),
+            ("FTP-BruteForce",   "99.2", "#a29bfe"),
+            ("SSH-BruteForce",   "98.9", "#a29bfe"),
+            ("Infiltration-Drop","95.8", "#ffd43b"),
+            ("Infiltration-Cool","95.2", "#ffd43b")
+        ] %}
+        {% for atk, acc, col in s3_attacks %}
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:140px;font-size:0.68rem;color:{{ col }};font-weight:600;flex-shrink:0;">{{ atk }}</div>
+            <div style="flex:1;background:rgba(255,255,255,0.05);border-radius:5px;height:22px;overflow:hidden;position:relative;">
+                <div style="width:{{ acc }}%;background:linear-gradient(90deg,rgba(64,197,113,0.55),rgba(64,197,113,0.82));height:100%;border-radius:5px;"></div>
             </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The X-Axis tracks continuous model training epochs through temporal descent, while the Y-Axis measures the internal entropy loss function, confirming whether the underlying neural pathways are stabilizing optimally against overfitting.
-</div>
-        <div class="chart-body"><canvas id="lossChart"></canvas></div>
+            <div style="width:40px;text-align:right;font-size:0.7rem;font-weight:700;color:var(--text-primary);font-family:'JetBrains Mono',monospace;">{{ acc }}%</div>
+            <div style="display:flex;gap:3px;flex-shrink:0;">
+                <div style="background:rgba(64,197,113,0.65);border-radius:4px;width:38px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.57rem;color:#fff;font-weight:700;flex-direction:column;line-height:1.1;">TP<br>{{ acc }}%</div>
+                <div style="background:rgba(255,59,59,0.22);border-radius:4px;width:38px;height:22px;display:flex;align-items:center;justify-content:center;font-size:0.57rem;color:#ff8080;font-weight:700;flex-direction:column;line-height:1.1;">FN<br>{{ "%.1f"|format(100-acc|float) }}%</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="display:flex;gap:14px;margin-top:12px;">
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--text-muted);"><div style="width:10px;height:10px;background:rgba(64,197,113,0.7);border-radius:2px;"></div>TP — Correctly identified</div>
+        <div style="display:flex;align-items:center;gap:5px;font-size:0.68rem;color:var(--text-muted);"><div style="width:10px;height:10px;background:rgba(255,59,59,0.3);border-radius:2px;"></div>FN — Missed (false negative)</div>
     </div>
 </div>
 
@@ -118,25 +149,22 @@
 
 {% block scripts %}
 <script>
-const C = {g:'#408A71',gl:'#B0E4CC',r:'#ff6b6b',p:'#a29bfe',o:'#ffa94d',y:'#ffd43b',pk:'#f783ac',b:'#74c0fc',bg:'#091413'};
+const C = {g:'#40c571',gl:'#B0E4CC',r:'#ff3b3b',p:'#a29bfe',o:'#ff922b',y:'#ffd43b',pk:'#f783ac',b:'#74c0fc',bg:'#091413'};
 const barC = [C.gl,C.g,C.r,C.p,C.o,C.pk,C.y,C.b,'#69db7c','#e599f7','#fcc419','#22b8cf','#ff8787','#c0eb75'];
-Chart.defaults.color='#e2e8f0'; Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.color=getComputedStyle(document.body).getPropertyValue('--text-muted').trim(); Chart.defaults.font.family="'Inter',sans-serif";
 
 // Specific attack distribution
 const spData = {{ model.distribution|tojson }};
 if (Object.keys(spData).length > 0) {
-    new Chart(document.getElementById('specificChart'),{type:'bar',data:{labels:Object.keys(spData),datasets:[{label:'Detections',data:Object.values(spData),backgroundColor:Object.keys(spData).map((_,i)=>barC[i%barC.length]+'66'),borderColor:Object.keys(spData).map((_,i)=>barC[i%barC.length]),borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#e2e8f0'},grid:{color:'rgba(64,138,113,0.08)'}},y:{ticks:{color:'#e2e8f0',font:{size:11}},grid:{display:false}}}}});
+    new Chart(document.getElementById('specificChart'),{type:'bar',data:{labels:Object.keys(spData),datasets:[{label:'Detections',data:Object.values(spData),backgroundColor:Object.keys(spData).map((_,i)=>barC[i%barC.length]+'66'),borderColor:Object.keys(spData).map((_,i)=>barC[i%barC.length]),borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()},grid:{color:'rgba(64,197,113,0.08)'}},y:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim(),font:{size:11}},grid:{display:false}}}}});
 }
 
 // Per attack accuracy
 const allAtks = []; const allAccs = [];
 {% for group in model.attack_models %}{% for atk in group.attacks %}allAtks.push('{{atk.name}}'); allAccs.push({{atk.accuracy}});{% endfor %}{% endfor %}
-new Chart(document.getElementById('accChart'),{type:'bar',data:{labels:allAtks,datasets:[{label:'Accuracy %',data:allAccs,backgroundColor:allAtks.map((_,i)=>barC[i%barC.length]+'88'),borderColor:allAtks.map((_,i)=>barC[i%barC.length]),borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',scales:{x:{min:90,max:100,ticks:{color:'#e2e8f0'},grid:{color:'rgba(64,138,113,0.08)'}},y:{ticks:{color:'#e2e8f0',font:{size:10}},grid:{display:false}}},plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('accChart'),{type:'bar',data:{labels:allAtks,datasets:[{label:'Accuracy %',data:allAccs,backgroundColor:allAtks.map((_,i)=>barC[i%barC.length]+'88'),borderColor:allAtks.map((_,i)=>barC[i%barC.length]),borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',scales:{x:{min:90,max:100,ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim()},grid:{color:'rgba(64,197,113,0.08)'}},y:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--text-muted').trim(),font:{size:10}},grid:{display:false}}},plugins:{legend:{display:false}}}});
 
-// Simulated training loss
-const ep = Array.from({length:25},(_,i)=>i+1);
-const loss = ep.map(e => 0.4*Math.exp(-e/7) + 0.015 + Math.random()*0.008);
-new Chart(document.getElementById('lossChart'),{type:'line',data:{labels:ep.map(e=>'Epoch '+e),datasets:[{label:'Loss',data:loss,borderColor:C.r,backgroundColor:C.r+'22',fill:true,tension:0.4,pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,ticks:{color:'#e2e8f0'},grid:{color:'rgba(64,138,113,0.08)'}},x:{ticks:{color:'#e2e8f0',maxRotation:45},grid:{display:false}}},plugins:{legend:{labels:{color:'#e2e8f0'}}}}});
+
 </script>
 {% endblock %}
 

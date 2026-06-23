@@ -68,8 +68,9 @@ class Stage2CategoryClassifiers:
             filename = f"stage2_category_{cat.lower().replace('+', '_')}.pkl"
             model_path = os.path.join(self.models_dir, filename)
             if os.path.exists(model_path):
-                self.classifiers[cat] = joblib.load(model_path)
-                self.is_trained[cat] = True
+                clf = joblib.load(model_path)
+                self.classifiers[cat] = clf
+                self.is_trained[cat] = hasattr(clf, "classes_")
             else:
                 self.classifiers[cat] = GradientBoostingClassifier(
                     n_estimators=150,
@@ -98,11 +99,11 @@ class Stage2CategoryClassifiers:
         if not all_trained:
             return self._demo_predict_batch(n)
 
-        # Vectorized: run each classifier on entire batch at once
-        X_arr = X.values if hasattr(X, 'values') else X
+        from models.ml.align import align_X_to_model
         category_scores = {}
         for cat in ATTACK_CATEGORIES:
             try:
+                X_arr = align_X_to_model(X, self.classifiers[cat])
                 proba = self.classifiers[cat].predict_proba(X_arr)
                 category_scores[cat] = proba[:, 1] if proba.shape[1] > 1 else proba[:, 0]
             except Exception:

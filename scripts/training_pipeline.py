@@ -16,7 +16,7 @@ from models.ml.stage2_multiclass import Stage2MulticlassFallback, ALL_SPECIFIC_A
 from models.ml.stage3_specific import Stage3SpecificClassifiers, LABEL_TO_SPECIFIC
 from models.ml.pipeline import FLOW_FEATURES
 
-DATA_PATH = r'c:\Users\asus\Downloads\hades2\uploads'
+DATA_PATH = r'c:\Users\asus\Downloads\roky2\uploads'
 MODELS_DIR = "trained_models"
 
 def load_dataset(sample_per_file=100000, max_total_rows=1000000):
@@ -94,7 +94,7 @@ def preprocess_data(df):
     return X, y_raw
 
 def main():
-    parser = argparse.ArgumentParser(description="HADES Training Pipeline")
+    parser = argparse.ArgumentParser(description="ROKY Training Pipeline")
     parser.add_argument("--full", action="store_true", help="Train on full dataset (might use a lot of RAM)")
     parser.add_argument("--sample", type=int, default=100000, help="Sample count per file")
     args = parser.parse_args()

@@ -38,3 +38,8 @@ logs/
 # Documents
 *.docx
 *.xlsx
+
+data/*.csv
+
+.env
+.env.txt

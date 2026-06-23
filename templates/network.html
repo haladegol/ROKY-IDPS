@@ -4,7 +4,7 @@
 <style>
     /* Premium CSS animations and states for logical mesh topology */
     .mesh-link {
-        stroke: rgba(64, 138, 113, 0.05); /* Softer base stroke for dense full-mesh */
+        stroke: rgba(64, 197, 113, 0.05); /* Softer base stroke for dense full-mesh */
         stroke-width: 0.8px;
         transition: stroke 0.3s ease, stroke-width 0.3s ease, opacity 0.3s ease;
     }
@@ -16,7 +16,7 @@
         opacity: 0.9;
     }
     .mesh-link.dimmed {
-        stroke: rgba(64, 138, 113, 0.01);
+        stroke: rgba(64, 197, 113, 0.01);
         stroke-width: 0.4px;
         opacity: 0.1;
     }
@@ -42,7 +42,7 @@
         <span>Intelligence for: <strong style="color:var(--green-bright);">{{ current_session_name }}</strong></span>
         <div class="session-selector">
             <form action="{{ url_for('network.index') }}" method="GET" id="sessionForm">
-                <select name="session_id" onchange="document.getElementById('sessionForm').submit()" style="background:rgba(9,20,19,0.9); border:1px solid var(--green-bright); color:var(--text-primary); padding:8px 16px; border-radius:8px; font-size:0.85rem; cursor:pointer; font-family:inherit; outline:none; box-shadow:0 0 15px rgba(64,138,113,0.1);">
+                <select name="session_id" onchange="document.getElementById('sessionForm').submit()" style="background: var(--bg-glass); border:1px solid var(--green-bright); color:var(--text-primary); padding:8px 16px; border-radius:8px; font-size:0.85rem; cursor:pointer; font-family:inherit; outline:none; box-shadow:0 0 15px rgba(64,197,113,0.1);">
                     {% for s in sessions %}
                     <option value="{{ s.id }}" {% if s.id == current_session_id %}selected{% endif %}>
                         {{ s.filename }} ({{ s.upload_time.strftime('%b %d, %H:%M') }})
@@ -56,8 +56,9 @@
 
 {% block content %}
 
+
 {% if not total_flows %}
-<div class="table-card" style="padding: 60px 20px; text-align: center; background: rgba(64,138,113,0.02); border: 1px dashed rgba(64,138,113,0.2);">
+<div class="table-card" style="padding: 60px 20px; text-align: center; background: rgba(64,197,113,0.02); border: 1px dashed rgba(64,197,113,0.2);">
     <div style="font-size: 3rem; margin-bottom: 20px;">🕸️</div>
     <h2 style="color: var(--text-primary); margin-bottom: 10px;">No Topology Data</h2>
     <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 24px;">Please analyze a flow dataset to reconstruct the network architecture and discover active devices.</p>
@@ -116,12 +117,12 @@
 
 <div class="charts-row">
     <!-- Network Topology Graph (SVG) -->
-    <div class="chart-card" style="flex: 2;">
+    <div class="chart-card wide">
         <div class="chart-header">
             <h3>Logical Topology — Mesh Infrastructure</h3>
             <div class="chart-badge">Distributed Analysis</div>
         </div>
-        <div class="chart-body" id="topologyContainer" style="height:450px; background:radial-gradient(circle, rgba(64,138,113,0.05) 0%, rgba(9,20,19,1) 100%); position:relative; overflow:hidden;">
+        <div class="chart-body" id="topologyContainer" style="height:450px; background:var(--bg-card); position:relative; overflow:hidden;">
             <svg id="topologySvg" width="100%" height="100%" viewBox="0 0 800 500">
                 <defs>
                     <marker id="arrow" markerWidth="10" markerHeight="10" refX="15" refY="3" orient="auto" markerUnits="strokeWidth">
@@ -132,10 +133,10 @@
                 <g id="linksGroup"></g>
                 <g id="nodesGroup"></g>
             </svg>
-            <div id="nodeInfo" style="position:absolute; bottom:15px; left:15px; background:rgba(0,0,0,0.9); border:1px solid var(--green-bright); padding:15px; border-radius:10px; font-size:0.8rem; display:none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <div id="nodeInfo" style="position:absolute; bottom:15px; left:15px; background: var(--bg-secondary); border:1px solid var(--green-bright); padding:15px; border-radius:10px; font-size:0.8rem; display:none; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
                 <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:5px;">Mesh Identity</div>
                 <div id="infoIp" style="font-weight:800; color:var(--green-bright); font-size:1.1rem; font-family:'JetBrains Mono',monospace;"></div>
-                <div id="infoType" style="color:#fff; margin-top:5px;"></div>
+                <div id="infoType" style="color: var(--text-primary); margin-top:5px;"></div>
             </div>
         </div>
     </div>
@@ -155,41 +156,41 @@
 </div>
 
     <!-- Full-Width Detailed Device Inventory -->
-    <div class="table-card" style="margin-top: 35px; width: 100%; border: 1px solid var(--green-bright); box-shadow: 0 0 30px rgba(64,138,113,0.1);">
-        <div class="card-header" style="background: #000; border-bottom: 2px solid var(--green-bright); padding: 25px;">
+    <div class="table-card" style="margin-top: 35px; width: 100%; border: 1px solid var(--green-bright); box-shadow: 0 0 30px rgba(64,197,113,0.1);">
+        <div class="card-header" style="background: var(--bg-secondary); border-bottom: 2px solid var(--green-bright); padding: 25px;">
             <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                 <div style="display: flex; align-items: center; gap: 15px;">
                     <div style="background: var(--green-bright); width: 6px; height: 24px; border-radius: 3px; box-shadow: 0 0 10px var(--green-bright);"></div>
-                    <h3 style="margin: 0; font-size: 1.4rem; letter-spacing: 1px; color: #fff; text-transform: uppercase;">Forensic Device Inventory Matrix</h3>
+                    <h3 style="margin: 0; font-size: 1.4rem; letter-spacing: 1px; color: var(--text-primary); text-transform: uppercase;">Network Forensic</h3>
                 </div>
                 <span class="badge" style="background: var(--green-bright); color: #000; font-weight: 800; padding: 6px 15px; border-radius: 5px; font-size: 0.85rem;">
                     {{ host_count|format }} TOTAL HOSTS ANALYZED
                 </span>
             </div>
         </div>
-        <div class="table-container" style="overflow-x: auto; background: #0c1a18;">
+        <div class="table-container" style="overflow-x: auto; background: var(--bg-card);">
             <table style="width: 100%; border-collapse: collapse; min-width: 1000px;">
-                <thead style="background: #000;">
+                <thead style="background: var(--bg-secondary);">
                     <tr>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">IP Address</th>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Version</th>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Forensic Role</th>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Protocols</th>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Active Ports</th>
-                        <th style="padding: 22px 25px; text-align: left; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Inferred Services</th>
-                        <th style="padding: 22px 25px; text-align: right; font-size: 1rem; color: #fff; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,138,113,0.5);">Traffic Density</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">IP Address</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Version</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Forensic Role</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Protocols</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Active Ports</th>
+                        <th style="padding: 12px 15px; text-align: left; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Inferred Services</th>
+                        <th style="padding: 12px 15px; text-align: right; font-size: 0.9rem; color: var(--text-primary); font-weight: 900; text-transform: uppercase; border-bottom: 2px solid rgba(64,197,113,0.5);">Traffic Density</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for dev in device_list %}
-                    <tr style="background: {% if loop.index0 % 2 == 0 %}#0c1a18{% else %}#0e1f1d{% endif %}; border-bottom: 1px solid rgba(64,138,113,0.2); transition: all 0.2s;">
-                        <td style="padding: 28px 25px; font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 800; color: #fff; text-shadow: 0 0 10px rgba(64,138,113,0.2);">
+                    <tr style="background: {% if loop.index0 % 2 == 0 %}var(--bg-primary){% else %}var(--bg-secondary){% endif %}; border-bottom: 1px solid rgba(64,197,113,0.2); transition: all 0.2s;">
+                        <td style="padding: 14px 15px; font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 800; color: var(--text-primary); text-shadow: 0 0 10px rgba(64,197,113,0.2);">
                             {{ dev.ip }}
                         </td>
-                        <td style="padding: 28px 25px;">
-                            <span style="padding: 6px 12px; background: #000; border: 1px solid #fff; border-radius: 4px; font-size: 0.8rem; font-weight: 900; color: #fff;">{{ dev.version }}</span>
+                        <td style="padding: 14px 15px;">
+                            <span style="padding: 6px 12px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.8rem; font-weight: 900; color: var(--text-primary);">{{ dev.version }}</span>
                         </td>
-                        <td style="padding: 28px 25px;">
+                        <td style="padding: 14px 15px;">
                             <span style="display:inline-block; padding: 10px 18px; border-radius: 4px; font-size: 0.9rem; font-weight: 900; letter-spacing: 1.5px; border: 2px solid currentColor;
                                 {% if dev.role == 'Client & Host' %}background: rgba(162, 155, 254, 0.2); color: #a29bfe;
                                 {% elif dev.role == 'Client' %}background: rgba(116, 192, 252, 0.2); color: #74c0fc;
@@ -197,24 +198,24 @@
                                 {{ dev.role|upper }}
                             </span>
                         </td>
-                        <td style="padding: 28px 25px;">
+                        <td style="padding: 14px 15px;">
                             <div style="display:flex; gap:12px; flex-wrap: wrap;">
                                 {% for p in dev.protocols.split(', ') %}
-                                <span style="font-size: 0.85rem; color: #fff; background: #000; border: 1px solid var(--green-bright); padding: 5px 12px; border-radius: 4px; font-weight: 800;">{{ p }}</span>
+                                <span style="font-size: 0.85rem; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--green-bright); padding: 5px 12px; border-radius: 4px; font-weight: 800;">{{ p }}</span>
                                 {% endfor %}
                             </div>
                         </td>
-                        <td style="padding: 28px 25px;">
-                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: #fff; font-weight: 800; background: #000; padding: 8px 15px; border-radius: 6px; border: 1px solid rgba(64,138,113,0.5);">
+                        <td style="padding: 14px 15px;">
+                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: var(--text-primary); font-weight: 800; background: var(--bg-secondary); padding: 8px 15px; border-radius: 6px; border: 1px solid rgba(64,197,113,0.5);">
                                 {{ dev.ports }}
                             </div>
                         </td>
-                        <td style="padding: 28px 25px;">
+                        <td style="padding: 14px 15px;">
                             <div style="font-size: 1.2rem; font-weight: 800; color: var(--green-bright);">
                                 {{ dev.services }}
                             </div>
                         </td>
-                        <td style="padding: 28px 25px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; color: #fff; font-weight: 900;">
+                        <td style="padding: 14px 15px; text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--text-primary); font-weight: 900;">
                             {{ "{:,}".format(dev.flows) }}
                         </td>
                     </tr>
@@ -232,10 +233,10 @@
 (function() {
     {% if total_flows %}
     const COLORS = {
-        blue: '#74c0fc', orange: '#ffa94d', red: '#ff6b6b', muted: '#4a5568',
-        green: '#408A71', purple: '#a29bfe', pink: '#f783ac', yellow: '#ffd43b'
+        blue: '#74c0fc', orange: '#ff922b', red: '#ff3b3b', muted: '#4a5568',
+        green: '#40c571', purple: '#a29bfe', pink: '#f783ac', yellow: '#ffd43b'
     };
-    Chart.defaults.color = '#e2e8f0';
+    Chart.defaults.color = getComputedStyle(document.body).getPropertyValue('--text-muted').trim();
 
     // 1. Authentically Interconnected P2P Mesh Topology Diagram
     const nodes = {{ topology_nodes|tojson }};
@@ -258,10 +259,17 @@
 
     const links = [];
 
-    // Mathematically establish a perfect Full Mesh Topology by connecting every single node to every other node in the network
+    // Create a clean, sparse mesh instead of a full O(N^2) mesh to prevent visual clutter
     for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-            links.push({ source: nodes[i], target: nodes[j] });
+        // Connect to immediate neighbors in the spiral
+        if (i + 1 < nodes.length) links.push({ source: nodes[i], target: nodes[i+1] });
+        // Connect to nodes in the adjacent spiral arm for a web-like structure
+        if (i + 8 < nodes.length) links.push({ source: nodes[i], target: nodes[i+8] });
+        
+        // Add a random distant connection occasionally to simulate organic network routing
+        if (Math.random() > 0.85) {
+            let j = Math.floor(Math.random() * nodes.length);
+            if (i !== j) links.push({ source: nodes[i], target: nodes[j] });
         }
     }
 
@@ -290,7 +298,7 @@
         circle.setAttribute("cx", node.x);
         circle.setAttribute("cy", node.y);
         circle.setAttribute("r", node.type === 'Server' ? 8.5 : 6.5);
-        circle.setAttribute("fill", node.type === 'Server' ? '#ff6b6b' : '#329af0');
+        circle.setAttribute("fill", node.type === 'Server' ? '#ff3b3b' : '#329af0');
         circle.setAttribute("stroke", "#091413");
         circle.setAttribute("stroke-width", "1.5");
         circle.setAttribute("class", "mesh-node");
@@ -306,7 +314,7 @@
         });
         circle.addEventListener('mouseleave', () => {
             circle.setAttribute("r", node.type === 'Server' ? 8.5 : 6.5);
-            circle.setAttribute("fill", node.type === 'Server' ? '#ff6b6b' : '#329af0');
+            circle.setAttribute("fill", node.type === 'Server' ? '#ff3b3b' : '#329af0');
             resetHighlight();
         });
         nodesGroup.appendChild(circle);

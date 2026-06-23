@@ -1,5 +1,5 @@
 """
-HADES Final 2 — BLAZING FAST 3-Stage Detection Pipeline
+ROKY Final 2 — BLAZING FAST 3-Stage Detection Pipeline
 
 Flow:
   Stage 1 (Binary RF) → Normal → Stop
@@ -8,8 +8,14 @@ Flow:
   Stage 2.1 detected? → Stage 3 (specific attack)
   Stage 2.1 escaped?  → Stage 2.2 already has both category AND specific attack
 """
+import os
 import numpy as np
 import pandas as pd
+from utils.constants import calculate_cvss_severity
+import warnings
+
+# Suppress sklearn warnings about feature names since we intentionally pass NumPy arrays for performance
+warnings.filterwarnings('ignore', message='X does not have valid feature names')
 
 from models.ml.stage1_binary import Stage1BinaryClassifier
 from models.ml.stage2_category import Stage2CategoryClassifiers, ATTACK_CATEGORIES
@@ -46,7 +52,7 @@ SEVERITY_MAP = {
 }
 
 
-class HADESPipeline:
+class ROKYPipeline:
     """Full 3-stage intrusion detection pipeline (BLAZING FAST)."""
 
     def __init__(self, models_dir="trained_models"):
@@ -57,8 +63,11 @@ class HADESPipeline:
         self.stage3 = Stage3SpecificClassifiers(models_dir)
 
     def preprocess(self, df):
-        """Sanitize and align features to match what the trained models expect."""
+        """Map generic PCAP/CSV columns to CIC-IDS format and extract numeric features."""
         df_clean = df.copy()
+        
+        # CRITICAL FIX: Normalize column names exactly like training pipeline
+        # CIC-IDS datasets have leading/trailing spaces and use spaces instead of underscores.
         df_clean.columns = df_clean.columns.str.strip().str.replace(' ', '_', regex=False)
         
         # Add any missing FLOW_FEATURES columns at once (vectorized, not a Python loop)
@@ -78,21 +87,6 @@ class HADESPipeline:
         X.replace([np.inf, -np.inf], np.nan, inplace=True)
         X.fillna(0, inplace=True)
         
-        # Match the exact feature layout the trained models expect.
-        if self.stage1.is_trained and hasattr(self.stage1.model, 'n_features_in_'):
-            expected_n = self.stage1.model.n_features_in_
-            if expected_n != len(FLOW_FEATURES) and hasattr(self.stage1.model, 'feature_names_in_'):
-                trained_features = list(self.stage1.model.feature_names_in_)
-                # Vectorized: build aligned array using numpy column stacking
-                X_arr = X.values
-                X_cols = list(X.columns)
-                col_idx = {c: i for i, c in enumerate(X_cols)}
-                aligned = np.zeros((len(X), len(trained_features)), dtype=np.float64)
-                for j, fname in enumerate(trained_features):
-                    if fname in col_idx:
-                        aligned[:, j] = X_arr[:, col_idx[fname]]
-                X = pd.DataFrame(aligned, columns=trained_features)
-        
         return X
 
     def analyze(self, df, total_file_rows=None):
@@ -100,7 +94,7 @@ class HADESPipeline:
         original_count = total_file_rows if total_file_rows else len(df)
 
         if len(df) > MAX_ANALYZE_ROWS:
-            print(f"[HADES] Sampling {MAX_ANALYZE_ROWS:,} from {len(df):,} flows...")
+            print(f"[ROKY] Sampling {MAX_ANALYZE_ROWS:,} from {len(df):,} flows...")
             df = df.sample(n=MAX_ANALYZE_ROWS, random_state=42)
 
         # CRITICAL: reset index on BOTH df and df_clean together so that positional
@@ -110,10 +104,10 @@ class HADESPipeline:
 
         X = self.preprocess(df)
         n = len(X)
-        print(f"[HADES] Analyzing {n:,} flows...")
+        print(f"[ROKY] Analyzing {n:,} flows...")
 
         # ═══ Stage 1: Binary Classification ═══
-        print("[HADES] Stage 1: Binary classification...")
+        print("[ROKY] Stage 1: Binary classification...")
         s1_preds = self.stage1.predict(X)
         s1_proba = self.stage1.predict_proba(X)
 
@@ -121,7 +115,7 @@ class HADESPipeline:
         normal_count = int((~anomaly_mask).sum())
         anomaly_count = int(anomaly_mask.sum())
         anomaly_indices = np.where(anomaly_mask)[0]
-        print(f"[HADES]   Normal: {normal_count:,}, Anomaly: {anomaly_count:,}")
+        print(f"[ROKY]   Normal: {normal_count:,}, Anomaly: {anomaly_count:,}")
 
         # Pre-allocate result arrays
         categories = np.empty(n, dtype=object)
@@ -130,16 +124,17 @@ class HADESPipeline:
         specifics = np.empty(n, dtype=object)
         sp_confs = np.zeros(n)
         severities = np.full(n, "info", dtype=object)
+        cvss_scores = np.zeros(n)
 
         if anomaly_count > 0:
             X_anomaly = X.iloc[anomaly_indices]
 
             # ═══ Stage 2.1: Category Detection ═══
-            print("[HADES] Stage 2.1: Category detection...")
+            print("[ROKY] Stage 2.1: Category detection...")
             cat_results = self.stage2_1.predict(X_anomaly)
 
             # ═══ Stage 2.2: Full Detection (category + specific) — Linked to Stage 1 ═══
-            print("[HADES] Stage 2.2: Full classification (linked to Stage 1)...")
+            print("[ROKY] Stage 2.2: Full classification (linked to Stage 1)...")
             fallback_results = self.stage2_2.predict(X_anomaly)
 
             # Merge results — 2.1 takes priority, 2.2 fills gaps WITH specific attacks
@@ -169,14 +164,14 @@ class HADESPipeline:
                     sp_confs[idx] = conf_22
                     detected_by[idx] = "stage2.2"
                     base_sev = SEVERITY_MAP.get(cat_22, "medium")
-                    severities[idx] = "medium" if conf_22 < 0.7 and base_sev in ("critical", "high") else base_sev
+                    cvss_scores[idx], severities[idx] = calculate_cvss_severity(base_sev, conf_22)
                     escaped_count += 1
 
-            print(f"[HADES]   2.1 detected: {detected_count:,}, 2.2 fallback: {escaped_count:,}")
+            print(f"[ROKY]   2.1 detected: {detected_count:,}, 2.2 fallback: {escaped_count:,}")
 
             # ═══ Stage 3: Specific Attack (only for 2.1-detected flows) ═══
             if detected_21_indices:
-                print("[HADES] Stage 3: Specific attack identification...")
+                print("[ROKY] Stage 3: Specific attack identification...")
                 from collections import defaultdict
                 cat_groups = defaultdict(list)
                 for idx, cat in zip(detected_21_indices, detected_21_cats):
@@ -191,10 +186,10 @@ class HADESPipeline:
                         specifics[oi] = sp_results[k][0]
                         sp_confs[oi] = sp_results[k][1]
                         base_sev = SEVERITY_MAP.get(cat, "medium")
-                        severities[oi] = "medium" if cat_confs[oi] < 0.7 and base_sev in ("critical", "high") else base_sev
+                        cvss_scores[oi], severities[oi] = calculate_cvss_severity(base_sev, cat_confs[oi])
 
         # ═══ Build Summary (numpy-vectorized counting) ═══
-        print("[HADES] Building summary...")
+        print("[ROKY] Building summary...")
         from models.ml.stage3_specific import CATEGORY_SPECIFIC_ATTACKS
         
         category_counts = {}
@@ -362,6 +357,13 @@ class HADESPipeline:
         # Primary: Anomaly Status, Secondary: Has IP forensic data
         all_indices = list(range(n))
         sorted_indices = sorted(all_indices, key=lambda idx: (s1_preds[idx], 1 if has_ip_mask[idx] else 0), reverse=True)
+        
+        # Split sorted indices to ensure 'Info' packets make it to the UI!
+        anomaly_sorted = [idx for idx in sorted_indices if s1_preds[idx] == 1]
+        normal_sorted = [idx for idx in sorted_indices if s1_preds[idx] == 0]
+        
+        # Take 400 anomalies and 100 normals. If < 400 anomalies, fill rest with normals.
+        final_ui_indices = (anomaly_sorted[:400] + normal_sorted[:500 - len(anomaly_sorted[:400])])[:500]
 
         src_port_col = _fcp("Src Port", "Source Port", "src_port", "source_port", "id.orig_p", "tcp.srcport", "udp.srcport")
         dst_port_col = _fcp("Dst Port", "Destination Port", "dst_port", "dest_port", "id.resp_p", "tcp.dstport", "udp.dstport")
@@ -429,7 +431,7 @@ class HADESPipeline:
 
         BAD_IP = {'0.0.0.0', 'nan', 'NaN', 'None', '', 'none'}
         per_flow = []
-        for i in sorted_indices[:500]:
+        for i in final_ui_indices:
             s1_label = "Normal" if s1_preds[i] == 0 else "Anomaly"
             s1_conf  = float(s1_proba[i, 0] if s1_preds[i] == 0 else s1_proba[i, 1])
 
@@ -461,6 +463,7 @@ class HADESPipeline:
                 "stage3_specific":      specifics[i],
                 "stage3_confidence":    round(float(sp_confs[i]), 4),
                 "severity":             str(severities[i]),
+                "cvss_score":           round(float(cvss_scores[i]), 1),
                 "source_ip":            out_sip,
                 "dest_ip":              out_dip,
                 "source_port":          _si(_get(sprt_arr, i, 0)),
@@ -490,5 +493,5 @@ class HADESPipeline:
             "sample_size": n,
         }
 
-        print(f"[HADES] Done! Analysis complete! ({n:,} flows processed)")
+        print(f"[ROKY] Done! Analysis complete! ({n:,} flows processed)")
         return {"summary": summary, "per_flow": per_flow}

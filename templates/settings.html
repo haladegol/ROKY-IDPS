@@ -6,238 +6,390 @@
 {% block content %}
 <div class="settings-tabs">
     <button class="settings-tab active" onclick="switchTab('general')" id="tab-general">General</button>
-    <button class="settings-tab" onclick="switchTab('ips')" id="tab-ips">🛡️ IPS Enforcement</button>
     <button class="settings-tab" onclick="switchTab('security')" id="tab-security">Security</button>
     <button class="settings-tab" onclick="switchTab('notifications')" id="tab-notifications">Notifications</button>
+    <button class="settings-tab" onclick="switchTab('email')" id="tab-email">&#x2709; Email Server</button>
+    <button class="settings-tab" onclick="switchTab('email-design')" id="tab-email-design">&#x1F3A8; Email Design</button>
 </div>
 
 <!-- General Tab -->
+
+<!-- General Tab -->
 <div class="settings-panel" id="panel-general">
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>⚙️ General Settings</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
+    <div class="chart-card" style="overflow: hidden;">
+        <div class="chart-header" style="border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.2);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h3>⚙️ General Settings & Operations</h3>
             </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
-</div>
-        <div style="padding:24px;">
-            <form method="POST" action="{{ url_for('settings.update') }}" class="response-form">
-                <input type="hidden" name="tab" value="general">
-                <div class="form-group">
-                    <label>Minimum Severity Threshold</label>
-                    <select name="severity_threshold" class="response-input">
-                        <option value="low" {{ 'selected' if config.severity_threshold == 'low' }}>Low (show all alerts)</option>
-                        <option value="medium" {{ 'selected' if config.severity_threshold == 'medium' }}>Medium</option>
-                        <option value="high" {{ 'selected' if config.severity_threshold == 'high' }}>High</option>
-                        <option value="critical" {{ 'selected' if config.severity_threshold == 'critical' }}>Critical only</option>
-                    </select>
-                    <span class="form-hint">Only alerts at or above this level will trigger notifications</span>
+        </div>
+        <div style="padding: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; background: linear-gradient(180deg, rgba(16,24,20,0.8) 0%, rgba(5,14,12,1) 100%);">
+            
+            <!-- Left Column: Dressing Up Game Stage -->
+            <div id="roky-stage" class="roky-stage {% if config.ips_brain_mode %}ips_brain-mode{% elif config.ips_mode_enabled and config.auto_block_critical %}hybrid-mode{% elif config.ips_mode_enabled %}active-mode{% else %}passive-mode{% endif %}">
+                <div class="stage-glow"></div>
+                <div class="roky-container">
+                    <img src="{{ url_for('static', filename='img/roky_dog_hybrid.png') if config.ips_brain_mode or (config.ips_mode_enabled and config.auto_block_critical) else url_for('static', filename='img/roky_dog_ips.png') if config.ips_mode_enabled else url_for('static', filename='img/roky_dog_ids.png') }}" class="roky-dog-img" id="roky-main-img" alt="ROKY Dog">
+                    
+                    <!-- Tools removed as dog physically wears them now -->
                 </div>
-                <div class="form-group">
-                    <label>Items Per Page</label>
-                    <select name="items_per_page" class="response-input">
-                        <option value="10" {{ 'selected' if config.items_per_page == 10 }}>10</option>
-                        <option value="20" {{ 'selected' if config.items_per_page == 20 }}>20</option>
-                        <option value="50" {{ 'selected' if config.items_per_page == 50 }}>50</option>
-                        <option value="100" {{ 'selected' if config.items_per_page == 100 }}>100</option>
-                    </select>
+                <div class="stage-footer" id="stage-status-text">
+                    {% if config.ips_brain_mode %}
+                        IPS Brain Model (AI Direct) Active
+                    {% elif config.ips_mode_enabled and config.auto_block_critical %}
+                        Maximum Hybrid Defense Active
+                    {% elif config.ips_mode_enabled %}
+                        Active IPS Mode Active
+                    {% else %}
+                        Passive IDS Mode Active
+                    {% endif %}
                 </div>
-                <div class="form-group" style="background: rgba(64,138,113, 0.05); padding: 15px; border-radius: 8px; border: 1px solid rgba(64,138,113, 0.1); margin-bottom: 20px;">
-                    <label style="font-weight: 700; color: var(--green-light); margin-bottom: 12px; display: block;">🛡️ Operations Tier</label>
-                    <div style="display: flex; flex-direction: column; gap: 14px;">
-                        <label class="toggle-label" style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 10px; border-radius: 8px; transition: all 0.3s ease; border: 1px solid transparent;" onmouseover="this.style.background='rgba(64,138,113,0.08)'" onmouseout="this.style.background='transparent'">
-                            <input type="radio" name="ops_mode" value="passive" {{ 'checked' if not config.ips_mode_enabled }} style="width:18px; height:18px; margin-top:2px;">
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-weight: 600; color: var(--text-secondary);">Passive (IDS Mode)</span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted);">Monitor and generate alerts only. Takes absolutely zero prevention actions.</span>
+            </div>
+
+            <!-- Right Column: Form Controls -->
+            <div>
+                <form method="POST" action="{{ url_for('settings.update') }}" class="response-form" id="general-settings-form">
+                    <input type="hidden" name="tab" value="general">
+                    
+                    <h4 style="color: var(--text-primary); margin-bottom: 20px; font-size: 1.1rem; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px;">Select Arsenal (Mode)</h4>
+                    
+                    <div class="mode-selector">
+                        <label class="mode-card" onclick="updateStage('passive')">
+                            <input type="radio" name="ops_mode" value="passive" {% if not config.ips_mode_enabled %}checked{% endif %}>
+                            <div class="mode-card-content">
+                                <div class="mode-title" style="color: var(--green-light);">Passive (IDS Only)</div>
+                                <div class="mode-desc">Equips observation tools. Monitors traffic and alerts without blocking.</div>
                             </div>
                         </label>
-                        <label class="toggle-label" style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 10px; border-radius: 8px; transition: all 0.3s ease; border: 1px solid rgba(255,169,77,0.2); background: rgba(255,169,77,0.05);" onmouseover="this.style.background='rgba(255,169,77,0.1)'" onmouseout="this.style.background='rgba(255,169,77,0.05)'">
-                            <input type="radio" name="ops_mode" value="hybrid" {{ 'checked' if config.ips_mode_enabled and config.auto_block_critical }} style="width:18px; height:18px; margin-top:2px;">
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-weight: 600; color: var(--orange);">Hybrid (Selective IPS)</span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted);">Automatically blocks <b>Critical</b> severity threats. High anomalies are logged for manual review. (Recommended)</span>
+                        
+                        <label class="mode-card" onclick="updateStage('active')">
+                            <input type="radio" name="ops_mode" value="active" {% if config.ips_mode_enabled and not config.auto_block_critical %}checked{% endif %}>
+                            <div class="mode-card-content">
+                                <div class="mode-title" style="color: var(--orange);">Active (IPS Only)</div>
+                                <div class="mode-desc">Equips enforcement armor. Blocks malicious traffic natively.</div>
                             </div>
                         </label>
-                        <label class="toggle-label" style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 10px; border-radius: 8px; transition: all 0.3s ease; border: 1px solid rgba(255,107,107,0.15); background: rgba(255,107,107,0.05);" onmouseover="this.style.background='rgba(255,107,107,0.1)'" onmouseout="this.style.background='rgba(255,107,107,0.05)'">
-                            <input type="radio" name="ops_mode" value="active" {{ 'checked' if config.ips_mode_enabled and not config.auto_block_critical }} style="width:18px; height:18px; margin-top:2px;">
-                            <div style="display: flex; flex-direction: column;">
-                                <span style="font-weight: 600; color: var(--red);">Active (Strict IPS)</span>
-                                <span style="font-size: 0.75rem; color: var(--text-muted);">Zero-trust approach. Automatically mitigates and blocks ALL High and Critical threats instantly.</span>
+                        
+                        <label class="mode-card" onclick="updateStage('hybrid')">
+                            <input type="radio" name="ops_mode" value="hybrid" {% if config.ips_mode_enabled and config.auto_block_critical and not config.ips_brain_mode %}checked{% endif %}>
+                            <div class="mode-card-content">
+                                <div class="mode-title" style="color: var(--red);">Hybrid (Both Tools)</div>
+                                <div class="mode-desc">Maximum defense. Blocks critical threats while scanning for anomalies.</div>
+                            </div>
+                        </label>
+                        
+                        <label class="mode-card" onclick="updateStage('ips_brain')">
+                            <input type="radio" name="ops_mode" value="ips_brain" {% if config.ips_brain_mode %}checked{% endif %}>
+                            <div class="mode-card-content">
+                                <div class="mode-title" style="color: #bc82ff;">IPS Brain (AI Direct)</div>
+                                <div class="mode-desc">Bypasses 3-Stage IDS. Dedicated IPS Random Forest evaluates and blocks instantly.</div>
                             </div>
                         </label>
                     </div>
-                </div>
-                <button type="submit" class="response-btn primary">Save General Settings</button>
-            </form>
+
+                    <!-- General Preferences removed -->
+
+                    <button type="submit" class="response-btn primary" style="width: 100%; padding: 16px; font-size: 1.1rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(64,197,113,0.3);">Deploy ROKY Loadout</button>
+                </form>
+            </div>
+            
         </div>
     </div>
 </div>
 
-<!-- IPS Tab -->
-<div class="settings-panel" id="panel-ips" style="display:none;">
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>🛡️ Advanced Enforcement Layer</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
-            </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
-</div>
-        <div style="padding:24px;">
-            <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">
-                Configure the deep inspection and active response logic of the HADES Hybrid engine.
-            </p>
-            <form method="POST" action="{{ url_for('settings.update') }}" class="response-form">
-                <input type="hidden" name="tab" value="ips">
-                
-                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-bottom: 30px;">
-                    <!-- Intelligence Core (Tier 2) -->
-                    <div>
-                        <h4 style="color: var(--green-light); margin-bottom: 15px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">🧬 Intelligence Core (Tier 2)</h4>
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_signature_matching" {{ 'checked' if config.ips_signature_matching }}>
-                                <div>
-                                    <span class="label-primary">Signature Matching</span>
-                                    <span class="label-hint">PCRE regex matching for known attack strings.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_anomaly_detection" {{ 'checked' if config.ips_anomaly_detection }}>
-                                <div>
-                                    <span class="label-primary">Behavioral Engine</span>
-                                    <span class="label-hint">ML-driven anomaly detection (HADES AI).</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_protocol_normalization" {{ 'checked' if config.ips_protocol_normalization }}>
-                                <div>
-                                    <span class="label-primary">Traffic Normalization</span>
-                                    <span class="label-hint">De-obfuscate URL/Hex encoded payloads.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_protocol_analysis" {{ 'checked' if config.ips_protocol_analysis }}>
-                                <div>
-                                    <span class="label-primary">Protocol Anomaly Check</span>
-                                    <span class="label-hint">Verify port/protocol RFC compliance.</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
+<style>
+/* Game Stage Styles */
+.roky-stage {
+    position: relative;
+    height: 100%;
+    min-height: 450px;
+    background: radial-gradient(circle at center, rgba(30,45,40,0.5) 0%, rgba(10,18,15,0.8) 100%);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: all 0.5s ease;
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+}
 
-                    <!-- Advanced Analysis (Tier 3) -->
-                    <div>
-                        <h4 style="color: var(--orange); margin-bottom: 15px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">🌀 Advanced Analysis (Tier 3)</h4>
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_reputation_check" {{ 'checked' if config.ips_reputation_check }}>
-                                <div>
-                                    <span class="label-primary">IP Reputation Lookup</span>
-                                    <span class="label-hint">Check against Tor/C2/Botnet blocklists.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_stream_reassembly" {{ 'checked' if config.ips_stream_reassembly }}>
-                                <div style="flex:1;">
-                                    <span class="label-primary">TCP Stream Reassembly</span>
-                                    <span class="label-hint">Stitch fragmented packets into sessions.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_file_hashing" {{ 'checked' if config.ips_file_hashing }}>
-                                <div style="flex:1;">
-                                    <span class="label-primary">File Hashing (SHA256)</span>
-                                    <span class="label-hint">Extract and hash payload files for analysis.</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
+.stage-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    transition: all 0.5s ease;
+    z-index: 0;
+}
 
-                    <!-- High-Intelligence Overlays (Tier 4) -->
-                    <div>
-                        <h4 style="color: #a29bfe; margin-bottom: 15px; font-size: 0.9rem; border-bottom: 1px solid rgba(162,155,254,0.1); padding-bottom: 5px;">🧠 High-Intelligence Overlays (Tier 4)</h4>
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_geoip_filtering" {{ 'checked' if config.ips_geoip_filtering }}>
-                                <div style="flex:1;">
-                                    <span class="label-primary">Geo-IP Policy Enforcement</span>
-                                    <span class="label-hint">Block traffic from high-risk regions.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_honeypot_routing" {{ 'checked' if config.ips_honeypot_routing }}>
-                                <div style="flex:1;">
-                                    <span class="label-primary">Adversary Honeypot Routing</span>
-                                    <span class="label-hint">Steer detected attackers to isolation.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_ddos_protection" {{ 'checked' if config.ips_ddos_protection }}>
-                                <div style="flex:1;">
-                                    <span class="label-primary">DDoS Defeat Mitigation</span>
-                                    <span class="label-hint">Advanced protection against flood attacks.</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
+.roky-container {
+    position: relative;
+    z-index: 2;
+    width: 380px;
+    height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
-                    <!-- Operations & Stability -->
-                    <div>
-                        <h4 style="color: var(--red); margin-bottom: 15px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">⚙️ Operational Stability</h4>
-                        <div style="display: flex; flex-direction: column; gap: 12px;">
-                            <label class="toggle-label-advanced" style="border: 1px solid rgba(255,107,107,0.2); background: rgba(255,107,107,0.03);">
-                                <input type="checkbox" name="ips_bypass_mode" {{ 'checked' if config.ips_bypass_mode }}>
-                                <div>
-                                    <span class="label-primary" style="color: var(--red);">Fail-Open (Bypass)</span>
-                                    <span class="label-hint">TAP Mode: Disable prevention if engine fails.</span>
-                                </div>
-                            </label>
-                            <label class="toggle-label-advanced">
-                                <input type="checkbox" name="ips_json_logging" {{ 'checked' if config.ips_json_logging }}>
-                                <div>
-                                    <span class="label-primary">Structured JSON Logs</span>
-                                    <span class="label-hint">SIEM-ready output to ips_signals.json.</span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-                </div>
+.roky-dog-img {
+    width: 320px;
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.8));
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 5;
+}
 
-                <style>
-                .toggle-label-advanced {
-                    display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 12px; 
-                    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); 
-                    border-radius: 8px; transition: all 0.2s ease;
-                }
-                .toggle-label-advanced:hover { background: rgba(255,255,255,0.05); }
-                .label-primary { font-weight: 600; display: block; font-size: 0.85rem; color: var(--text-primary); }
-                .label-hint { font-size: 0.7rem; color: var(--text-muted); }
-                input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--green); }
-                </style>
+/* Tool Holograms */
+.tool-hologram {
+    position: absolute;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+}
 
-                <div style="background: rgba(64,138,113,0.1); border-left: 4px solid var(--orange); padding: 15px; border-radius: 4px; margin-bottom: 25px;">
-                    <span style="font-weight: 700; color: var(--orange); display: block; margin-bottom: 5px;">⚠️ Operational Note</span>
-                    <span style="font-size: 0.85rem; color: var(--text-secondary);">Promiscuous mode allows the engine to alert without blocking, ensuring maximum network uptime during tuning.</span>
-                </div>
+.tool-ids {
+    top: -20px;
+    left: -40px;
+}
 
-                <button type="submit" class="response-btn primary">Save Advanced IPS Config</button>
-            </form>
-        </div>
-    </div>
-</div>
+.tool-ips {
+    bottom: 10px;
+    right: -40px;
+}
 
-<!-- Security Tab -->
+.radar-svg, .shield-svg {
+    width: 90px;
+    height: 90px;
+    filter: drop-shadow(0 0 10px currentColor);
+}
+
+.radar-sweep {
+    transform-origin: 50px 50px;
+    animation: radar-spin 3s linear infinite;
+}
+
+.shield-inner {
+    transform-origin: 50px 50px;
+    animation: shield-pulse 2s ease-in-out infinite;
+}
+
+.tool-label {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(0,0,0,0.5);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid currentColor;
+}
+
+/* Mode Specific Animations */
+.passive-mode .stage-glow {
+    background: var(--green);
+    opacity: 0.2;
+}
+.passive-mode .tool-ids {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+.passive-mode .roky-dog-img {
+    transform: translateY(15px) rotate(-3deg) scale(0.98);
+}
+
+.active-mode .stage-glow {
+    background: var(--orange);
+    opacity: 0.2;
+}
+.active-mode .tool-ips {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+.active-mode .roky-dog-img {
+    transform: translateY(-10px) rotate(4deg) scale(1.08);
+}
+
+.hybrid-mode .stage-glow {
+    background: var(--red);
+    opacity: 0.25;
+}
+.hybrid-mode .tool-ids {
+    opacity: 1;
+    transform: scale(1.1) translate(-10px, -10px);
+}
+.hybrid-mode .tool-ips {
+    opacity: 1;
+    transform: scale(1.1) translate(10px, 10px);
+}
+.hybrid-mode .roky-dog-img {
+    transform: translateY(-5px) scale(1.15);
+    filter: drop-shadow(0 15px 40px rgba(255,59,59,0.5));
+}
+
+.ips_brain-mode .stage-glow {
+    background: #bc82ff;
+    opacity: 0.3;
+}
+.ips_brain-mode .roky-dog-img {
+    transform: translateY(-5px) scale(1.15);
+    filter: drop-shadow(0 15px 40px rgba(188,130,255,0.5));
+}
+
+.stage-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 15px;
+    text-align: center;
+    background: rgba(0,0,0,0.6);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+}
+
+/* Form Controls */
+.mode-selector {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.mode-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.mode-card:hover {
+    background: rgba(255,255,255,0.06);
+    transform: translateX(5px);
+}
+
+.mode-card input[type="radio"] {
+    display: none;
+}
+
+.mode-card input[type="radio"]:checked + .mode-card-content::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+}
+
+.mode-card input[value="passive"]:checked ~ .mode-card-content { color: var(--green-light); }
+.mode-card input[value="active"]:checked ~ .mode-card-content { color: var(--orange); }
+.mode-card input[value="hybrid"]:checked ~ .mode-card-content { color: var(--red); }
+.mode-card input[value="ips_brain"]:checked ~ .mode-card-content { color: #bc82ff; }
+
+.mode-card input[value="passive"]:checked ~ .mode-card-content::before { background: var(--green-light); color: var(--green-light); }
+.mode-card input[value="active"]:checked ~ .mode-card-content::before { background: var(--orange); color: var(--orange); }
+.mode-card input[value="hybrid"]:checked ~ .mode-card-content::before { background: var(--red); color: var(--red); }
+.mode-card input[value="ips_brain"]:checked ~ .mode-card-content::before { background: #bc82ff; color: #bc82ff; }
+
+.mode-card input[type="radio"]:checked ~ .mode-card-content {
+    background: rgba(255,255,255,0.05);
+}
+
+.mode-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 5px;
+}
+
+.mode-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+/* Animations */
+@keyframes radar-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes shield-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.95); opacity: 0.7; }
+}
+</style>
+
+<script>
+function updateStage(mode) {
+    const stage = document.getElementById('roky-stage');
+    const statusText = document.getElementById('stage-status-text');
+    const dogImg = document.getElementById('roky-main-img');
+    
+    // Remove all mode classes
+    stage.classList.remove('passive-mode', 'active-mode', 'hybrid-mode', 'ips_brain-mode');
+    
+    // Add new mode class
+    stage.classList.add(mode + '-mode');
+    
+    // Update status text and Dog Image with smooth transition!
+    dogImg.style.opacity = 0;
+    setTimeout(() => {
+        if(mode === 'passive') {
+            statusText.innerText = "Passive IDS Mode Active";
+            statusText.style.color = "var(--green-light)";
+            dogImg.src = "/static/img/roky_dog_ids.png?v=7";
+        } else if (mode === 'active') {
+            statusText.innerText = "Active IPS Mode Active";
+            statusText.style.color = "var(--orange)";
+            dogImg.src = "/static/img/roky_dog_ips.png?v=7";
+        } else if (mode === 'hybrid') {
+            statusText.innerText = "Maximum Hybrid Defense Active";
+            statusText.style.color = "var(--red)";
+            dogImg.src = "/static/img/roky_dog_hybrid.png?v=7";
+        } else if (mode === 'ips_brain') {
+            statusText.innerText = "IPS Brain Model (AI Direct) Active";
+            statusText.style.color = "#bc82ff";
+            dogImg.src = "/static/img/roky_dog_hybrid.png?v=7"; // Using the hybrid dog for brain mode
+        }
+    }, 250);
+
+    dogImg.onload = () => {
+        dogImg.style.opacity = 1;
+    };
+}
+
+// Initialize stage based on checked radio
+document.addEventListener('DOMContentLoaded', () => {
+    const checked = document.querySelector('input[name="ops_mode"]:checked');
+    if (checked) {
+        updateStage(checked.value);
+    }
+});
+</script>
+
 <div class="settings-panel" id="panel-security" style="display:none;">
     <div class="chart-card">
         <div class="chart-header">
@@ -248,8 +400,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div style="padding:24px;">
             <form method="POST" action="{{ url_for('settings.update') }}" class="response-form">
@@ -279,8 +431,8 @@
                 </button>
             </div>
 </div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
+<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the ROKY AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
 </div>
         <div style="padding:24px;">
             <div class="settings-info-grid">
@@ -293,38 +445,801 @@
     </div>
 </div>
 
-<!-- Notifications Tab -->
-<div class="settings-panel" id="panel-notifications" style="display:none;">
-    <div class="chart-card">
-        <div class="chart-header">
-<div style="display: flex; align-items: center; gap: 10px;">
-                <h3>🔔 Notification Settings</h3>
-                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </button>
+</div>
+
+<!-- Email Server Tab -->
+<div class="settings-panel" id="panel-email" style="display:none;">
+
+    <!-- Provider cards -->
+    <div class="smtp-provider-grid">
+        <div class="smtp-provider-card active" id="card-gmail" onclick="selectProvider('gmail')">
+            <div class="smtp-provider-icon" style="background:linear-gradient(135deg,#ea4335,#fbbc05)">
+                <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+                    <path d="M6 12l18 13L42 12" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="4" y="10" width="40" height="28" rx="4" stroke="white" stroke-width="3"/>
+                </svg>
             </div>
-</div>
-<div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,138,113,0.08); border-bottom: 1px solid rgba(64,138,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
-    <strong>Chart Explanation:</strong> The primary axis denotes distinct operational segments monitored by the HADES AI pipeline, while the value axis tracks aggregate occurrences, percentage distributions, or statistical thresholds to empower proactive cyber defense posturing.
-</div>
+            <div>
+                <div class="smtp-provider-name">Gmail</div>
+                <div class="smtp-provider-sub">Free &middot; 500 emails/day</div>
+            </div>
+            <div class="smtp-provider-check" id="check-gmail">&#10003;</div>
+        </div>
+        <div class="smtp-provider-card" id="card-outlook" onclick="selectProvider('outlook')">
+            <div class="smtp-provider-icon" style="background:linear-gradient(135deg,#0078d4,#00bcf2)">
+                <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+                    <rect x="4" y="10" width="40" height="28" rx="4" stroke="white" stroke-width="3"/>
+                    <path d="M4 18h40" stroke="white" stroke-width="3"/>
+                </svg>
+            </div>
+            <div>
+                <div class="smtp-provider-name">Outlook / Hotmail</div>
+                <div class="smtp-provider-sub">Free &middot; Microsoft 365</div>
+            </div>
+            <div class="smtp-provider-check" id="check-outlook"></div>
+        </div>
+        <div class="smtp-provider-card" id="card-brevo" onclick="selectProvider('brevo')">
+            <div class="smtp-provider-icon" style="background:linear-gradient(135deg,#0ba38c,#00c6a2)">
+                <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="18" stroke="white" stroke-width="3"/>
+                    <path d="M16 24l6 6 10-12" stroke="white" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <div class="smtp-provider-name">Brevo (Sendinblue)</div>
+                <div class="smtp-provider-sub">Free &middot; 300 emails/day</div>
+            </div>
+            <div class="smtp-provider-check" id="check-brevo"></div>
+        </div>
+        <div class="smtp-provider-card" id="card-custom" onclick="selectProvider('custom')">
+            <div class="smtp-provider-icon" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M4.93 4.93A10 10 0 0 1 19.07 19.07"/>
+                </svg>
+            </div>
+            <div>
+                <div class="smtp-provider-name">Custom SMTP</div>
+                <div class="smtp-provider-sub">Any host &middot; Manual config</div>
+            </div>
+            <div class="smtp-provider-check" id="check-custom"></div>
+        </div>
+    </div>
+
+    <!-- How-to guide (Gmail shown by default) -->
+    <div class="smtp-howto" id="howto-gmail">
+        <div class="howto-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Gmail Setup &mdash; requires a 16-character App Password (not your regular password)
+        </div>
+        <ol class="howto-steps">
+            <li>Go to <strong>myaccount.google.com</strong> &rarr; Security</li>
+            <li>Enable <strong>2-Step Verification</strong> if not already on</li>
+            <li>Search for <strong>App Passwords</strong> &rarr; Create one for &ldquo;Mail&rdquo;</li>
+            <li>Copy the 16-character code (e.g. <code>abcd efgh ijkl mnop</code>) &rarr; paste below <em>without spaces</em></li>
+        </ol>
+    </div>
+    <div class="smtp-howto" id="howto-outlook" style="display:none">
+        <div class="howto-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Outlook / Hotmail Setup
+        </div>
+        <ol class="howto-steps">
+            <li>Use host <code>smtp.office365.com</code>, port <code>587</code></li>
+            <li>Your normal Microsoft account email and password work directly</li>
+            <li>Ensure &ldquo;Less secure app access&rdquo; or App Password is enabled if MFA is on</li>
+        </ol>
+    </div>
+    <div class="smtp-howto" id="howto-brevo" style="display:none">
+        <div class="howto-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Brevo (Sendinblue) Setup &mdash; 300 free emails/day, no credit card
+        </div>
+        <ol class="howto-steps">
+            <li>Sign up free at <strong>brevo.com</strong></li>
+            <li>Go to <strong>SMTP &amp; API</strong> &rarr; generate an SMTP key</li>
+            <li>Host: <code>smtp-relay.brevo.com</code> &middot; Port: <code>587</code></li>
+            <li>User: your Brevo login email &middot; Password: the generated SMTP key</li>
+        </ol>
+    </div>
+    <div class="smtp-howto" id="howto-custom" style="display:none">
+        <div class="howto-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Custom SMTP &mdash; fill in your provider&rsquo;s details below
+        </div>
+        <ol class="howto-steps">
+            <li>Check your provider&rsquo;s documentation for host, port, TLS type</li>
+            <li>Port <code>587</code> uses STARTTLS &middot; Port <code>465</code> uses SSL</li>
+            <li>Use <code>127.0.0.1:1025</code> to route through the local debug server instead</li>
+        </ol>
+    </div>
+
+    <!-- Config form -->
+    <div class="chart-card" style="margin-top:0;">
+        <div class="chart-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <h3>&#x2709; SMTP Server Configuration</h3>
+                <span class="smtp-status-pill" id="smtpStatusPill">
+                    {% if smtp_cfg.user and smtp_cfg.pass %}
+                    <span class="pill-dot dot-green"></span> Configured
+                    {% else %}
+                    <span class="pill-dot dot-grey"></span> Not Configured
+                    {% endif %}
+                </span>
+            </div>
+        </div>
         <div style="padding:24px;">
-            <form method="POST" action="{{ url_for('settings.update') }}" class="response-form">
-                <input type="hidden" name="tab" value="notifications">
-                <div class="form-group">
-                    <label class="toggle-label">
-                        <input type="checkbox" name="email_notifications" {{ 'checked' if config.email_notifications }}>
-                        <span class="toggle-text">Email notifications for critical alerts</span>
-                    </label>
-                    <span class="form-hint">Sends an email when a critical severity threat is detected</span>
+            <form method="POST" action="{{ url_for('settings.smtp_save') }}" class="response-form" id="smtpForm">
+                <div style="display:grid;grid-template-columns:1fr 140px;gap:16px;">
+                    <div class="form-group">
+                        <label>SMTP Host</label>
+                        <input type="text" name="smtp_host" id="smtp_host" class="response-input"
+                               value="{{ smtp_cfg.host }}" placeholder="smtp.gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Port</label>
+                        <input type="number" name="smtp_port" id="smtp_port" class="response-input"
+                               value="{{ smtp_cfg.port }}" placeholder="587" required>
+                    </div>
                 </div>
-                <button type="submit" class="response-btn primary">Save Notification Settings</button>
+                <div class="form-group">
+                    <label>SMTP Username (your email address)</label>
+                    <input type="email" name="smtp_user" id="smtp_user" class="response-input"
+                           value="{{ smtp_cfg.user }}" placeholder="you@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>SMTP Password / App Password</label>
+                    <div style="position:relative;">
+                        <input type="password" name="smtp_pass" id="smtp_pass" class="response-input"
+                               value="{{ smtp_cfg.pass if smtp_cfg.pass else '' }}"
+                               placeholder="{% if smtp_cfg.pass %}(saved — leave blank to keep){% else %}16-character App Password{% endif %}"
+                               style="padding-right:44px;">
+                        <button type="button" onclick="toggleSmtpPass()"
+                                style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);" title="Show/hide">
+                            <svg id="smtpEyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Sender Display Address <span style="color:var(--text-muted);font-weight:400;">(optional, defaults to username)</span></label>
+                    <input type="email" name="smtp_sender" id="smtp_sender" class="response-input"
+                           value="{{ smtp_cfg.sender }}" placeholder="noreply@roky-idps.ai">
+                </div>
+
+                <div style="display:flex;gap:12px;margin-top:20px;">
+                    <button type="submit" class="response-btn primary" id="btnSmtpSave">Save Configuration</button>
+                    <button type="button" class="response-btn" id="btnSmtpTest" onclick="testSmtp()" style="background:var(--bg-lighter);color:var(--text-primary);border:1px solid rgba(255,255,255,0.1);">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        Send Test Email
+                    </button>
+                    <span id="smtpTestResult" style="font-size:0.82rem;"></span>
+                </div>
             </form>
         </div>
     </div>
 </div>
+
+<!-- Email Design Tab -->
+<div class="settings-panel" id="panel-email-design" style="display:none;">
+    <div class="chart-card">
+        <div class="chart-header">
+            <h3>🎨 Advanced Email Design Customization</h3>
+        </div>
+        <div style="padding:24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <!-- Design Form -->
+            <form method="POST" action="{{ url_for('settings.update') }}" class="response-form" style="display: flex; flex-direction: column; gap: 20px;">
+                <input type="hidden" name="tab" value="email_design">
+                
+                <!-- Theme Settings -->
+                <fieldset style="border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px;">
+                    <legend style="color: var(--text-muted); font-size: 0.85rem; padding: 0 5px;">Theme & Colors</legend>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:10px;">
+                        <div class="form-group">
+                            <label>Primary</label>
+                            <input type="color" name="email_primary_color" id="email_primary_color" value="{{ config.email_primary_color }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Outer Bg</label>
+                            <input type="color" name="email_bg_color" id="email_bg_color" value="{{ config.email_bg_color }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Inner Bg</label>
+                            <input type="color" name="email_secondary_bg_color" id="email_secondary_bg_color" value="{{ config.email_secondary_bg_color }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Accent</label>
+                            <input type="color" name="email_accent_color" id="email_accent_color" value="{{ config.email_accent_color }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Text</label>
+                            <input type="color" name="email_text_color" id="email_text_color" value="{{ config.email_text_color }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>Critical / Threat Alert</label>
+                            <input type="color" name="email_critical_color" id="email_critical_color" value="{{ config.email_critical_color|default('#ff4444') }}" style="width:100%;height:35px;padding:0;border:none;border-radius:4px;cursor:pointer;" oninput="updateEmailPreview()">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Typography & Layout -->
+                <fieldset style="border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px;">
+                    <legend style="color: var(--text-muted); font-size: 0.85rem; padding: 0 5px;">Typography & Layout</legend>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label>Font Family</label>
+                            <select name="email_font" id="email_font" class="response-input" onchange="updateEmailPreview()">
+                                <option value="sans-serif" {% if config.email_font == 'sans-serif' %}selected{% endif %}>Sans-Serif (Modern)</option>
+                                <option value="serif" {% if config.email_font == 'serif' %}selected{% endif %}>Serif (Classic)</option>
+                                <option value="monospace" {% if config.email_font == 'monospace' %}selected{% endif %}>Monospace (Code)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Text Size</label>
+                            <select name="email_font_size" id="email_font_size" class="response-input" onchange="updateEmailPreview()">
+                                <option value="12px" {% if config.email_font_size == '12px' %}selected{% endif %}>Small</option>
+                                <option value="14px" {% if config.email_font_size == '14px' %}selected{% endif %}>Normal</option>
+                                <option value="16px" {% if config.email_font_size == '16px' %}selected{% endif %}>Large</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;">
+                        <div class="form-group">
+                            <label>Alignment</label>
+                            <select name="email_alignment" id="email_alignment" class="response-input" onchange="updateEmailPreview()">
+                                <option value="left" {% if config.email_alignment == 'left' %}selected{% endif %}>Left</option>
+                                <option value="center" {% if config.email_alignment == 'center' %}selected{% endif %}>Center</option>
+                                <option value="right" {% if config.email_alignment == 'right' %}selected{% endif %}>Right</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Corners</label>
+                            <select name="email_radius" id="email_radius" class="response-input" onchange="updateEmailPreview()">
+                                <option value="0px" {% if config.email_radius == '0px' %}selected{% endif %}>Sharp</option>
+                                <option value="8px" {% if config.email_radius == '8px' %}selected{% endif %}>Rounded</option>
+                                <option value="50px" {% if config.email_radius == '50px' %}selected{% endif %}>Pill</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Buttons</label>
+                            <select name="email_button_style" id="email_button_style" class="response-input" onchange="updateEmailPreview()">
+                                <option value="filled" {% if config.email_button_style == 'filled' %}selected{% endif %}>Filled</option>
+                                <option value="outlined" {% if config.email_button_style == 'outlined' %}selected{% endif %}>Outlined</option>
+                                <option value="minimalist" {% if config.email_button_style == 'minimalist' %}selected{% endif %}>Minimal</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <!-- Content Toggles -->
+                <fieldset style="border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px;">
+                    <legend style="color: var(--text-muted); font-size: 0.85rem; padding: 0 5px;">Content & Features</legend>
+                    
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label>Subject Prefix</label>
+                        <input type="text" name="email_subject_prefix" id="email_subject_prefix" class="response-input" value="{{ config.email_subject_prefix }}" placeholder="[ROKY Watchdog] ">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label>Header Text</label>
+                        <input type="text" name="email_header_text" id="email_header_text" class="response-input" value="{{ config.email_header_text }}" oninput="updateEmailPreview()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label>Logo URL / Filename</label>
+                        <input type="text" name="email_logo" id="email_logo" class="response-input" value="{{ config.email_logo }}" oninput="updateEmailPreview()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Footer Text</label>
+                        <textarea name="email_footer_text" id="email_footer_text" class="response-input" style="height:50px;" oninput="updateEmailPreview()">{{ config.email_footer_text|safe }}</textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <label class="toggle-container" style="font-size: 0.85rem;">
+                            <input type="checkbox" name="email_show_logo" id="email_show_logo" {% if config.email_show_logo %}checked{% endif %} onchange="updateEmailPreview()">
+                            <span class="toggle-slider"></span>
+                            <span style="margin-left:8px;">Show Logo</span>
+                        </label>
+                        <label class="toggle-container" style="font-size: 0.85rem;">
+                            <input type="checkbox" name="email_show_recs" id="email_show_recs" {% if config.email_show_recs %}checked{% endif %} onchange="updateEmailPreview()">
+                            <span class="toggle-slider"></span>
+                            <span style="margin-left:8px;">ROKY Recommendations</span>
+                        </label>
+                        <label class="toggle-container" style="font-size: 0.85rem;">
+                            <input type="checkbox" name="email_show_metrics" id="email_show_metrics" {% if config.email_show_metrics %}checked{% endif %} onchange="updateEmailPreview()">
+                            <span class="toggle-slider"></span>
+                            <span style="margin-left:8px;">System Metrics</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Email Alert Triggers -->
+                <fieldset style="border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; margin-top: 20px;">
+                    <legend style="color: var(--text-muted); font-size: 0.85rem; padding: 0 5px;">Email Alert Triggers</legend>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_auth_enabled" {% if config.notification_settings.get('alert_auth_enabled', True) %}checked{% endif %}>
+                            <span>Auth / Brute Force Alerts</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_otp_enabled" {% if config.notification_settings.get('alert_otp_enabled', True) %}checked{% endif %}>
+                            <span>OTP Verification Codes</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_login_enabled" {% if config.notification_settings.get('alert_login_enabled', True) %}checked{% endif %}>
+                            <span>Successful Login to ROKY Dashboard</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_db_login_enabled" {% if config.notification_settings.get('alert_db_login_enabled', True) %}checked{% endif %}>
+                            <span>Successful Login to ROKY Database</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_root_login_enabled" {% if config.notification_settings.get('alert_root_login_enabled', True) %}checked{% endif %}>
+                            <span>Login as a Root (Admin Elevation)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_intrusion_enabled" {% if config.notification_settings.get('alert_intrusion_enabled', True) %}checked{% endif %}>
+                            <span>Intrusion Attempts (IPS Blocks)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_malware_enabled" {% if config.notification_settings.get('alert_malware_enabled', True) %}checked{% endif %}>
+                            <span>Malware & Specific Threats</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_health_enabled" {% if config.notification_settings.get('alert_health_enabled', True) %}checked{% endif %}>
+                            <span>System Health & Service Status</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_policy_enabled" {% if config.notification_settings.get('alert_policy_enabled', True) %}checked{% endif %}>
+                            <span>Security Policy Violations</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="alert_anomaly_enabled" {% if config.notification_settings.get('alert_anomaly_enabled', True) %}checked{% endif %}>
+                            <span>AI Anomaly Detections</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="roky_auth_enabled" {% if config.notification_settings.get('roky_auth_enabled', True) %}checked{% endif %}>
+                            <span>ROKY Service Authentication</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="roky_login_enabled" {% if config.notification_settings.get('roky_login_enabled', True) %}checked{% endif %}>
+                            <span>ROKY Dashboard Logins</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="roky_db_login_enabled" {% if config.notification_settings.get('roky_db_login_enabled', True) %}checked{% endif %}>
+                            <span>ROKY Database Access</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                            <input type="checkbox" name="roky_root_login_enabled" {% if config.notification_settings.get('roky_root_login_enabled', True) %}checked{% endif %}>
+                            <span>ROKY Root Privilege Escalation</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Email Content Editor (Custom Alert Texts) -->
+                {# custom_texts is now passed from the python route directly #}
+                
+                <fieldset style="border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 15px; margin-top: 20px;">
+                    <legend style="color: var(--text-muted); font-size: 0.85rem; padding: 0 5px;">Email Content Editor (Overrides Default Text)</legend>
+                    <p style="font-size: 0.8rem; color: #aaa; margin-bottom: 15px;">Leave fields blank to use the ROKY default text.</p>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 15px;" id="custom-text-container">
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        <!-- Intrusion Attempt -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--red);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">Intrusion Attempt Alerts</label>
+                            <input type="text" name="custom_title_intrusion" class="response-input" placeholder="e.g. 🚨 [CRITICAL] Intrusion Attempt Detected" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_intrusion" class="response-input" placeholder="e.g. Immediate action required. An active intrusion attempt..." rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Auth -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--text-muted);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">Auth / Brute Force Alerts</label>
+                            <input type="text" name="custom_title_auth" class="response-input" placeholder="e.g. 🔐 [HIGH] Failed Authentication Event" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_auth" class="response-input" placeholder="e.g. A user failed to authenticate properly, indicating potential brute-force..." rows="2"></textarea>
+                        </div>
+                        
+                        
+                        
+                        
+                        
+                        <!-- Login -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--text-muted);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">Successful Dashboard Login</label>
+                            <input type="text" name="custom_title_login" class="response-input" placeholder="e.g. ✅ [INFO] Successful Login Event" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_login" class="response-input" placeholder="e.g. A user has successfully authenticated and accessed the dashboard..." rows="2"></textarea>
+                        </div>
+                        
+                        <!-- DB Login -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--text-muted);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">Successful Database Access</label>
+                            <input type="text" name="custom_title_dblogin" class="response-input" placeholder="e.g. ✅ [INFO] Database Access Event" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_dblogin" class="response-input" placeholder="e.g. A user has successfully authenticated and established a connection..." rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Root Login -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--text-muted);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">Admin Privilege Elevation</label>
+                            <input type="text" name="custom_title_rootlogin" class="response-input" placeholder="e.g. ⚠️ [WARNING] ROKY Root Elevation Event" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_rootlogin" class="response-input" placeholder="e.g. An administrator has successfully authenticated and elevated privileges..." rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Action (IP Block) -->
+                        <div style="background: rgba(0,0,0,0.2); padding: 10px; border-radius: 6px; border-left: 3px solid var(--orange);">
+                            <label style="font-weight: bold; margin-bottom: 5px; display: block;">IP Block / Enforcement Action</label>
+                            <input type="text" name="custom_title_action" class="response-input" placeholder="e.g. 🚨 [ACTION] ROKY Enforcement Event" style="margin-bottom: 5px;">
+                            <textarea name="custom_desc_action" class="response-input" placeholder="e.g. An automated or manual enforcement action has been executed..." rows="2"></textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- IP Block Email Customization -->
+                    <div style="margin-top: 20px; padding: 16px; background: rgba(255, 255, 255, 0.02); border-radius: 8px; border: 1px dashed rgba(64,197,113,0.3);">
+                        <h4 style="margin-top: 0; color: var(--text-primary); font-size: 0.95rem; display:flex; align-items:center; gap:8px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            IP Block Notification Template
+                        </h4>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Edit the email that gets sent when ROKY blocks a malicious IP. Use <code>{signatures}</code>, <code>{confidence}</code>, and <code>{duration}</code> to dynamically insert details.</p>
+                        
+                        <div class="form-group">
+                            <label>Email Subject</label>
+                            <input type="text" name="ip_block_email_subject" value="{{ config.ip_block_email_subject or '[ROKY-IDPS] Critical: IP Address Blocked' }}" class="settings-input" style="width: 100%; max-width: 500px;">
+                        </div>
+                        <div class="form-group" style="margin-top: 12px;">
+                            <label>Email Body / Signatures Context</label>
+                            <textarea name="ip_block_email_body" class="settings-input" style="width: 100%; height: 100px; resize: vertical; font-family: monospace;">{{ config.ip_block_email_body or 'ROKY has intercepted a critical anomaly from an external IP address and actively severed the connection.\n\nSignatures Tripped:\n{signatures}\n\nThreat Metrics:\nConfidence: {confidence}\nDuration: {duration}' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <!-- Pre-fill fields with JSON data via JS -->
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function() {
+                            let customTextsStr = '{{ config.email_custom_texts|safe }}';
+                            if (customTextsStr && customTextsStr !== 'None') {
+                                try {
+                                    let customTexts = JSON.parse(customTextsStr);
+                                    for (let key in customTexts) {
+                                        let titleInput = document.querySelector(`input[name="custom_title_${key}"]`);
+                                        let descInput = document.querySelector(`textarea[name="custom_desc_${key}"]`);
+                                        if (titleInput && customTexts[key].title) titleInput.value = customTexts[key].title;
+                                        if (descInput && customTexts[key].desc) descInput.value = customTexts[key].desc;
+                                    }
+                                } catch(e) {
+                                    console.error("Failed to parse custom texts:", e);
+                                }
+                            }
+                            
+                            // Attach event listeners to all text inputs to trigger preview update
+                            const inputs = document.querySelectorAll('#custom-text-container input, #custom-text-container textarea');
+                            inputs.forEach(el => {
+                                el.addEventListener('input', updateEmailPreview);
+                            });
+                        });
+                    </script>
+                </fieldset>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;"><i class="fas fa-save"></i> Save Email Preferences</button>
+                </div>
+            </form>
+
+            <!-- Live Preview -->
+            <div style="background-color: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; display: flex; flex-direction: column;">
+                <h4 style="margin: 0 0 15px 0; color: var(--text-muted); font-size: 0.9rem;">Live Email Preview</h4>
+                <div id="email-preview-container" style="flex: 1; border-radius: 8px; padding: 20px; transition: all 0.3s ease;">
+                    <div id="ep-inner" style="max-width: 100%; margin: 0 auto; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: all 0.3s ease;">
+                        <div id="ep-header" style="padding-bottom: 20px; margin-bottom: 20px; border-bottom-width: 2px; border-bottom-style: solid; transition: all 0.3s ease;">
+                            <img id="ep-logo" src="/static/img/{{ config.email_logo }}" alt="Logo" style="width: 80px; margin-bottom: 10px; border-radius: 50%;">
+                            <h3 id="ep-header-text" style="margin:0;">{{ config.email_header_text }}</h3>
+                        </div>
+                        <div id="ep-content" style="transition: all 0.3s ease;">
+                            <p id="ep-critical-title" style="color: #ff4444; font-weight: bold; font-size: 1.2em; margin-top:0;">🚨 [CRITICAL] Intrusion Attempt Detected</p>
+                            <p id="ep-critical-desc">Immediate action required. An active intrusion attempt has been detected and neutralized by the IPDS.</p>
+                            
+                            <div id="ep-recs" style="margin-top:15px;">
+                                <strong>Recommended Immediate Action:</strong>
+                                <ol style="padding-left: 20px; margin-top:5px;">
+                                    <li>Check if the target system is vulnerable.</li>
+                                    <li>Source IP has been auto-blocked.</li>
+                                </ol>
+                            </div>
+
+                            <div style="margin-top: 20px;">
+                                <a href="#" id="ep-btn-primary" style="display: inline-block; padding: 8px 16px; text-decoration: none; margin-right: 10px; border-style: solid; border-width: 1px; transition: all 0.3s ease;">Open ROKY Application</a>
+                                <a href="#" id="ep-btn-secondary" style="display: inline-block; padding: 8px 16px; text-decoration: none; border-style: solid; border-width: 1px; transition: all 0.3s ease;">Open the Logs in ROKY</a>
+                            </div>
+                        </div>
+
+                        <div id="ep-metrics" style="display:none; margin-top: 25px; padding: 15px; border-top-width: 1px; border-top-style: solid; font-size: 11px; text-align: left; background: rgba(0,0,0,0.2);">
+                            <strong id="ep-metrics-title">System Diagnostics:</strong><br>
+                            CPU Usage: 12.4% &nbsp;|&nbsp; Memory Usage: 45.1%
+                        </div>
+
+                        <div id="ep-footer" style="margin-top: 30px; font-size: 11px; padding-top: 20px; border-top-width: 1px; border-top-style: solid; transition: all 0.3s ease;">
+                            <p id="ep-footer-text" style="margin-bottom:5px;">{{ config.email_footer_text|safe }}</p>
+                            <a href="#" id="ep-footer-link" style="text-decoration:none;">Open HADES Console</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateEmailPreview() {
+    const pColor = document.getElementById('email_primary_color').value;
+    const bColor = document.getElementById('email_bg_color').value;
+    const innerBg = document.getElementById('email_secondary_bg_color').value;
+    const aColor = document.getElementById('email_accent_color').value;
+    const tColor = document.getElementById('email_text_color').value;
+    const cColor = document.getElementById('email_critical_color').value;
+    const hText = document.getElementById('email_header_text').value || "ROKY Watchdog Protocol";
+    const fText = document.getElementById('email_footer_text').value || "Generated automatically by ROKY-IDPS.";
+    let logoUrl = document.getElementById('email_logo').value || "roky_avatar.png";
+
+    const fontFam = document.getElementById('email_font').value;
+    const fontSize = document.getElementById('email_font_size').value;
+    const align = document.getElementById('email_alignment').value;
+    const radius = document.getElementById('email_radius').value;
+    const btnStyle = document.getElementById('email_button_style').value;
+    const showLogo = document.getElementById('email_show_logo').checked;
+    const showRecs = document.getElementById('email_show_recs').checked;
+    const showMetrics = document.getElementById('email_show_metrics').checked;
+
+    const container = document.getElementById('email-preview-container');
+    const inner = document.getElementById('ep-inner');
+    const header = document.getElementById('ep-header');
+    const footer = document.getElementById('ep-footer');
+    const btnPrimary = document.getElementById('ep-btn-primary');
+    const btnSecondary = document.getElementById('ep-btn-secondary');
+
+    // Layout & Theme
+    container.style.backgroundColor = bColor;
+    container.style.fontFamily = fontFam;
+    
+    inner.style.backgroundColor = innerBg;
+    inner.style.border = "1px solid " + pColor;
+    inner.style.borderRadius = radius;
+
+    header.style.borderBottomColor = pColor;
+    header.style.textAlign = align;
+    document.getElementById('ep-header-text').innerText = hText;
+    document.getElementById('ep-header-text').style.color = tColor;
+
+    // Logo
+    const logoImg = document.getElementById('ep-logo');
+    if(!logoUrl.startsWith('http')) { logoUrl = '/static/img/' + logoUrl; }
+    logoImg.src = logoUrl;
+    logoImg.style.display = showLogo ? "inline-block" : "none";
+
+    // Content
+    const content = document.getElementById('ep-content');
+    content.style.color = tColor;
+    content.style.fontSize = fontSize;
+    
+    // Update critical preview logic based on inputs
+    const critTitleInput = document.querySelector('input[name="custom_title_intrusion"]');
+    const critDescInput = document.querySelector('textarea[name="custom_desc_intrusion"]');
+    document.getElementById('ep-critical-title').innerText = critTitleInput && critTitleInput.value ? critTitleInput.value : '🚨 [CRITICAL] Intrusion Attempt Detected';
+    document.getElementById('ep-critical-desc').innerText = critDescInput && critDescInput.value ? critDescInput.value : 'Immediate action required. An active intrusion attempt has been detected and neutralized by the IPDS.';
+    document.getElementById('ep-critical-title').style.color = cColor;
+    
+    // Recommendations
+    document.getElementById('ep-recs').style.display = showRecs ? "block" : "none";
+
+    // Metrics
+    const metricsDiv = document.getElementById('ep-metrics');
+    metricsDiv.style.display = showMetrics ? "block" : "none";
+    metricsDiv.style.borderTopColor = pColor;
+    metricsDiv.style.borderRadius = radius;
+    document.getElementById('ep-metrics-title').style.color = aColor;
+
+    // Button styling
+    btnPrimary.style.borderRadius = radius;
+    btnSecondary.style.borderRadius = radius;
+    
+    // Primary
+    if (btnStyle === "filled") {
+        btnPrimary.style.backgroundColor = pColor;
+        btnPrimary.style.color = "#ffffff";
+        btnPrimary.style.border = "1px solid " + pColor;
+        btnPrimary.style.textDecoration = "none";
+    } else if (btnStyle === "outlined") {
+        btnPrimary.style.backgroundColor = "transparent";
+        btnPrimary.style.color = aColor;
+        btnPrimary.style.border = "1px solid " + pColor;
+        btnPrimary.style.textDecoration = "none";
+    } else if (btnStyle === "minimalist") {
+        btnPrimary.style.backgroundColor = "transparent";
+        btnPrimary.style.color = aColor;
+        btnPrimary.style.border = "none";
+        btnPrimary.style.textDecoration = "underline";
+    }
+
+    // Secondary
+    btnSecondary.style.backgroundColor = innerBg;
+    btnSecondary.style.border = "1px solid " + aColor;
+    btnSecondary.style.color = "#ffffff";
+    if (btnStyle === "minimalist") {
+        btnSecondary.style.backgroundColor = "transparent";
+        btnSecondary.style.border = "none";
+        btnSecondary.style.textDecoration = "underline";
+    } else {
+        btnSecondary.style.textDecoration = "none";
+    }
+
+    // Footer
+    footer.style.textAlign = align;
+    footer.style.color = pColor;
+    footer.style.borderTopColor = "#1a3329";
+    document.getElementById('ep-footer-text').innerHTML = fText.replace(/\n/g, "<br>");
+    document.getElementById('ep-footer-link').style.color = pColor;
+}
+// Init preview on load
+document.addEventListener("DOMContentLoaded", updateEmailPreview);
+</script>
+
+<!-- Notifications Tab -->
+<div class="settings-panel" id="panel-notifications" style="display:none;">
+    <div class="chart-card">
+        <div class="chart-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <h3>🔔 Alert Routing & Notifications</h3>
+                <button type="button" class="info-btn" onclick="let p = this.closest('.chart-card').querySelector('.chart-info-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';" title="View Explanation">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="chart-info-panel" style="display: none; padding: 12px 20px; font-size: 0.88em; color: var(--text-muted); background: rgba(64,197,113,0.08); border-bottom: 1px solid rgba(64,197,113,0.15); line-height: 1.5; border-radius: 0 0 8px 8px; margin-bottom: 8px;">
+            <strong>Notification Channels:</strong> Configure how ROKY alerts you to Critical security events. Requires external API configuration or SMTP server setup.
+        </div>
+        <div style="padding:24px;">
+            <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">
+                Select where you want to receive immediate alerts when ROKY intercepts a Critical threat.
+            </p>
+            <form method="POST" action="{{ url_for('settings.update') }}" class="response-form">
+                <input type="hidden" name="tab" value="notifications">
+                
+                    <!-- ROKY In-App Alerts -->
+                    <div style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 12px; transition: all 0.3s ease; border: 1px solid rgba(64,197,113,0.3); background: rgba(64,197,113,0.05);">
+                        <div style="display: flex; flex-direction: column; flex: 1;">
+                            <span style="font-weight: 700; color: var(--green-light); font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
+                                <img src="{{ url_for('static', filename='img/roky_avatar.png') }}" style="width:20px; border-radius:50%; box-shadow: 0 0 8px rgba(64,197,113,0.5);">
+                                ROKY In-App Chatbot Alerts
+                            </span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; margin-bottom: 16px;">Select which events will cause ROKY to actively alert you within the UI via speech bubbles. (OTP Verification Codes are purposefully excluded)</span>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-left: 28px;">
+                                <label style="display:flex;align-items:center;gap:12px;cursor:pointer; padding: 6px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='rgba(64,197,113,0.08)'" onmouseout="this.style.background='transparent'">
+                                    <input type="checkbox" name="roky_auth_enabled" {% if config.notification_settings.get('roky_auth_enabled', True) %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--green);">
+                                    <span style="color: var(--text-primary);">Auth / Brute Force Alerts</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:12px;cursor:pointer; padding: 6px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='rgba(64,197,113,0.08)'" onmouseout="this.style.background='transparent'">
+                                    <input type="checkbox" name="roky_login_enabled" {% if config.notification_settings.get('roky_login_enabled', True) %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--green);">
+                                    <span style="color: var(--text-primary);">Successful Login to Dashboard</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:12px;cursor:pointer; padding: 6px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='rgba(64,197,113,0.08)'" onmouseout="this.style.background='transparent'">
+                                    <input type="checkbox" name="roky_db_login_enabled" {% if config.notification_settings.get('roky_db_login_enabled', True) %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--green);">
+                                    <span style="color: var(--text-primary);">Successful Login to Database</span>
+                                </label>
+                                <label style="display:flex;align-items:center;gap:12px;cursor:pointer; padding: 6px; border-radius: 6px; transition: background 0.2s;" onmouseover="this.style.background='rgba(64,197,113,0.08)'" onmouseout="this.style.background='transparent'">
+                                    <input type="checkbox" name="roky_root_login_enabled" {% if config.notification_settings.get('roky_root_login_enabled', True) %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--green);">
+                                    <span style="color: var(--text-primary);">Login as Root (Admin Elevation)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Email Channel -->
+                    <label class="toggle-label" style="display: flex; align-items: flex-start; gap: 16px; cursor: pointer; padding: 16px; border-radius: 12px; transition: all 0.3s ease; border: 1px solid rgba(64,197,113,0.3); background: rgba(64,197,113,0.05);" onmouseover="this.style.background='rgba(64,197,113,0.08)'" onmouseout="this.style.background='rgba(64,197,113,0.05)'">
+                        <input type="checkbox" name="email_notifications" {{ 'checked' if config.email_notifications }} style="width:20px; height:20px; margin-top:4px; accent-color: var(--green);">
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: 700; color: var(--green-light); font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                Email Alerts
+                            </span>
+                            <span style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Receive immediate email summaries for critical Authentication and Access events. Requires Email Server to be configured.</span>
+                        </div>
+                    </label>
+                    
+                </div>
+                </div>
+                
+                <div style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                    <button type="submit" class="response-btn primary">Save Notification Rules</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}
 
 {% block scripts %}
+<style>
+/* ── Provider selection grid ──────────────────── */
+.smtp-provider-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.smtp-provider-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+.smtp-provider-card:hover { background: rgba(255,255,255,0.07); border-color: rgba(64,197,113,0.3); }
+.smtp-provider-card.active { background: rgba(64,197,113,0.08); border-color: rgba(64,197,113,0.45); }
+.smtp-provider-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.smtp-provider-name { font-weight: 600; font-size: 0.88rem; }
+.smtp-provider-sub  { font-size: 0.7rem; color: var(--text-muted); }
+.smtp-provider-check {
+    margin-left: auto;
+    font-size: 1.1rem;
+    color: var(--green-bright);
+    width: 20px; text-align: center;
+}
+
+/* ── How-to guide ─────────────────────────────── */
+.smtp-howto {
+    background: rgba(64,197,113,0.06);
+    border: 1px solid rgba(64,197,113,0.18);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    animation: fadeSlide 0.3s ease;
+}
+@keyframes fadeSlide { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+.howto-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; font-weight: 600;
+    color: var(--green-bright); margin-bottom: 10px;
+}
+.howto-steps {
+    margin: 0; padding-left: 18px;
+    font-size: 0.79rem; color: var(--text-secondary);
+    line-height: 1.9;
+}
+.howto-steps code {
+    background: var(--bg-secondary);
+    padding: 1px 6px; border-radius: 4px;
+    font-family: monospace; font-size: 0.82em;
+    color: #00d4ff;
+}
+
+/* ── Status pill ──────────────────────────────── */
+.smtp-status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 99px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-muted);
+}
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; }
+.dot-green { background: #40c571; box-shadow: 0 0 6px #40c571; }
+.dot-grey  { background: #555; }
+</style>
+
 <script>
 function switchTab(name) {
     document.querySelectorAll('.settings-panel').forEach(p => p.style.display = 'none');
@@ -332,5 +1247,85 @@ function switchTab(name) {
     document.getElementById('panel-' + name).style.display = 'block';
     document.getElementById('tab-' + name).classList.add('active');
 }
+
+/* ── SMTP provider presets ──────────────────────── */
+const PROVIDERS = {
+    gmail:   { host: 'smtp.gmail.com',          port: '587' },
+    outlook: { host: 'smtp.office365.com',       port: '587' },
+    brevo:   { host: 'smtp-relay.brevo.com',     port: '587' },
+    custom:  { host: '',                         port: '587' },
+};
+
+let activeProvider = 'gmail';
+
+function selectProvider(name) {
+    // Update card visuals
+    document.querySelectorAll('.smtp-provider-card').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.smtp-provider-check').forEach(c => c.textContent = '');
+    document.getElementById('card-' + name).classList.add('active');
+    document.getElementById('check-' + name).innerHTML = '&#10003;';
+
+    // Show correct how-to
+    document.querySelectorAll('[id^="howto-"]').forEach(h => h.style.display = 'none');
+    document.getElementById('howto-' + name).style.display = 'block';
+
+    // Pre-fill fields (only if currently empty or matching old preset)
+    const hostEl = document.getElementById('smtp_host');
+    const portEl = document.getElementById('smtp_port');
+    const preset = PROVIDERS[name];
+    if (preset.host) { hostEl.value = preset.host; }
+    portEl.value = preset.port;
+    if (name === 'custom') { hostEl.focus(); }
+
+    activeProvider = name;
+}
+
+/* ── Password visibility ────────────────────────── */
+function toggleSmtpPass() {
+    const inp = document.getElementById('smtp_pass');
+    const icon = document.getElementById('smtpEyeIcon');
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    icon.innerHTML = show
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+}
+
+/* ── Live test email ────────────────────────────── */
+function sendTestEmail() {
+    const btn    = document.getElementById('smtpTestBtn');
+    const result = document.getElementById('smtpTestResult');
+    btn.disabled = true;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;animation:spin 1s linear infinite"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg> Sending…';
+    result.textContent = '';
+    result.style.color = 'var(--text-muted)';
+
+    fetch('{{ url_for("settings.smtp_test") }}', {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        result.textContent = data.ok ? '✓ ' + data.msg : '✗ ' + data.msg;
+        result.style.color  = data.ok ? '#40c571' : '#ff4d4d';
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send Test Email';
+    })
+    .catch(() => {
+        result.textContent = '✗ Network error — check server logs';
+        result.style.color  = '#ff4d4d';
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Send Test Email';
+    });
+}
+
+/* Auto-jump logic */
+if (window.location.hash) { 
+    const tabName = window.location.hash.substring(1);
+    if (document.getElementById('tab-' + tabName)) {
+        switchTab(tabName);
+    }
+}
 </script>
 {% endblock %}
+

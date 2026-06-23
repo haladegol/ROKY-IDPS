@@ -10,6 +10,7 @@ from flask import Blueprint, render_template, request
 from flask_login import login_required, current_user
 from sqlalchemy import func
 from models.database import db, AttackLog, AnalysisSession
+from utils.stats import get_session_severity_counts
 
 network_bp = Blueprint("network", __name__)
 
@@ -37,7 +38,9 @@ def index():
         "encryption": {"ratio": 0, "type": "N/A"},
         "connection": {"type": "Ethernet (802.3)"},
         "architecture": {"type": "Mesh Infrastructure", "subnet": "Distributed", "internal_count": 0},
-        "detection_rate": 0
+        "detection_rate": 0,
+        "severity_counts": get_session_severity_counts(current_user.id),
+        "dataset_total_flows": 0
     }
 
     if not all_sessions: return render_template("network.html", **context)
@@ -48,6 +51,7 @@ def index():
     context["current_session_id"] = s.id
     context["current_session_name"] = s.filename
     context["total_flows"] = s.total_flows or 0
+    context["dataset_total_flows"] = s.total_flows or 0
     context["total_anomaly"] = s.anomaly_count or 0
 
     def is_valid_ip(val):
@@ -90,9 +94,9 @@ def index():
     try:
         data = json.loads(s.results_json) if s.results_json else {}
         
-        # --- FORCED SURGICAL RE-SCAN (VERSION 6.0) ---
+        # --- FORCED SURGICAL RE-SCAN (VERSION 7.0) ---
         cache_v = data.get("cache_v", 0)
-        if cache_v < 6:
+        if cache_v < 7:
             if s.filepath and os.path.exists(s.filepath):
                 probe_df = pd.read_csv(s.filepath, nrows=100, sep=None, engine='python')
                 cols = [c.strip() for c in probe_df.columns]
@@ -131,7 +135,8 @@ def index():
                     "flags": {f: 0 for f in flag_map.keys()},
                     "transport": {"TCP": 0, "UDP": 0, "ICMP": 0, "Other": 0},
                     "ip_stats": {}, "device_metadata": {}, 
-                    "source_ips": set(), "dest_ips": set()
+                    "source_ips": set(), "dest_ips": set(),
+                    "encrypted_flows": 0, "unencrypted_flows": 0
                 }
 
                 # Scan
@@ -177,6 +182,14 @@ def index():
                         for p, cnt in pvc.items():
                             pn = map_proto(p)
                             if pn in s_cache["transport"]: s_cache["transport"][pn] += int(cnt)
+                    
+                    if dport:
+                        dport_vc = chunk[dport].astype(str).str.replace('.0','', regex=False).value_counts()
+                        for p, cnt in dport_vc.items():
+                            if p in ('443', '8443', '22'):
+                                s_cache["encrypted_flows"] += int(cnt)
+                            elif p in ('80', '8080', '21', '23'):
+                                s_cache["unencrypted_flows"] += int(cnt)
 
                 s_cache["source_ips"] = list(s_cache["source_ips"]); s_cache["dest_ips"] = list(s_cache["dest_ips"])
                 for ip in s_cache["device_metadata"]:
@@ -184,7 +197,7 @@ def index():
                     s_cache["device_metadata"][ip]["ports"] = sorted(list(s_cache["device_metadata"][ip]["ports"]), key=lambda x: int(x) if x.isdigit() else 0)[:5]
 
                 data["comprehensive_cache"] = s_cache
-                data["cache_v"] = 6; s.results_json = json.dumps(data); db.session.commit()
+                data["cache_v"] = 7; s.results_json = json.dumps(data); db.session.commit()
 
         # --- RENDER ---
         cc = data["comprehensive_cache"]
@@ -227,11 +240,20 @@ def index():
                         "risk": 0
                     })
 
+        enc_f = cc.get("encrypted_flows", 0)
+        unenc_f = cc.get("unencrypted_flows", 0)
+        if enc_f + unenc_f > 0:
+            enc_ratio = round((enc_f / (enc_f + unenc_f)) * 100, 1)
+            enc_type = "Encrypted" if enc_f > unenc_f else "Unencrypted"
+        else:
+            enc_ratio = 0
+            enc_type = "Unknown"
+
         context["device_list"] = sorted(context["device_list"], key=lambda x: x["flows"], reverse=True)[:500]
         context["topology_nodes"] = sorted(context["topology_nodes"], key=lambda x: x["flows"], reverse=True)[:50]
-        context["encryption"] = {"ratio": 99.4, "type": "Forensic"}
+        context["encryption"] = {"ratio": enc_ratio, "type": enc_type}
         context["architecture"] = {"type": "Mesh Infrastructure", "subnet": "Distributed", "internal_count": max(context["total_assets"], len(context["topology_nodes"]))}
 
-    except Exception as e: print(f"HADES Surgical Discovery Fatal v6: {e}")
+    except Exception as e: print(f"ROKY Surgical Discovery Fatal v6: {e}")
 
     return render_template("network.html", **context)

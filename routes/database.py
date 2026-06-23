@@ -1,4 +1,4 @@
-"""Database Viewer routes — SQLite browser integrated into HADES dashboard.
+"""Database Viewer routes — SQLite browser integrated into ROKY dashboard.
 Requires admin user account (no separate password).
 """
 from functools import wraps
@@ -10,11 +10,11 @@ from models.database import db, AttackLog, AnalysisSession, SystemLog, User, Blo
 database_bp = Blueprint("database", __name__, url_prefix="/database")
 
 
-from routes.auth import hades_root_required
+from routes.auth import roky_root_required
 
 @database_bp.route("/")
 @database_bp.route("/explorer")
-@hades_root_required
+@roky_root_required
 def explorer():
     """Show all database tables with row counts and schema."""
     inspector = inspect(db.engine)
@@ -29,17 +29,20 @@ def explorer():
             "columns": [{"name": c["name"], "type": str(c["type"])} for c in columns],
             "row_count": row_count,
         })
+    config = AlertConfig.query.first()
+    if getattr(config, 'roky_db_login_enabled', True):
+        flash("ROKY: Directly hooked into the core database cluster. Be careful, Commander.", "roky")
     return render_template("database/explorer.html", tables=tables)
 
 
 @database_bp.route("/table/<table_name>")
-@hades_root_required
+@roky_root_required
 def view_table(table_name):
     """View rows of a specific table with pagination and filtering."""
     # Security: only allow known tables
     allowed_tables = {
         "users", "attack_logs", "analysis_sessions", "system_logs",
-        "blocked_ips", "alert_configs", "simulation_results",
+        "blocked_ips", "alert_configs", "simulation_results", "signatures"
     }
     if table_name not in allowed_tables:
         flash("Table not found.", "error")
@@ -117,7 +120,7 @@ def view_table(table_name):
     )
 
 @database_bp.route("/toggle-mode", methods=["POST"])
-@hades_root_required
+@roky_root_required
 def toggle_mode():
     from flask import session
     current_mode = session.get("db_write_mode", False)
@@ -126,7 +129,7 @@ def toggle_mode():
     return redirect(request.headers.get("Referer") or url_for("database.explorer"))
 
 @database_bp.route("/edit/<table>/<int:row_id>", methods=["POST"])
-@hades_root_required
+@roky_root_required
 def edit_row(table, row_id):
     from flask import session
     if not session.get("db_write_mode"):
@@ -202,7 +205,7 @@ def edit_row(table, row_id):
 
 
 @database_bp.route("/attack-logs")
-@hades_root_required
+@roky_root_required
 def attack_logs():
     """Dedicated attack logs viewer with advanced filtering."""
     page = request.args.get("page", 1, type=int)

@@ -14,7 +14,7 @@ def seed_data():
         if not admin:
             admin = User(
                 username="admin",
-                email="admin@hades.ai",
+                email="admin@roky.ai",
                 password_hash=generate_password_hash("admin123"),
                 is_admin=True
             )

@@ -1,5 +1,5 @@
 import sqlite3
-c = sqlite3.connect('hades_secure.db')
+c = sqlite3.connect('roky_secure.db')
 tables = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
 print("Tables:", tables)
 for t in tables:

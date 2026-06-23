@@ -24,7 +24,7 @@ class Stage1BinaryClassifier:
         model_path = os.path.join(self.models_dir, self.MODEL_FILENAME)
         if os.path.exists(model_path):
             self.model = joblib.load(model_path)
-            self.is_trained = True
+            self.is_trained = hasattr(self.model, "classes_")
         else:
             self.model = RandomForestClassifier(
                 n_estimators=200,
@@ -47,14 +47,16 @@ class Stage1BinaryClassifier:
         """Predict Normal (0) vs Anomaly (1)."""
         if not self.is_trained:
             return self._demo_predict(X)
-        X_arr = X.values if hasattr(X, 'values') else X
+        from models.ml.align import align_X_to_model
+        X_arr = align_X_to_model(X, self.model)
         return self.model.predict(X_arr)
 
     def predict_proba(self, X):
         """Return prediction probabilities."""
         if not self.is_trained:
             return self._demo_predict_proba(X)
-        X_arr = X.values if hasattr(X, 'values') else X
+        from models.ml.align import align_X_to_model
+        X_arr = align_X_to_model(X, self.model)
         return self.model.predict_proba(X_arr)
 
     def save_model(self):

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>HADES IDPS - Analysis Report: {{ session.filename }}</title>
+    <title>ROKY IDPS - Analysis Report: {{ session.filename }}</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
 
@@ -120,18 +120,18 @@
             border: 1px solid #ccc;
         }
 
-        .badge.critical { background: #ffe3e3; color: #c92a2a; border-color: #ffc9c9; }
-        .badge.high { background: #ffdeeb; color: #a61e4d; border-color: #fcc2d7; }
-        .badge.medium { background: #fff4e6; color: #e8590c; border-color: #ffd8a8; }
-        .badge.low { background: #eebefa; color: #862e9c; border-color: #eebefa; }
-        .badge.info { background: #e7f5ff; color: #1864ab; border-color: #d0ebff; }
+        .badge.critical { background: rgba(255, 59, 59, 0.1); color: #ff3b3b; border-color: rgba(255, 59, 59, 0.25); }
+        .badge.high { background: rgba(255, 146, 43, 0.1); color: #ff922b; border-color: rgba(255, 146, 43, 0.25); }
+        .badge.medium { background: rgba(255, 212, 59, 0.1); color: #ffd43b; border-color: rgba(255, 212, 59, 0.3); }
+        .badge.low { background: rgba(64, 197, 113, 0.1); color: #40c571; border-color: rgba(64, 197, 113, 0.25); }
+        .badge.info { background: rgba(200, 200, 200, 0.1); color: var(--text-muted); border-color: rgba(200, 200, 200, 0.2); }
 
         .btn-print {
             display: block;
             width: 200px;
             margin: 0 auto 20px;
             padding: 10px 15px;
-            background: #000;
+            background: var(--bg-secondary);
             color: #fff;
             text-align: center;
             text-decoration: none;
@@ -148,7 +148,7 @@
 
     <div class="header">
         <div>
-            <h1>HADES IDPS</h1>
+            <h1>ROKY IDPS</h1>
             <p>Full Analysis Forensics Report</p>
         </div>
         <div class="meta-info">
@@ -205,7 +205,7 @@
     </table>
 
     <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #777;">
-        Generated automatically by HADES Intrusion Detection & Prevention System.
+        Generated automatically by Hierarchical Anomaly Detection & Elimination System - Intrusion Detection & Prevention System (ROKY-IDPS).
     </div>
 
     <script>
