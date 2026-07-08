@@ -42,7 +42,7 @@
                     <span class="stage-detail">14+ Attack Types</span>
                 </div>
             </div>
-            <div class="pipeline-arrow" style="color:var(--green-mid);">→</div>
+            <div class="pipeline-arrow" style="color:var(--green-mid);">➔</div>
             <div class="pipeline-stage stage-ips" id="pipeStageIPS" style="border-color:#40c571; background: rgba(64,197,113,0.05);">
                 <div class="stage-number" style="background:var(--green-mid); color:#091413; box-shadow: 0 0 15px rgba(64,197,113,0.4);">IPS</div>
                 <div class="stage-info">
@@ -123,7 +123,7 @@
             <div style="font-size:1.4rem;font-weight:800;color: var(--text-primary);line-height:1;">
                 {{ '{:,}'.format(s.get('detected_by_stage2_2', 0)) }}
             </div>
-            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Detections via Stage 2.2</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">Escaped Anomalies Caught</div>
             <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
                 <span style="font-size:0.68rem;background:rgba(255,146,43,0.12);color:#ff922b;padding:2px 7px;border-radius:4px;">Linked to Stage 1</span>
                 <span style="font-size:0.68rem;background:rgba(255,146,43,0.08);color:#ff922b;padding:2px 7px;border-radius:4px;">Fallback</span>
@@ -897,34 +897,26 @@
     const spAtkFb = {{ s.get('specific_attack_distribution', {})|tojson }};
     let spAtkRaw = Object.keys(spAtkSrc).length > 0 ? spAtkSrc : spAtkFb;
 
-    // Force ALL 15 canonical ROKY attacks to be present in the JS array, ignoring caching errors
-    const ROKY_CANONICAL = [
-        'Botnet-Ares', 'Brute-Force-Web', 'DDoS-HOIC', 'DDoS-LOIC-HTTP', 'DDoS-LOIC-UDP', 
-        'DoS-GoldenEye', 'DoS-Hulk', 'DoS-SlowHTTPTest', 'DoS-Slowloris', 'FTP-BruteForce', 
-        'Infiltration-CoolDisk', 'Infiltration-Dropbox', 'SQL-Injection', 'SSH-BruteForce', 'XSS'
-    ];
-    let paddedSpData = {};
+    
+    let spData = {};
     for (let k of Object.keys(spAtkRaw)) {
         let clean = k.includes(': ') ? k.split(': ')[1] : k;
-        paddedSpData[clean] = spAtkRaw[k];
-    }
-    for (let atk of ROKY_CANONICAL) {
-        if (!(atk in paddedSpData)) paddedSpData[atk] = 0;
+        if (spAtkRaw[k] > 0) {
+            spData[clean] = spAtkRaw[k];
+        }
     }
 
-    if (Object.keys(paddedSpData).length > 0) {
-        // Ensure we force it to show all 15, removing any 0-value filtering Chart.js might attempt
-        const spL = Object.keys(paddedSpData);
-        const spV = Object.values(paddedSpData);
-        // Map 0 values to a tiny decimal so they still appear on the donut and force the legend
-        const forcedVals = spV.map(v => v === 0 ? 0.001 : v);
+    if (Object.keys(spData).length > 0) {
+        const spL = Object.keys(spData);
+        const spV = Object.values(spData);
+
         
         const tColors = [COLORS.red, COLORS.purple, COLORS.orange, COLORS.pink,
                          COLORS.yellow, COLORS.blue, COLORS.greenLight, COLORS.greenBright,
                          '#e64980', '#fd7e14', '#20c997', '#339af0', '#94d82d', '#f03e3e', '#adb5bd'];
         new Chart(document.getElementById('stage3DonutChart'), {
             type: 'doughnut',
-            data: { labels: spL, datasets: [{ data: forcedVals,
+            data: { labels: spL, datasets: [{ data: spV,
                 backgroundColor: spL.map((_, i) => tColors[i % tColors.length] + '88'), 
                 borderColor: spL.map((_, i) => tColors[i % tColors.length]), 
                 borderWidth: 2 }] },

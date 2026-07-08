@@ -75,7 +75,6 @@ def seed_data():
                     atk = random.choice(["DoS-Hulk", "Botnet-Ares", "Infiltration-Dropbox", "SQL-Injection", "FTP-BruteForce"])
                     log = AttackLog(
                         user_id=admin.id,
-                        session_id=session.id,
                         filename=filename,
                         total_flows=total_flows,
                         normal_count=normal_count,

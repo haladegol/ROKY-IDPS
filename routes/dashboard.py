@@ -389,14 +389,31 @@ def index():
 
 def _build_admin_data():
     """Gather all admin panel data for the dashboard.
-    (Patched to skip loading massive ML models on every page load)"""
+    Reads metrics from lightweight JSON cache and dynamically counts model files."""
+    import os, json, glob
+    from flask import current_app
     
-    # Mock ML stats to avoid loading .pkl files (which takes 30 seconds)
-    s1_metrics = {"accuracy": 98.72, "precision": 97.91}
+    # Load Stage 1 metrics from cache
+    s1_metrics = {"accuracy": 0.0, "precision": 0.0}
+    cache_file = os.path.join(current_app.root_path, "trained_models", "stage1_metrics.json")
+    if os.path.exists(cache_file):
+        try:
+            with open(cache_file, "r") as f:
+                s1_metrics = json.load(f)
+        except Exception:
+            pass
+
+    # Dynamically count models
+    model_dir = os.path.join(current_app.root_path, "trained_models")
+    s2_model_count = len(glob.glob(os.path.join(model_dir, "stage2_category_*.pkl")))
+    s3_model_count = len(glob.glob(os.path.join(model_dir, "stage3_*.pkl")))
     
     s2_detections = db.session.query(func.count(AttackLog.id)).filter(
         AttackLog.detected_by.in_(["stage2.1", "stage2.2"])
     ).scalar() or 0
+    
+    # Dynamically count unique specific attacks in logs
+    s3_attacks = db.session.query(func.count(func.distinct(AttackLog.specific_attack))).scalar() or 0
 
     # Database stats — use cache for signatures (5M rows), direct counts for small tables
     from utils.stats_cache import get_cached_signature_stats
@@ -428,10 +445,10 @@ def _build_admin_data():
     return {
         "stage1_accuracy": s1_metrics.get("accuracy", 0),
         "stage1_precision": s1_metrics.get("precision", 0),
-        "stage2_categories": 5,
+        "stage2_categories": s2_model_count,
         "stage2_detections": s2_detections,
-        "stage3_attacks": 15,
-        "stage3_models": 5,
+        "stage3_attacks": s3_attacks,
+        "stage3_models": s3_model_count,
         "db_tables": len(table_names),
         "db_total_records": total_records,
         "db_attack_logs": db_attack_logs,

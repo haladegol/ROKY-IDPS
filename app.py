@@ -286,4 +286,82 @@ def create_app():
 
 if __name__ == "__main__":
     app = create_app()
+    
+    # Send System Health/Startup Alert
+    with app.app_context():
+        from models.database import AlertConfig
+        config = AlertConfig.query.first()
+        if config and config.notification_settings.get('alert_health_enabled', True):
+            try:
+                from utils.email_templates import AUTH_TEMPLATE, build_email_html
+                from utils.email_alert import send_watchdog_alert
+                from datetime import datetime
+                import psutil
+                
+                subj_prefix = getattr(config, 'email_subject_prefix', '[ROKY Watchdog] ')
+                subj = f"{subj_prefix}🟢 System Health: ROKY Initialized"
+                timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+                
+                cpu = psutil.cpu_percent(interval=0.1)
+                ram = psutil.virtual_memory().percent
+                
+                body = (AUTH_TEMPLATE
+                        .replace("{timestamp}", timestamp)
+                        .replace("{service}", "ROKY IDPS System Daemon")
+                        .replace("{user_ip}", "Localhost")
+                        .replace("{status}", "System Online")
+                        .replace("{details}", f"ROKY core services initialized successfully. CPU: {cpu}%, RAM: {ram}%."))
+                
+                html_body = build_email_html(body, config, alert_type='health')
+                logo_name = getattr(config, 'email_logo', 'roky_avatar.png')
+                send_watchdog_alert(subj, html_body, logo_filename=logo_name)
+            except Exception as e:
+                print(f"System Health Alert Error: {e}")
+    import threading
+    import time
+
+    def hourly_health_monitor():
+        """Background daemon thread to send hourly health status exactly on the hour."""
+        from datetime import datetime, timedelta
+        while True:
+            now = datetime.now()
+            next_hour = (now + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+            sleep_seconds = (next_hour - now).total_seconds()
+            time.sleep(sleep_seconds)
+            
+            with app.app_context():
+                from models.database import AlertConfig
+                config = AlertConfig.query.first()
+                if config and config.notification_settings.get('alert_health_enabled', True):
+                    try:
+                        from utils.email_templates import AUTH_TEMPLATE, build_email_html
+                        from utils.email_alert import send_watchdog_alert
+                        from datetime import datetime
+                        import psutil
+                        
+                        subj_prefix = getattr(config, 'email_subject_prefix', '[ROKY Watchdog] ')
+                        subj = f"{subj_prefix}🟢 System Health: ROKY Hourly Status"
+                        timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+                        
+                        cpu = psutil.cpu_percent(interval=0.1)
+                        ram = psutil.virtual_memory().percent
+                        
+                        body = (AUTH_TEMPLATE
+                                .replace("{timestamp}", timestamp)
+                                .replace("{service}", "ROKY IDPS System Daemon")
+                                .replace("{user_ip}", "Localhost")
+                                .replace("{status}", "System Online (Hourly Check)")
+                                .replace("{details}", f"ROKY core services running normally. CPU: {cpu}%, RAM: {ram}%."))
+                        
+                        html_body = build_email_html(body, config, alert_type='health')
+                        logo_name = getattr(config, 'email_logo', 'roky_avatar.png')
+                        send_watchdog_alert(subj, html_body, logo_filename=logo_name)
+                    except Exception as e:
+                        print(f"Hourly Health Alert Error: {e}")
+
+    import os
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true" or not app.debug:
+        monitor_thread = threading.Thread(target=hourly_health_monitor, daemon=True)
+        monitor_thread.start()
+                
     app.run(debug=True, host="0.0.0.0", port=5000)

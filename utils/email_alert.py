@@ -5,7 +5,7 @@ from email.mime.image import MIMEImage
 import os
 from flask import current_app
 
-def send_watchdog_alert(subject, body, is_html=True, logo_filename="roky_avatar.png", is_otp=False):
+def send_watchdog_alert(subject, body, is_html=True, logo_filename="roky_avatar.png", is_otp=False, to_email=None):
     """Send a real-time watchdog email alert using the configured SMTP server."""
     # We must be within a Flask app context to read current_app.config
     try:
@@ -22,7 +22,7 @@ def send_watchdog_alert(subject, body, is_html=True, logo_filename="roky_avatar.
         sender  = current_app.config.get('SMTP_SENDER', 'noreply@hades-idps.ai')
         use_tls = current_app.config.get('SMTP_USE_TLS', False)
         
-        to_addr = user if user else sender
+        to_addr = to_email if to_email else (user if user else sender)
         
         if not to_addr:
             print("Watchdog Alert: No recipient email configured (SMTP_USER is empty).")
@@ -54,18 +54,32 @@ def send_watchdog_alert(subject, body, is_html=True, logo_filename="roky_avatar.
             except Exception as img_err:
                 print(f"Watchdog alert: failed to attach logo - {img_err}")
 
-        if use_tls:
-            with smtplib.SMTP(host, port, timeout=10) as srv:
-                srv.ehlo()
-                srv.starttls()
-                srv.ehlo()
-                if user and pwd:
-                    srv.login(user, pwd)
-                srv.sendmail(sender, [to_addr], msg.as_string())
-        else:
-            with smtplib.SMTP(host, port, timeout=5) as srv:
-                srv.sendmail(sender, [to_addr], msg.as_string())
-                
-        print(f"Watchdog alert email successfully sent to {to_addr}")
+        import time
+        max_retries = 3
+        retry_delay = 2
+        
+        for attempt in range(max_retries):
+            try:
+                if use_tls:
+                    with smtplib.SMTP(host, port, timeout=10) as srv:
+                        srv.ehlo()
+                        srv.starttls()
+                        srv.ehlo()
+                        if user and pwd:
+                            srv.login(user, pwd)
+                        srv.sendmail(sender, [to_addr], msg.as_string())
+                else:
+                    with smtplib.SMTP(host, port, timeout=10) as srv:
+                        srv.sendmail(sender, [to_addr], msg.as_string())
+                        
+                print(f"Watchdog alert email successfully sent to {to_addr}")
+                break
+            except Exception as inner_e:
+                if attempt < max_retries - 1:
+                    print(f"Watchdog alert email failed (Attempt {attempt+1}/{max_retries}): {inner_e}. Retrying in {retry_delay}s...")
+                    time.sleep(retry_delay)
+                    retry_delay *= 2
+                else:
+                    raise inner_e
     except Exception as e:
-        print(f"Watchdog alert email failed to send: {e}")
+        print(f"Watchdog alert email failed to send after retries: {e}")

@@ -36,7 +36,7 @@ def _send_otp_email(email, username, otp):
     html_body = build_email_html(body, config) # OTP doesn't use alert_header_block
     
     logo_name = getattr(config, 'email_logo', 'roky_avatar.png')
-    send_watchdog_alert(subject, html_body, logo_filename=logo_name, is_otp=True)
+    send_watchdog_alert(subject, html_body, logo_filename=logo_name, is_otp=True, to_email=email)
 
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
@@ -72,19 +72,24 @@ def login():
                 
                 # Generate OTP (Prevent overwrite race condition)
 
+                is_new_otp = False
                 if 'login_otp' in session and session.get('login_otp_expiry', 0) > datetime.utcnow().timestamp():
                     otp = session['login_otp']
                 else:
                     otp = "".join(random.choices(string.ascii_uppercase + string.digits, k=6))
                     session['login_otp'] = otp
                     session['login_otp_expiry'] = (datetime.utcnow() + timedelta(minutes=5)).timestamp()
+                    is_new_otp = True
                 
                 session['pending_user_id'] = user.id
                 
                 config = AlertConfig.query.first()
                 if config.notification_settings.get('alert_otp_enabled', True):
-                    _send_otp_email(user.email, user.username, otp)
-                    flash("Verification code sent to your email.", "info")
+                    if is_new_otp:
+                        _send_otp_email(user.email, user.username, otp)
+                        flash("Verification code sent to your email.", "info")
+                    else:
+                        flash("An existing verification code is still valid. Check your email.", "info")
                 else:
                     flash(f"OTP Alert is disabled. Your code is: {otp} (View in Terminal/Logs)", "info")
                     print(f"[*] OTP generated for {username}: {otp}")
@@ -170,7 +175,8 @@ def verify_otp():
 
         if str(otp_input) == str(expected_otp):
             user = User.query.get(user_id)
-            login_user(user, remember=True)
+            login_user(user, remember=False)
+            session.permanent = True
             
             # Clear session data
             session.pop('pending_user_id', None)
@@ -182,7 +188,7 @@ def verify_otp():
             
             # Send Successful Login Email
             config = AlertConfig.query.first()
-            if config.notification_settings.get('alert_login_enabled', True):
+            if config.notification_settings.get('alert_login_enabled', True) or config.notification_settings.get('roky_login_enabled', True):
                 from utils.email_templates import LOGIN_TEMPLATE, build_email_html
                 from utils.email_alert import send_watchdog_alert
                 
@@ -231,7 +237,7 @@ def root_login():
             db.session.commit()
             
             config = AlertConfig.query.first()
-            if config.notification_settings.get('alert_root_login_enabled', True):
+            if config.notification_settings.get('alert_root_login_enabled', True) or config.notification_settings.get('roky_root_login_enabled', True):
                 from utils.email_templates import ROOT_LOGIN_TEMPLATE, build_email_html
                 from utils.email_alert import send_watchdog_alert
                 

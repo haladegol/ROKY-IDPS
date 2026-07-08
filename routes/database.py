@@ -30,8 +30,29 @@ def explorer():
             "row_count": row_count,
         })
     config = AlertConfig.query.first()
-    if getattr(config, 'roky_db_login_enabled', True):
+    if config.notification_settings.get('alert_db_login_enabled', True) or getattr(config, 'roky_db_login_enabled', True):
         flash("ROKY: Directly hooked into the core database cluster. Be careful, Commander.", "roky")
+        try:
+            from utils.email_templates import AUTH_TEMPLATE, build_email_html
+            from utils.email_alert import send_watchdog_alert
+            from datetime import datetime
+            
+            subj_prefix = getattr(config, 'email_subject_prefix', '[ROKY Watchdog] ')
+            subj = f"{subj_prefix}✅ Database Access: {current_user.username}"
+            timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+            
+            body = (AUTH_TEMPLATE
+                    .replace("{timestamp}", timestamp)
+                    .replace("{service}", "ROKY Secure Database")
+                    .replace("{user_ip}", "Local/Verified")
+                    .replace("{status}", "Authenticated Connection")
+                    .replace("{details}", f"User {current_user.username} has established a secure session to hades_secure.db."))
+            
+            html_body = build_email_html(body, config, alert_type='dblogin')
+            logo_name = getattr(config, 'email_logo', 'roky_avatar.png')
+            send_watchdog_alert(subj, html_body, logo_filename=logo_name)
+        except Exception as e:
+            print(f"DB Alert Error: {e}")
     return render_template("database/explorer.html", tables=tables)
 
 

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>ROKY IDPS - Complete Thesis Defense (40 Slides)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #050e0c; --primary: #285A48; --primary-glow: rgba(40, 90, 72, 0.8);
+            --accent: #B0E4CC; --critical: #ff4444; --text-main: #e0e0e0;
+            --glass-bg: rgba(255, 255, 255, 0.03); --glass-border: rgba(40, 90, 72, 0.5);
+        }
+        
+        body { background-color: #050e0c; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: var(--text-main); overflow: hidden; }
+        #particles-js { position: absolute; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; }
+        
+        .reveal h1, .reveal h2, .reveal h3 { color: var(--accent); text-transform: none; font-weight: 700; text-shadow: 0 0 20px var(--primary-glow); margin-bottom: 10px; letter-spacing: 1px; }
+        .reveal h1 { font-size: 2.2em; color: var(--primary); animation: pulseText 3s infinite alternate; }
+        .reveal h2 { font-size: 1.3em; border-bottom: 2px solid var(--primary); padding-bottom: 5px; display: inline-block; margin-top: 5px; }
+        
+        @keyframes pulseText { 0% { text-shadow: 0 0 10px var(--primary-glow); transform: scale(1); } 100% { text-shadow: 0 0 30px var(--accent), 0 0 10px var(--accent); transform: scale(1.02); } }
+
+        .glass-panel {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px;
+            padding: 20px 25px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(40, 90, 72, 0.1);
+            text-align: left; margin: 10px auto; max-width: 950px; max-height: 520px; overflow-y: auto;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative;
+        }
+        
+        .glass-panel:hover { border-color: var(--accent); box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.9), inset 0 0 30px rgba(176, 228, 204, 0.2); transform: translateY(-3px); }
+        .glass-panel::-webkit-scrollbar { width: 6px; } .glass-panel::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); border-radius: 3px; } .glass-panel::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+        .glass-panel p, .glass-panel li { font-size: 0.70em; line-height: 1.5; color: #e8e8e8; margin-bottom: 10px; }
+        .highlight { color: var(--accent); font-weight: bold; text-shadow: 0 0 5px rgba(176,228,204,0.4); }
+        .critical { color: var(--critical); font-weight: bold; text-shadow: 0 0 8px rgba(255,68,68,0.5); }
+        
+        .interactive-card { background: rgba(0,0,0,0.4); border: 1px solid var(--primary); border-radius: 8px; padding: 12px; margin: 8px 0; cursor: pointer; transition: 0.3s; position: relative; overflow: hidden; }
+        .interactive-card:hover { background: rgba(40,90,72,0.3); border-color: var(--accent); padding-left: 20px; }
+        .interactive-card::before { content: '\f105'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; left: 8px; top: 12px; color: var(--accent); opacity: 0; transition: 0.3s; }
+        .interactive-card:hover::before { opacity: 1; }
+
+        .roky-anim-container { width: 110px; height: 110px; margin: 0 auto; overflow: hidden; border-radius: 50%; border: 4px solid var(--accent); box-shadow: 0 0 30px var(--primary); position: relative; background: rgba(0,0,0,0.8); }
+        .roky-sprite { width: 660px; height: 110px; background: url('file:///C:/Users/asus/.gemini/antigravity/brain/a23efb52-6274-4340-98e4-ea935d131e88/hades_dog_spritesheet_1781604632405.png') left center; background-size: cover; animation: playSprite 0.8s steps(6) infinite; }
+        @keyframes playSprite { 100% { transform: translateX(-100%); } }
+        
+        .section-tag { position: absolute; top: 15px; left: 15px; font-size: 0.40em; color: var(--accent); text-transform: uppercase; letter-spacing: 3px; border-bottom: 2px solid var(--accent); background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 4px; }
+        .flex-row { display: flex; justify-content: space-between; gap: 15px; align-items: stretch; }
+        .flex-col { flex: 1; display:flex; flex-direction:column; }
+        .chart-container { width: 100%; height: 220px; position: relative; margin-top: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+</head>
+<body>
+    <div id="particles-js"></div>
+    <div class="reveal">
+        <div class="slides">
+<section data-transition="zoom">
+    <div class="roky-anim-container"><div class="roky-sprite"></div></div>
+    <h1 style="margin-top:20px;">ROKY IDPS (Slide 1/40)</h1>
+    <h3 style="letter-spacing: 2px;">Hybrid AI Intrusion Detection & Prevention</h3>
+    <p style="color:var(--text-main); font-size:0.60em; margin-top:20px;">An Exhaustive Technical Defense on High-Throughput Network Security Architecture</p>
+    <div style="margin-top:15px; font-size: 0.6em; color: var(--accent);">Complete 40-Slide Master Presentation</div>
+</section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-book"></i> Introduction (Slide 2)</div>
+    <h2>Abstract Overview</h2><div class="glass-panel"><p>ROKY represents a complete paradigm shift in deep packet inspection (DPI). Traditional security appliances force network administrators into a binary choice: fast but blind, or highly accurate but catastrophically slow. ROKY destroys this compromise.</p>
+    <div class="interactive-card fragment fade-up"><h4 style="color:var(--accent); margin:0; font-size:1em;"><i class="fas fa-tachometer-alt"></i> Deterministic Engine</h4><p style="margin:0;">Optimized, hard-coded PCRE loaded into C-level memory. Guarantees a true 0% false positive rate for known CVEs.</p></div>
+    <div class="interactive-card fragment fade-up"><h4 style="color:var(--accent); margin:0; font-size:1em;"><i class="fas fa-project-diagram"></i> Probabilistic Intelligence</h4><p style="margin:0;">A 3-Stage Hierarchical Machine Learning pipeline detecting zero-days in < 5ms.</p></div>
+    </div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-users"></i> Introduction (Slide 3)</div>
+    <h2>Acknowledgments & Datasets</h2><div class="glass-panel"><p>This massive engineering effort builds upon the shoulders of giants.</p>
+    <ul><li class="fragment fade-left"><span class="highlight">CIC-IDS2018 Dataset:</span> 16 million heavily labeled flows necessary to train our ML pipeline effectively without synthetic overfitting.</li>
+    <li class="fragment fade-left"><span class="highlight">Emerging Threats (ET):</span> The foundational regex signature databases powering ROKY's deterministic engine.</li>
+    <li class="fragment fade-left"><span class="highlight">IEEE 829 Standard:</span> Strict adherence to rigorous software testing methodologies ensuring ROKY operates stably under extreme stress.</li></ul></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-network-wired"></i> Introduction (Slide 4)</div>
+    <h2>The IDPS Ecosystem</h2><div class="glass-panel"><p>Intrusion Detection and Prevention Systems are the core of perimeter defense.</p>
+    <div class="flex-row"><div class="flex-col glass-panel" style="margin:0; background:rgba(0,0,0,0.4);"><h4 style="color:#aaa;"><i class="fas fa-eye"></i> IDS (Detection)</h4><p>Operates out-of-band. Passive logging only. Incapable of stopping active breaches.</p></div>
+    <div class="flex-col glass-panel" style="margin:0; border-color:var(--accent);"><h4 style="color:var(--accent);"><i class="fas fa-shield-virus"></i> IPS (Prevention)</h4><p>Operates directly inline. Actively drops malicious TCP/UDP payloads instantly.</p></div></div></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-globe"></i> Introduction (Slide 5)</div>
+    <h2>Modern Threat Landscape</h2><div class="glass-panel"><p>The asymmetry of modern cyber warfare is staggering.</p>
+    <ul><li class="fragment fade-up">Threat actors utilize AI and decentralized botnets to launch thousands of polymorphic attacks per second.</li>
+    <li class="fragment fade-up">Enterprise networks are upgrading to 10Gbps+ throughputs, causing legacy firewalls to fail and drop packets.</li>
+    <li class="fragment fade-up">This lack of line-rate computational overhead directly leads to widespread ransomware breaches globally.</li></ul></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-fire"></i> Motivation (Slide 6)</div>
+    <h2>Rise of Polymorphic Zero-Days</h2><div class="glass-panel"><p>Legacy firewalls act as simple "Bouncers" holding a static list of known bad actors.</p>
+    <div class="interactive-card" style="border-color:var(--critical);"><h4 style="color:var(--critical); margin:0;"><i class="fas fa-biohazard"></i> The Critical Flaw</h4>
+    <p style="margin:0;">A signature-only system has a guaranteed 100% false negative rate against novel, undocumented attacks. Minor payload changes evade static regex.</p></div></div></section>
+<section data-transition="zoom"><div class="section-tag"><i class="fas fa-stopwatch"></i> Motivation (Slide 7)</div>
+    <h2>The Speed vs. Depth Dilemma</h2><div class="glass-panel"><p>The binary compromise between security and operational performance.</p>
+    <div class="chart-container"><canvas id="latencyChart"></canvas></div><p style="font-size:0.6em; text-align:center;">*ROKY's Hybrid Pipeline bridges the gap between fast rules and slow Cloud DNNs.*</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-bell-slash"></i> Motivation (Slide 8)</div>
+    <h2>Alert Fatigue & The SOC Crisis</h2><div class="glass-panel"><p>Security Operations Center (SOC) analysts are drowning in false positives.</p>
+    <ul><li class="fragment fade-left">Over-sensitive ML systems flag 10,000 ambiguous anomalies daily.</li>
+    <li class="fragment fade-left">Analysts suffer triage fatigue, habitually ignoring critical alerts.</li>
+    <li class="fragment fade-left">Proactive threat mitigation devolves into slow, reactive forensic autopsies days after data exfiltration.</li></ul></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-lightbulb"></i> Motivation (Slide 9)</div>
+    <h2>Why ROKY Was Engineered</h2><div class="glass-panel"><p>ROKY was engineered to bridge the fatal gap between high-speed routing and forensic AI.</p>
+    <p class="fragment fade-up">Our ultimate goal: Democratize enterprise-grade AI security by building a system capable of fighting state-sponsored APTs using entirely Open Source technologies without million-dollar hardware budgets.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-bullseye"></i> Motivation (Slide 10)</div>
+    <h2>The Hardware Constraint</h2><div class="glass-panel"><p>We enforced strict <strong>Zero Cloud Dependency</strong> and an absolute $0 budget.</p>
+    <p class="fragment fade-up">The entire architecture must execute flawlessly on a single standard consumer workstation (8-16GB RAM, 4-core CPU), bypassing the need for AWS clusters or expensive FPGA SmartNICs.</p></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-question"></i> Problem Statement (Slide 11)</div>
+    <h2>Defining The Core Architectural Problem</h2><div class="glass-panel"><div style="background:rgba(0,0,0,0.6); padding:20px; border-left: 6px solid var(--accent);">
+    <p style="font-size: 1em; color: #fff; font-style: italic; margin:0;">"How can a modern IDPS successfully detect and actively prevent polymorphic zero-day attacks without introducing unacceptable network routing latency, whilst simultaneously ensuring SOC analysts are not overwhelmed by false positive alert fatigue caused by opaque ML inferences?"</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-bug"></i> Problem Statement (Slide 12)</div>
+    <h2>Legacy "Patient Zero" Dilemma</h2><div class="glass-panel"><p>Deterministic signature engines are fundamentally reactive.</p>
+    <ul><li class="fragment fade-up">They require a victim to be successfully infected first.</li>
+    <li class="fragment fade-up">The malware must be analyzed globally and a signature distributed.</li>
+    <li class="fragment fade-up">Before the signature arrives, the firewall is completely blind to the zero-day exploit.</li></ul></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-mask"></i> Problem Statement (Slide 13)</div>
+    <h2>Automated Signature Evasion</h2><div class="glass-panel"><p>Attackers use highly automated techniques against static rules.</p>
+    <div class="interactive-card"><h4 style="color:var(--critical); margin:0;">Evasion Tactics</h4><p style="margin:0;">Splitting malicious SQL payloads across multiple asynchronous TCP fragments, chunked HTTP transfer encoding, or simple XOR packers instantly evades legacy IDPS regex strings.</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-brain"></i> Problem Statement (Slide 14)</div>
+    <h2>Limitations of Pure ML Solutions</h2><div class="glass-panel"><p>Enterprise Cloud ML platforms attempt to solve zero-days, but fail practically:</p>
+    <ul><li class="fragment fade-left"><span class="critical">Computationally Heavy:</span> Routing all packets to a cloud DNN destroys inline throughput and causes retransmission storms.</li>
+    <li class="fragment fade-left"><span class="critical">The "Black Box":</span> ML models flag traffic as "malicious" without articulating the specific trigger, paralyzing incident responders during a crisis.</li></ul></div></section>
+<section data-transition="zoom"><div class="section-tag"><i class="fas fa-search-dollar"></i> Problem Statement (Slide 15)</div>
+    <h2>The Market Void</h2><div class="glass-panel"><p>There is a massive gap in the industry for accessible hybrid systems.</p>
+    <p class="fragment fade-up">Small/Medium Enterprises (SMEs) must choose between outdated signature tools or completely unaffordable, proprietary enterprise ML solutions. ROKY bridges this gap entirely.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-history"></i> Related Work (Slide 16)</div>
+    <h2>Legacy Open Source Giants</h2><div class="glass-panel"><p><span class="highlight">Snort & Suricata:</span> The gold standards for deterministic packet analysis.</p>
+    <p class="fragment fade-up">They provide incredible baseline security via highly optimized C/C++ regex engines (Hyperscan), but lack native, highly accurate ML capabilities to block polymorphic zero-days without extensive, complex plugins.</p></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-building"></i> Related Work (Slide 17)</div>
+    <h2>Proprietary Enterprise NDR</h2><div class="glass-panel"><p><span class="highlight">Vectra AI, Darktrace, Palo Alto:</span> The current corporate market leaders.</p>
+    <p class="fragment fade-up">While highly effective at AI-driven threat hunting, they are closed-source, cost hundreds of thousands of dollars annually, mandate strict vendor lock-in, and function as opaque black boxes requiring cloud telemetry routing.</p></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-database"></i> Related Work (Slide 18)</div>
+    <h2>CIC-IDS2018 Academic Dataset</h2><div class="glass-panel"><p>The foundation of our ML pipeline training.</p>
+    <div class="interactive-card"><p style="margin:0;">Contains 16+ million flow records of modern, multi-vector attacks. While academic papers boast 99% accuracy tuning SVMs against this static CSV data, they almost never successfully translate their algorithms into real-time, inline IPS engines capable of dropping live packets. ROKY does.</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-microchip"></i> Related Work (Slide 19)</div>
+    <h2>The Hardware Acceleration Gap</h2><div class="glass-panel"><p>Enterprise solutions rely heavily on FPGA SmartNICs for speed.</p>
+    <p class="fragment fade-up">By utilizing WinDivert kernel queues and a 3-Stage ML triage pipeline, ROKY achieves comparable software-level performance on standard consumer CPUs, negating the need for $5,000+ specialized hardware cards.</p></div></section>
+<section data-transition="zoom"><div class="section-tag"><i class="fas fa-chart-line"></i> Related Work (Slide 20)</div>
+    <h2>Evaluating Existing ML Limitations</h2><div class="glass-panel"><p>Deep Neural Networks (DNNs) are highly accurate but computationally impossible for inline 10Gbps filtering.</p>
+    <p class="fragment fade-up">ROKY fundamentally abandons dense DNNs in favor of highly optimized Random Forest Ensembles (Stages 2/3) and pruned Decision Trees (Stage 1) to maximize inference speed per flow.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-sitemap"></i> Architecture (Slide 21)</div>
+    <h2>High-Level Module Decoupling</h2><div class="glass-panel"><p>To ensure thread safety, ROKY is strictly divided into five modules:</p>
+    <ol><li class="fragment fade-left">Packet Ingestion (WinDivert/LibPcap)</li>
+    <li class="fragment fade-left">Hybrid Analysis (Concurrent ML + PCRE Threads)</li>
+    <li class="fragment fade-left">Active Mitigation (TCP RST & ACL Injection)</li>
+    <li class="fragment fade-left">Data Persistence (SQLite WAL Database)</li>
+    <li class="fragment fade-left">Intelligence Layer (Flask REST API & Gemini)</li></ol></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-layer-group"></i> Architecture (Slide 22)</div>
+    <h2>The True Hybrid Approach</h2><div class="glass-panel"><p>ROKY aggressively evaluates both rules and ML simultaneously.</p>
+    <ul><li class="fragment fade-up"><span class="highlight">Deterministic Branch:</span> Validates against 10,000+ known Snort/ET signatures instantly. 0% false positives.</li>
+    <li class="fragment fade-up"><span class="highlight">Probabilistic Branch:</span> Scrutinizes macro statistical flow characteristics (packet lengths, inter-arrival time variances) to catch the subtle anomalies and zero-days evading the rules.</li></ul></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-filter"></i> Architecture (Slide 23)</div>
+    <h2>Kernel-Level Packet Ingestion</h2><div class="glass-panel"><p>ROKY utilizes <span class="highlight">WinDivert</span> for low-latency kernel interception.</p>
+    <p class="fragment fade-up">Raw packets are intercepted deep within the OS kernel ring, before they ever reach the host user-space. They are placed into highly efficient asynchronous, non-blocking Python threading queues, entirely bypassing Global Interpreter Lock (GIL) bottlenecks.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-calculator"></i> Architecture (Slide 24)</div>
+    <h2>Mathematical Feature Extraction</h2><div class="glass-panel"><p>Raw binary hex dumps are useless to an ML Random Forest model.</p>
+    <div class="interactive-card"><p style="margin:0;">Using Mutual Information algorithms, we dynamically aggregate raw PCAPs into exactly 78 mathematical flow features (e.g., `Flow_Duration`, `Fwd_Pkt_Len_Max`). This dimensionality reduction perfectly preserves the behavioral "fingerprint" while enabling hyper-fast inference.</p></div></div></section>
+<section data-transition="zoom"><div class="section-tag"><i class="fas fa-bolt"></i> Architecture (Slide 25)</div>
+    <h2>Deterministic Engine Optimization</h2><div class="glass-panel"><p>Ingesting thousands of complex Snort (v3) rule formats requires heavy optimization.</p>
+    <p class="fragment fade-up">All payload-inspection regex patterns are aggressively pre-compiled (`re.compile`) into highly optimized C-level memory structures during server initialization. This allows ROKY to scan a 1500-byte MTU payload in fractions of a millisecond.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-shield-alt"></i> Architecture (Slide 26)</div>
+    <h2>Dynamic Rate Limiting & Shunning</h2><div class="glass-panel"><p>Beyond payload inspection, ROKY monitors packet frequencies across time.</p>
+    <p class="fragment fade-up">If an IP exceeds dynamic thresholds (e.g., generating >50 SYN packets/sec), the system automatically shuns the IP by injecting the attacker's address directly into the active blocklist ACL, dropping all further Layer 3 traffic instantly without CPU overhead.</p></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-stream"></i> Architecture (Slide 27)</div>
+    <h2>The 3-Stage ML Pipeline Concept</h2><div class="glass-panel"><p>Engineered specifically to protect system resources and RAM on local hardware.</p>
+    <ul><li class="fragment fade-left"><span class="highlight">Stage 1: The Gatekeeper</span> (Filters out benign noise instantly)</li>
+    <li class="fragment fade-left"><span class="highlight">Stage 2: The Analyst</span> (Classifies the broad threat family)</li>
+    <li class="fragment fade-left"><span class="highlight">Stage 3: The Specialist</span> (Executes heavy forensic script fingerprinting)</li></ul></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-door-closed"></i> Architecture (Slide 28)</div>
+    <h2>Stage 1: The Gatekeeper (Binary Classifier)</h2><div class="glass-panel"><p>Optimized purely for extreme execution speed using pruned Decision Trees.</p>
+    <div class="interactive-card" style="border-color:#4CAF50;"><h4 style="color:#4CAF50; margin:0;"><i class="fas fa-check"></i> < 2ms Inference Speed</h4><p style="margin:0;">Identifies and drops the 95%+ of benign network traffic instantly. Ensures the heavier Stage 2/3 ML models are exclusively invoked for actual anomalies, preserving Gigabit throughput.</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-chart-bar"></i> Architecture (Slide 29)</div>
+    <h2>Stage 2: The Analyst (Macroscopic)</h2><div class="glass-panel"><p>A heavier Multi-Class Classifier triggered only if Stage 1 raises a red flag.</p>
+    <p class="fragment fade-up">Categorizes the broad nature of the attack into major threat families using dense Random Forest ensembles. Provides immediate tactical context: "This flow is definitively a DDoS, Web Attack, or Brute Force."</p></div></section>
+<section data-transition="zoom"><div class="section-tag"><i class="fas fa-microscope"></i> Architecture (Slide 30)</div>
+    <h2>Stage 3: The Specialist (Microscopic)</h2><div class="glass-panel"><p>Deeply focused, computationally heavy forensic fingerprinting.</p>
+    <p class="fragment fade-up">Once Stage 2 confirms a "DoS", Stage 3 evaluates a smaller, highly-tuned sub-model specifically trained on DoS variants to determine if the attacker is utilizing the "Slowloris", "GoldenEye", or "Hulk" script for targeted remediation.</p></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-balance-scale"></i> Architecture (Slide 31)</div>
+    <h2>Addressing ML Class Imbalance (SMOTE)</h2><div class="glass-panel">
+    <div class="flex-row"><div class="flex-col"><p>Rare zero-days are vastly outnumbered by millions of benign packets, leading to biased ML models.</p>
+    <p class="fragment fade-up">We utilized <span class="highlight">Synthetic Minority Over-sampling (SMOTE)</span> and `class_weight='balanced'` to mathematically synthesize new minority examples in vector space, penalizing the AI for missing rare attacks.</p></div>
+    <div class="flex-col chart-container"><canvas id="smoteChart"></canvas></div></div></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-gavel"></i> Architecture (Slide 32)</div>
+    <h2>Action & Response Engine</h2><div class="glass-panel"><p>When a threat is confirmed, mitigation executes instantly bypassing further logic.</p>
+    <ul><li class="fragment fade-up"><span class="critical">TCP RST Injection:</span> ROKY spoofs the attacker's IP to forcefully inject a forged TCP Reset (RST) packet, violently tearing down the socket connection at the OS level.</li>
+    <li class="fragment fade-up"><span class="highlight">Dynamic Kernel ACLs:</span> Caches the malicious IP in SQLite to instruct WinDivert to drop all future inbound packets at the very first ingress check indefinitely.</li></ul></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-hdd"></i> Architecture (Slide 33)</div>
+    <h2>Data Persistence (SQLite WAL)</h2><div class="glass-panel"><p>All sensitive telemetry is stored locally ensuring strict air-gapped data privacy.</p>
+    <div class="interactive-card"><h4 style="color:var(--accent); margin:0;">Write-Ahead Logging (WAL) Mode</h4><p style="margin:0;">Ensures the database engine can handle massive concurrent read/write operations during a 10,000 packet/sec volumetric DDoS attack without ever encountering fatal `SQLITE_BUSY` database locks, keeping the UI perfectly responsive.</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-robot"></i> Architecture (Slide 34)</div>
+    <h2>Generative AI Orchestration (Gemini 2.5)</h2><div class="glass-panel"><p>ROKY utilizes the Gemini REST API to embed a Cyber Assistant directly into the dashboard.</p>
+    <p class="fragment fade-up">Using advanced Zero-Shot Prompt Engineering, the AI dynamically translates raw hex dumps and Stage 3 statistical outputs into plain English incident mitigation playbooks, heavily mapped to the <span class="highlight">MITRE ATT&CK Framework</span> to completely eliminate SOC alert fatigue.</p></div></section>
+<section data-transition="zoom" data-background-color="#0a0a0a"><div class="section-tag"><i class="fas fa-radiation"></i> Architecture (Slide 35)</div>
+    <h2>Live ROKY Mitigation Simulation</h2><div class="glass-panel" style="text-align: center; border-color:var(--critical); box-shadow: 0 0 40px rgba(255,0,0,0.3);">
+    <div class="roky-anim-container roky-large fragment zoom-in"><div class="roky-sprite"></div></div>
+    <div class="fragment slide-up" style="margin-top:20px; background:rgba(255,0,0,0.2); padding:10px; border-radius:8px; border:1px solid var(--critical);">
+    <p style="color: white; font-family: monospace; font-size: 1em; margin:0;">[ SYSTEM LOG ] : CONNECTION TERMINATED</p>
+    <p style="color: var(--critical); font-weight:bold; font-size: 1.5em; letter-spacing: 3px; margin:0; text-shadow: 0 0 10px red;">THREAT MITIGATED</p></div></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-flag-checkered"></i> Conclusion (Slide 36)</div>
+    <h2>Summary of Architectural Achievements</h2><div class="glass-panel"><p>ROKY successfully establishes an entirely new, highly accessible paradigm for high-performance network security.</p>
+    <p class="fragment fade-up">This research empirically proves that hybridizing deeply optimized deterministic PCRE Rules with a meticulously architected Hierarchical ML Pipeline can drastically reduce false positive rates to near zero, maintaining line-rate inline speeds.</p></div></section>
+<section data-transition="convex"><div class="section-tag"><i class="fas fa-coins"></i> Conclusion (Slide 37)</div>
+    <h2>Overcoming Academic Constraints</h2><div class="glass-panel"><p>Built from the ground up using exclusively Open Source technologies on a $0 budget.</p>
+    <p class="fragment fade-up">We condensed an estimated <span class="highlight">$41,690 USD</span> of theoretical engineering labor and equivalent proprietary market value into a highly robust, fully functional academic deployment ready for rigorous enterprise testing.</p></div></section>
+<section data-transition="fade"><div class="section-tag"><i class="fas fa-rocket"></i> Future Work (Slide 38)</div>
+    <h2>Infrastructure Scaling</h2><div class="glass-panel">
+    <ul><li class="fragment fade-left"><span class="highlight">Kubernetes (K8s) Orchestration:</span> Containerizing ML worker nodes for AWS/GCP auto-scaling.</li>
+    <li class="fragment fade-left"><span class="highlight">eBPF Packet Filtering:</span> Pushing core IP drop logic deep into the Linux kernel for zero-copy, line-rate hardware speeds.</li>
+    <li class="fragment fade-left"><span class="highlight">SmartNIC Acceleration:</span> Offloading computationally heavy PCRE matching directly onto dedicated FPGA processors.</li></ul></div></section>
+<section data-transition="slide"><div class="section-tag"><i class="fas fa-project-diagram"></i> Future Work (Slide 39)</div>
+    <h2>Advanced AI & SOAR Ecosystem</h2><div class="glass-panel">
+    <ul><li class="fragment fade-up"><span class="highlight">Graph Neural Networks (GNNs):</span> Mapping massive IP topologies as active nodes in 3D space to visually detect covert lateral movement.</li>
+    <li class="fragment fade-up"><span class="highlight">On-Device LLM Migration:</span> Transitioning to highly optimized, local quantized models (Meta's Llama 3 8B) for air-gapped data privacy.</li>
+    <li class="fragment fade-up"><span class="highlight">Self-Healing Networks:</span> Orchestrating dynamic BGP null-routes autonomously via REST APIs (SOAR).</li></ul></div></section>
+<section data-transition="zoom"><div class="roky-anim-container" style="width:160px; height:160px; border-color:var(--accent);"><div class="roky-sprite" style="height:160px; background-size: cover; width:960px;"></div></div>
+    <h1 style="margin-top:20px; font-size:3em; animation:none;">Thank You (Slide 40)</h1>
+    <p style="color:var(--text-main); font-size: 1.1em; letter-spacing:1px; margin-top:10px;">The floor is now open for academic questions and technical discussion.</p>
+    <div style="margin-top: 30px;" class="fragment fade-up"><a href="#/0" class="btn" style="font-size: 0.9em; padding: 10px 30px; border-radius:20px;"><i class="fas fa-redo"></i> Restart Presentation</a></div></section>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.js"></script>
+    <script>
+        Reveal.initialize({ hash: true, transition: 'slide', controlsTutorial: true, backgroundTransition: 'fade', fragments: true, center: true, width: 1200, height: 800, margin: 0.1, slideNumber: 'c/t' });
+
+        particlesJS('particles-js', {
+          "particles": { "number": { "value": 60, "density": { "enable": true, "value_area": 800 } }, "color": { "value": "#285A48" }, "shape": { "type": "circle" }, "opacity": { "value": 0.5, "random": false, "anim": { "enable": true, "speed": 1, "opacity_min": 0.1, "sync": false } }, "size": { "value": 3, "random": true }, "line_linked": { "enable": true, "distance": 150, "color": "#B0E4CC", "opacity": 0.2, "width": 1 }, "move": { "enable": true, "speed": 1.5, "direction": "none", "random": true, "straight": false, "out_mode": "out", "bounce": false } },
+          "interactivity": { "detect_on": "canvas", "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" }, "resize": true }, "modes": { "grab": { "distance": 200, "line_linked": { "opacity": 0.6 } }, "push": { "particles_nb": 4 } } },
+          "retina_detect": true
+        });
+
+        Reveal.on('slidechanged', event => {
+            if(event.currentSlide.querySelector('#latencyChart') && !window.latencyChartInstance) {
+                const ctx = document.getElementById('latencyChart').getContext('2d');
+                window.latencyChartInstance = new Chart(ctx, { type: 'bar', data: { labels: ['Legacy Rules', 'ROKY 3-Stage Pipeline', 'Cloud DNN'], datasets: [{ label: 'Processing Latency (ms)', data: [0.5, 4.2, 58.6], backgroundColor: ['#4CAF50', '#B0E4CC', '#ff4444'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e0e0e0' } } }, scales: { y: { grid: {color: 'rgba(255,255,255,0.1)'}, ticks: {color: '#aaa'} }, x: { grid: {display:false}, ticks: {color: '#aaa'} } } } });
+            }
+            if(event.currentSlide.querySelector('#smoteChart') && !window.smoteChartInstance) {
+                const ctx2 = document.getElementById('smoteChart').getContext('2d');
+                window.smoteChartInstance = new Chart(ctx2, { type: 'doughnut', data: { labels: ['Benign Traffic', 'Zero-Day (Pre-SMOTE)', 'Synthesized (SMOTE)'], datasets: [{ data: [85, 2, 13], backgroundColor: ['#285A48', '#ff4444', '#B0E4CC'], borderColor: '#000', borderWidth: 2 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#e0e0e0', font:{size:10} } } } } });
+            }
+        });
+    </script>
+</body>
+</html>

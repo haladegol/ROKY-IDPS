@@ -254,7 +254,7 @@ def update():
         config.email_show_metrics = "email_show_metrics" in request.form
         
         # Email Alert Triggers & ROKY Notifications (Saved to JSON)
-        new_notifications = config.notification_settings or {}
+        new_notifications = dict(config.notification_settings or {})
         new_notifications['alert_auth_enabled'] = "alert_auth_enabled" in request.form
         new_notifications['alert_otp_enabled'] = "alert_otp_enabled" in request.form
         new_notifications['alert_login_enabled'] = "alert_login_enabled" in request.form

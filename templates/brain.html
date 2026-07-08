@@ -134,28 +134,17 @@
 
             <h4 style="margin-top:28px;margin-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:5px;">CICFlowMeter Behavioral Features</h4>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                <div class="feature-pill">Flow Duration</div>
-                <div class="feature-pill">Tot Fwd/Bwd Pkts</div>
-                <div class="feature-pill">Fwd/Bwd Pkt Len Mean</div>
-                <div class="feature-pill">Flow IAT Mean/Std</div>
-                <div class="feature-pill">Fwd/Bwd IAT Total</div>
-                <div class="feature-pill">PSH / URG Flags</div>
-                <div class="feature-pill">FIN / SYN / RST Flags</div>
-                <div class="feature-pill">ACK Flag Count</div>
-                <div class="feature-pill">Flow Bytes/s</div>
-                <div class="feature-pill">Flow Pkts/s</div>
-                <div class="feature-pill">Pkt Size Avg</div>
-                <div class="feature-pill">Down/Up Ratio</div>
-                <div class="feature-pill">Subflow Fwd/Bwd Byts</div>
-                <div class="feature-pill">Init Win Bytes</div>
-                <div class="feature-pill">Active / Idle Mean</div>
-                <div class="feature-pill">Fwd Seg Size Min</div>
-                <div class="feature-pill">CWE / ECE Flags</div>
-                <div class="feature-pill">Dst Port</div>
-                <div class="feature-pill">Protocol</div>
-                <div class="feature-pill">Pkt Len Variance</div>
-                <div class="feature-pill">Bwd Seg Size Avg</div>
-                <div class="feature-pill">+ 56 more CIC features</div>
+                {% for feat in flow_features[:22] %}
+                <div class="feature-pill">{{ feat.replace('_', ' ') }}</div>
+                {% endfor %}
+                
+                <button type="button" class="feature-pill" id="moreFeaturesBtn" style="cursor:pointer; background:rgba(162,155,254,0.15); border:1px solid rgba(162,155,254,0.4); color:#a29bfe; transition:0.2s; font-family:inherit; font-size:inherit;" onclick="document.getElementById('hiddenFeatures').style.display='contents'; this.style.display='none';">+ 56 more CIC features</button>
+                
+                <div id="hiddenFeatures" style="display:none; contents;">
+                    {% for feat in flow_features[22:] %}
+                        <div class="feature-pill">{{ feat.replace('_', ' ') }}</div>
+                    {% endfor %}
+                </div>
             </div>
         </div>
     </div>

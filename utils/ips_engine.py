@@ -635,7 +635,22 @@ class IPSEngine:
             
             if is_new_block:
                 config = AlertConfig.query.first()
+                # Determine if we should send based on granular toggles
+                should_send = False
+                
                 if config and config.email_notifications:
+                    # Categorize the reason to trigger appropriate granular settings
+                    reason_lower = reason.lower()
+                    
+                    if "malware" in reason_lower or "trojan" in reason_lower or "c2" in reason_lower:
+                        if config.notification_settings.get('alert_malware_enabled', True): should_send = True
+                    elif "anomaly" in reason_lower or "ml model" in reason_lower:
+                        if config.notification_settings.get('alert_anomaly_enabled', True): should_send = True
+                    else:
+                        # Fallback for standard IDS/IPS block
+                        if config.notification_settings.get('alert_intrusion_enabled', True): should_send = True
+                
+                if should_send:
                     subject = getattr(config, 'ip_block_email_subject', '[ROKY-IDPS] Critical: IP Address Blocked')
                     if not subject: subject = '[ROKY-IDPS] Critical: IP Address Blocked'
                     from utils.email_templates import INTRUSION_TEMPLATE

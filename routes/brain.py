@@ -11,10 +11,12 @@ def get_ips_model():
     return IPSBinaryClassifier(models_dir)
 
 
+from models.ml.pipeline import FLOW_FEATURES
+
 @brain_bp.route('/brain')
 @login_required
 def index():
-    return render_template('brain.html')
+    return render_template('brain.html', flow_features=FLOW_FEATURES)
 
 
 @brain_bp.route('/brain/api/status', methods=['GET'])

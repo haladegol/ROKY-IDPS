@@ -18,18 +18,17 @@
         </button>
     </div>
     <p style="font-size:0.8rem;color:var(--text-muted);margin:0;">
-        Network traffic passes through <strong style="color:#a0b4e8;">SPI</strong> → <strong style="color:#a29bfe;">DPI</strong> → <strong style="color:#40c571;">AI Model</strong> → <strong style="color:#ff922b;">Signature Engine</strong> → <strong style="color:#ff6b6b;">Enforcement</strong>. The IPS integrates deep packet inspection, AI analysis, and signature rules to make a final block or allow decision.
+        Network traffic passes through <strong style="color:#a0b4e8;">SPI</strong> → <strong style="color:#a29bfe;">DPI</strong> → <strong style="color:#ff922b;">Signature Engine</strong> → <strong style="color:#ff6b6b;">Enforcement</strong>. The IPS integrates deep packet inspection and signature rules to make a final block or allow decision.
     </p>
     
     <div id="ips-explanation" style="display:none; margin-top:12px; background:rgba(20,25,30,0.6); border:1px solid rgba(162,155,254,0.3); border-radius:8px; padding:12px 16px; font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
         <ul style="margin:0; padding-left:16px; list-style-type:disc; display:flex; flex-direction:column; gap:6px;">
             <li><strong style="color:#4ecdc4;">SPI &amp; DPI:</strong> Packets are inspected and 76 behavioral features are extracted.</li>
-            <li><strong style="color:#40c571;">AI Model (IDS):</strong> The AI evaluates those features to detect anomalies and generates a Threat Verdict (e.g., "This looks like a DoS attack").</li>
-            <li><strong style="color:#ff922b;">Signature Engine (IPS):</strong> The IPS receives that AI verdict and checks its active rules (Snort, Talos, GeoIP, etc.) to see if there is a policy match for that specific threat.</li>
-            <li><strong style="color:#ff6b6b;">Enforcement:</strong> If the signature rules dictate a block, the physical action (like TCP Reset or IP Shun) is executed.</li>
+            <li><strong style="color:#ff922b;">Signature Engine (IPS):</strong> Checks against known bad signatures.</li>
+            <li><strong style="color:#ff6b6b;">Enforcement:</strong> Blocks instantly if it is a Critical/High CVSS threat or a Signature match.</li>
         </ul>
         <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.05); color:#d0cbff; font-weight:500;">
-            So the AI acts as the "brain" (detecting the threat first), and the Signature Engine acts as the "muscle" (enforcing the rules based on what the AI found). The diagram below reflects this exact left-to-right flow: <strong style="color:#40c571;">AI Model</strong> → <strong style="color:#ff922b;">Signature Engine</strong> → <strong style="color:#ff6b6b;">Enforcement</strong>.
+            ROKY evaluates the CVSS score of the attack before taking action. It acts as an IPS (blocking) only for High/Critical CVSS threats. For low-level threats or minor anomalies, it acts as an IDS (alerting only). This prevents minor network noise from accidentally taking down a server.
         </div>
     </div>
 </div>
@@ -65,20 +64,7 @@
         </div>
     </div>
 
-    <div style="display:flex;align-items:center;padding:0 7px;color:rgba(162,155,254,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
 
-    <!-- 3. AI Model -->
-    <div style="flex-shrink:0;min-width:115px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-        <div style="background:rgba(64,197,113,0.08);border:1.5px solid rgba(64,197,113,0.4);border-radius:10px;padding:12px 10px;text-align:center;width:100%;height:100%;box-sizing:border-box;">
-            <div style="font-size:1.3rem;">🧠</div>
-            <div style="font-size:0.68rem;font-weight:700;color:#40c571;margin-top:3px;">AI Model</div>
-            <div style="font-size:0.55rem;color:var(--text-muted);margin-top:3px;">Threat Detection</div>
-            <div style="margin-top:5px;display:flex;flex-direction:column;gap:2px;">
-                <div style="font-size:0.55rem;background:rgba(64,197,113,0.1);border-radius:3px;padding:2px 4px;color:#40c571;">Anomaly Scoring</div>
-                <div style="font-size:0.55rem;background:rgba(64,197,113,0.1);border-radius:3px;padding:2px 4px;color:#40c571;">Threat Verdict</div>
-            </div>
-        </div>
-    </div>
 
     <div style="display:flex;align-items:center;padding:0 7px;color:rgba(64,197,113,0.5);font-size:1.3rem;flex-shrink:0;">→</div>
 
